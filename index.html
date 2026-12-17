@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="1.0">
+<meta name="app-version" content="1.1">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,6 +37,7 @@ nav button.on{color:var(--red);font-weight:800}
 .flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 a{color:var(--red);font-weight:700}
 .pdfitem{display:flex;gap:10px;align-items:center;border-top:1px solid #ffedd5;padding:12px 0}.pdfitem:first-of-type{border-top:0}.pdfitem .info{flex:1;min-width:0}.pdfitem .nome{font-weight:700;word-break:break-word}.pdfbig{width:100%;padding:18px;font-size:18px}iframe.pdfview{width:100%;height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.weekrow{display:flex;gap:6px;justify-content:space-between}.daydot{flex:1;text-align:center;background:#fff7ed;border:1px solid var(--line);border-radius:12px;padding:8px 2px}.daydot span{display:block;font-size:12px;color:var(--mu)}.daydot b{font-size:18px;color:#d6d3d1}.daydot.done{background:#ffedd5}.daydot.done b{color:var(--red)}.daydot.today{outline:2px solid var(--gold)}
 .progress{height:10px;background:#ffedd5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}
 </style>
 </head>
@@ -63,12 +64,17 @@ function tonePinyin(p){
   }).join('');
 }
 function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return DATA.words[n%DATA.words.length]}
-function go(t){tab=t;openLesson=null;openWord=null;pdfClose();render();window.scrollTo(0,0);if(t==='pdfs')pdfRefresh()}
+function go(t){tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;pdfClose();markDay();render();window.scrollTo(0,0);if(t==='pdfs')pdfRefresh()}
 function render(){
   var tabs=[['inicio','🏠 Início'],['aulas','📚 Aulas'],['dicionario','📖 Dicionário'],['revisao','🃏 Revisão'],['pdfs','📄 PDFs']];
-  document.getElementById('nav').innerHTML=tabs.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+  var navTab=(['licao','treino','dorama','kit'].indexOf(tab)>-1)?'inicio':tab;
+  document.getElementById('nav').innerHTML=tabs.map(function(t){return '<button class="'+(navTab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
   var el=document.getElementById('app');
-  if(tab==='inicio')el.innerHTML=vInicio();
+  if(tab==='licao')el.innerHTML=vLicaoDia();
+  else if(tab==='treino'){el.innerHTML=vTreino();setupTreinoCanvas()}
+  else if(tab==='dorama')el.innerHTML=vDorama();
+  else if(tab==='kit')el.innerHTML=vKit();
+  else if(tab==='inicio')el.innerHTML=vInicio();
   else if(tab==='aulas')el.innerHTML=openLesson?vAula(openLesson):vAulas();
   else if(tab==='dicionario')el.innerHTML=openWord!=null?vFicha(openWord):vDicionario();
   else if(tab==='pdfs')el.innerHTML=vPdfs();
@@ -81,9 +87,11 @@ function vInicio(){
   return '<div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
   +'<div class="progress"><i style="width:'+(done/DATA.lessons.length*100)+'%"></i></div><p class="mu">'+done+' de '+DATA.lessons.length+' aulas feitas</p>'
   +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>'
+  +vSequencia()
+  +'<div class="card"><h2>🌅 Lição do dia</h2><p class="mu">Reveja suas lições das 19h (1 a '+DAILY.length+') com áudio e transcrição completa. Última: Lição '+DAILY[DAILY.length-1].n+' · '+esc(DAILY[DAILY.length-1].titulo)+'.</p><button onclick="go(\'licao\')">🌅 Rever as lições</button></div>'
   +'<div class="card center"><h2>🌟 Palavra do dia</h2><div class="pinyin">'+tonePinyin(w.pinyin)+'</div><div class="hanzi">'+esc(w.zh)+'</div><p>'+esc(w.pt)+'</p>'
   +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(w.zh)+'\')">🔊 Ouvir</button><button class="s" onclick="speak(\''+esc(w.zh)+'\',true)">🐢 Devagar</button></div></div>'
-  +'<div class="card"><h2>Atalhos</h2><div class="row"><button class="s" onclick="go(\'dicionario\')">📖 Buscar palavra</button><button class="s" onclick="go(\'revisao\')">🃏 Revisar cartões</button><button class="s" onclick="tab=\'aulas\';render();setTimeout(function(){var e=document.getElementById(\'estudar\');if(e)e.scrollIntoView()},50)">🌐 Para estudar mais</button></div></div>'
+  +'<div class="card"><h2>Atalhos</h2><div class="row"><button class="s" onclick="go(\'treino\')">✍️ Treininho de caracteres</button><button class="s" onclick="go(\'dorama\')">🎬 Modo dorama</button><button class="s" onclick="go(\'kit\')">🛍️ Kit loja e hospital</button><button class="s" onclick="go(\'dicionario\')">📖 Buscar palavra</button><button class="s" onclick="go(\'revisao\')">🃏 Revisar cartões</button><button class="s" onclick="tab=\'aulas\';render();setTimeout(function(){var e=document.getElementById(\'estudar\');if(e)e.scrollIntoView()},50)">🌐 Para estudar mais</button></div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho.</p><div id="loginBox"></div></div>';
 }
 function vAulas(){
@@ -254,6 +262,139 @@ function vPdfs(){
   +'<li>Caderno de caligrafia HSK 1</li><li>Caderno de caligrafia HSK 2</li><li>Caderno de caligrafia HSK 3</li>'
   +'<li>Regrinhas de Pronúncia do Pinyin</li><li>Caderno de escrita — caracteres que já aprendi</li><li>Caderno de palavras inteiras</li></ul></div>';
 }
+
+
+/* ===== Melhorias 2026-12-17: lição do dia, treininho, dorama, kit, sequência ===== */
+S.days=S.days||[];S.treino=S.treino||{};
+var openDaily=null,treinoSet=null,treinoIdx=0;
+function hojeStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function markDay(){var h=hojeStr();if(S.days.indexOf(h)<0){S.days.push(h);S.days.sort();save()}}
+function streak(){var set={};S.days.forEach(function(d){set[d]=1});var n=0,d=new Date();if(!set[hojeStr(d)])d.setDate(d.getDate()-1);while(set[hojeStr(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function vSequencia(){
+  var set={};S.days.forEach(function(d){set[d]=1});
+  var hoje=new Date(),seg=new Date(hoje);seg.setDate(hoje.getDate()-((hoje.getDay()+6)%7));
+  var nomes=['seg','ter','qua','qui','sex','sáb','dom'],dots='';
+  for(var i=0;i<7;i++){var d=new Date(seg);d.setDate(seg.getDate()+i);var k=hojeStr(d);
+    dots+='<div class="daydot'+(set[k]?' done':'')+(k===hojeStr(hoje)?' today':'')+'"><span>'+nomes[i]+'</span><b>'+(set[k]?'🌸':'·')+'</b></div>';}
+  var n=streak(),msg;
+  if(n>=2)msg='🔥 '+n+' dias seguidos estudando. Que orgulho, Fānghuá!';
+  else if(n===1)msg='🌸 Você estudou hoje. Um pouquinho por dia é o caminho.';
+  else msg='🌱 Hoje é um ótimo dia para recomeçar, sem pressa e sem cobrança.';
+  return '<div class="card"><h2>🌸 Sua sequência</h2><p>'+msg+'</p><div class="weekrow">'+dots+'</div>'
+  +'<p class="mu">Falhou um dia? Sem problema: a florzinha volta no dia seguinte. O que conta é continuar.</p></div>';
+}
+var DAILY=[
+{n:1,titulo:'Saudações',data:'07/12',frases:[['nǐ hǎo','你好','oi / olá'],['xièxie','谢谢','obrigada'],['zǎo ān','早安','bom dia'],['wǎn ān','晚安','boa noite'],['zàijiàn','再见','tchau'],['wǒ xiǎng nǐ','我想你','estou com saudade de você']]},
+{n:2,titulo:'Números de 1 a 10',data:'07/12',frases:[['yī','一','um'],['èr','二','dois'],['sān','三','três'],['sì','四','quatro'],['wǔ','五','cinco'],['liù','六','seis'],['qī','七','sete'],['bā','八','oito'],['jiǔ','九','nove'],['shí','十','dez']]},
+{n:3,titulo:'Apresentações',data:'09/12',frases:[['nǐ hǎo, wǒ jiào Fānghuá','你好，我叫芳华','oi, meu nome é Fānghuá'],['wǒ shì Bāxī rén','我是巴西人','eu sou brasileira'],['hěn gāoxìng rènshi nǐ','很高兴认识你','muito prazer em te conhecer'],['nǐ jiào shénme míngzi?','你叫什么名字？','qual é o seu nome?']]},
+{n:4,titulo:'Família',data:'10/12',frases:[['bàba','爸爸','papai'],['māma','妈妈','mamãe'],['gēge','哥哥','irmão mais velho'],['mèimei','妹妹','irmã mais nova'],['wǒ ài wǒ de jiā','我爱我的家','eu amo a minha família'],['wǒ jiā yǒu sì gè rén','我家有四个人','na minha casa tem quatro pessoas']]},
+{n:5,titulo:'Comida',data:'11/12',frases:[['wǒ è le','我饿了','estou com fome'],['wǒ xiǎng chī mǐfàn','我想吃米饭','quero comer arroz'],['wǒ xiǎng hē shuǐ','我想喝水','quero beber água'],['zhè ge hěn hǎochī','这个很好吃','isso é muito gostoso'],['xièxie, wǒ chī bǎo le','谢谢，我吃饱了','obrigada, já estou satisfeita']]},
+{n:6,titulo:'Tempo e dias',data:'12/12',frases:[['jīntiān xīngqī liù','今天星期六','hoje é sábado'],['xiànzài qī diǎn','现在七点','agora são sete horas'],['míngtiān xīngqī tiān','明天星期天','amanhã é domingo'],['wǒ jīntiān hěn máng','我今天很忙','hoje estou muito ocupada'],['wǒ míngtiān xiūxi','我明天休息','amanhã eu descanso'],['jīntiān wǒ hěn máng, míngtiān wǒ xiūxi','今天我很忙，明天我休息','hoje estou ocupada, amanhã descanso (frase montada)']]},
+{n:7,titulo:'Lugares',data:'14/12',frases:[['nǐ qù nǎlǐ?','你去哪里？','aonde você vai?'],['wǒ qù shāngdiàn','我去商店','eu vou à loja'],['wǒ qù xuéxiào','我去学校','eu vou à escola'],['wǒ qù yīyuàn','我去医院','eu vou ao hospital']]},
+{n:8,titulo:'Compras na loja',data:'15/12',frases:[['nǐ qù nǎlǐ?','你去哪里？','aonde você vai? (revisão)'],['wǒ qù shāngdiàn','我去商店','eu vou à loja (revisão)'],['zhè ge duōshǎo qián?','这个多少钱？','quanto custa este?'],['tài guì le!','太贵了！','muito caro!'],['piányi yìdiǎn, kěyǐ ma?','便宜一点，可以吗？','um pouquinho mais barato, pode?'],['wǒ yào zhè ge','我要这个','eu quero este'],['xièxie, wǒ kànkan','谢谢，我看看','obrigada, só estou olhando'],['wǒ yào zhè ge, duōshǎo qián?','我要这个，多少钱？','eu quero este, quanto custa? (frase montada)']]},
+{n:9,titulo:'Trabalho',data:'16/12',frases:[['wǒ jīntiān shàngbān','我今天上班','hoje eu vou trabalhar'],['wǒ zài yīyuàn gōngzuò','我在医院工作','eu trabalho no hospital'],['wǒ xué Zhōngwén','我学中文','eu estudo chinês'],['wǒ hěn lèi','我很累','estou muito cansada'],['wǒ xiàbān le','我下班了','já saí do trabalho'],['wǒ jīntiān shàngbān, wǒ hěn lèi','我今天上班，我很累','hoje vou trabalhar, estou muito cansada (frase montada)'],['zhè ge duōshǎo qián? xièxie la','这个多少钱？谢谢啦','quanto custa este? valeu! (revisão de loja)']]}
+];
+function speakAll(list,slow){try{speechSynthesis.cancel();list.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.speak(u)})}catch(e){alert('Seu celular não conseguiu falar agora.')}}
+function fraseItem(p,big){return '<div class="word"><span class="pinyin"'+(big?' style="font-size:28px"':'')+'>'+tonePinyin(p[0])+'</span> <span class="hanzi">'+esc(p[1])+'</span><div>'+esc(p[2])+'</div>'
+ +(p[3]?'<div class="mu">🎬 '+esc(p[3])+'</div>':'')
+ +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(p[1])+'\')">🔊 Ouvir</button><button class="ghost" onclick="speak(\''+esc(p[1])+'\',true)">🐢 Devagar</button></div></div>'}
+function vLicaoDia(){
+  if(openDaily==null){
+    return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button><div class="card"><h2>🌅 Lições do dia</h2>'
+    +'<p class="mu">Suas lições das 19h guardadas aqui para rever quando quiser: ouça, leia o pinyin e repita. O áudio é a voz em mandarim do seu celular.</p></div>'
+    +DAILY.slice().reverse().map(function(l){return '<div class="card"><h2>Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · '+l.frases.length+' frases</p><button class="s" onclick="openDaily='+l.n+';markDay();render();window.scrollTo(0,0)">Rever lição</button></div>'}).join('');
+  }
+  var l=DAILY.find(function(x){return x.n===openDaily});
+  return '<button class="ghost" onclick="openDaily=null;render()">← Todas as lições</button>'
+  +'<div class="card"><h2>🌅 Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · ouça primeiro, depois repita lendo o pinyin. Áudio: voz em mandarim do seu celular.</p>'
+  +'<div class="row"><button onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}))">🔊 Ouvir a lição toda</button>'
+  +'<button class="s" onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}),true)">🐢 Tudo devagar</button></div>'
+  +l.frases.map(function(p){return fraseItem(p)}).join('')
+  +'<h3>📝 Transcrição completa do áudio</h3><p class="mu">É isto, do começo ao fim, que a voz fala ao tocar em "Ouvir a lição toda":</p><ol>'
+  +l.frases.map(function(p){return '<li><b>'+esc(p[0])+'</b> '+esc(p[1])+' — '+esc(p[2])+'</li>'}).join('')+'</ol></div>';
+}
+var TREINO=[
+[['人','rén','pessoa','Uma pessoa de pé, de pernas abertas. À esquerda de outro caractere vira 亻.'],['我','wǒ','eu','Caractere antigo de uma lança na mão; hoje é simplesmente "eu".'],['你','nǐ','você','亻 pessoa + 尔, pista do som: você.'],['好','hǎo','bom / bem','女 mulher + 子 criança juntas: imagem antiga de coisa boa.'],['三','sān','três','Três tracinhos empilhados: três.']],
+[['大','dà','grande','Pessoa de braços abertos: grande.'],['小','xiǎo','pequeno','Três tracinhos pequenos: pequeno.'],['上','shàng','em cima / subir','Um tracinho em cima da linha: em cima. É o shàng de 上班.'],['下','xià','embaixo / descer','Um tracinho embaixo da linha: embaixo. É o xià de 下班.'],['天','tiān','céu / dia','Uma linha sobre a pessoa grande 大: o céu. É o tiān de 今天 jīntiān.']],
+[['一','yī','um','Um tracinho só: um.'],['二','èr','dois','Dois tracinhos: dois.'],['四','sì','quatro','Uma janelinha com perninhas dentro: quatro.'],['五','wǔ','cinco','Desenho antigo de dois feixes cruzados: cinco.'],['六','liù','seis','Telhadinho com perninhas: seis.']],
+[['七','qī','sete','Um traço cortado por outro que dobra: sete.'],['八','bā','oito','Duas perninhas se abrindo: oito.'],['九','jiǔ','nove','Um braço dobrado: nove.'],['十','shí','dez','Uma cruz: dez, o número completo.'],['个','gè','classificador geral','Telhadinho com um traço no meio: a palavrinha de contar coisas, como em sì gè rén.']],
+[['忙','máng','ocupada','忄 coração apertado: ocupada.'],['累','lèi','cansada','田 campo + 糸 fio: cansada, como carregar peso no campo.'],['班','bān','turno / classe','Duas turmas com uma faca no meio, separando os turnos.'],['医','yī','medicina','Caixa com uma flecha dentro: cuidar/curar. É o yī de 医院.'],['院','yuàn','pátio / instituição','阝 morro + 完 completo: o prédio do hospital, 医院.']],
+[['商','shāng','comércio','Telhadinho de loja antiga: comércio. É o shāng de 商店.'],['店','diàn','loja','广 telhado de loja + 占, pista do som: loja.'],['贵','guì','caro','贝 concha/dinheiro embaixo: caro.'],['钱','qián','dinheiro','钅 metal/dinheiro + 戋: dinheiro era de metal.'],['要','yào','querer','Mulher 女 embaixo querendo algo em cima: querer.']]
+];
+function treinoAtual(){if(treinoSet!=null)return treinoSet;for(var i=0;i<TREINO.length;i++){if(!S.treino[i])return i}return TREINO.length-1}
+function vTreino(){
+  var si=treinoAtual(),set=TREINO[si],c=set[treinoIdx%set.length];
+  var chips=TREINO.map(function(s,i){return '<button class="'+(i===si?'':'s')+'" onclick="treinoSet='+i+';treinoIdx=0;render()">'+(S.treino[i]?'🌸 ':'')+(i+1)+'</button>'}).join('');
+  return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
+  +'<div class="card"><h2>✍️ Treininho de 5 caracteres</h2>'
+  +'<p class="mu">Só palavras que você já sabe falar. Escreva com o dedo no quadrado, falando o som junto. Sem cobrança de letra bonita: primeiro a boca aprende, depois a mão acompanha. 🌸</p>'
+  +'<div class="row">'+chips+'</div><p class="mu">Conjunto '+(si+1)+' de '+TREINO.length+(S.treino[si]?' · já feito em '+esc(S.treino[si])+' (revisão espaçada, pode refazer)':'')+'</p></div>'
+  +'<div class="card center"><p class="mu">Caractere '+(treinoIdx%set.length+1)+' de 5</p>'
+  +'<div class="big" style="font-size:84px">'+esc(c[0])+'</div>'
+  +'<div class="pinyin" style="font-size:32px">'+tonePinyin(c[1])+'</div><p style="font-size:18px">'+esc(c[2])+'</p>'
+  +'<p class="mu">🧩 '+esc(c[3])+'</p>'
+  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(c[0])+'\')">🔊 Ouvir o som</button><button class="s" onclick="speak(\''+esc(c[0])+'\',true)">🐢 Devagar</button></div>'
+  +'<canvas id="treinoCanvas" width="300" height="300" style="width:min(300px,80vw);height:min(300px,80vw);border:2px solid var(--red);border-radius:12px;background:#fff;touch-action:none;margin-top:12px"></canvas>'
+  +'<p class="mu">Escreva aqui com o dedo, umas 3 vezes, falando <b>'+esc(c[1])+'</b> junto.</p>'
+  +'<div class="row" style="justify-content:center"><button class="ghost" onclick="treinoLimpar()">🧽 Limpar</button>'
+  +(treinoIdx%set.length<4?'<button onclick="treinoIdx++;render();window.scrollTo(0,0)">Próximo →</button>'
+    :'<button onclick="treinoFim('+si+')">🌸 Terminei os 5</button>')
+  +'</div></div>';
+}
+function treinoFim(si){S.treino[si]=hojeStr();markDay();save();treinoSet=null;treinoIdx=0;alert('🌸 Treininho feito! Primeiro a boca aprende, depois a mão acompanha.');render();window.scrollTo(0,0)}
+function treinoLimpar(){var cv=document.getElementById('treinoCanvas');if(cv)setupTreinoCanvas()}
+function setupTreinoCanvas(){
+  var cv=document.getElementById('treinoCanvas');if(!cv)return;
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#fecaca';ctx.lineWidth=1;ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);
+  ctx.moveTo(0,0);ctx.lineTo(W,H);ctx.moveTo(W,0);ctx.lineTo(0,H);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#292524';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+  var desenhando=false,ultimo=null;
+  function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height}}
+  function ini(e){desenhando=true;ultimo=pos(e);e.preventDefault()}
+  function mov(e){if(!desenhando)return;var p=pos(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;e.preventDefault()}
+  function fim(){desenhando=false}
+  cv.addEventListener('touchstart',ini,{passive:false});cv.addEventListener('touchmove',mov,{passive:false});
+  cv.addEventListener('touchend',fim);cv.addEventListener('mousedown',ini);cv.addEventListener('mousemove',mov);
+  cv.addEventListener('mouseup',fim);cv.addEventListener('mouseleave',fim);
+}
+var DORAMA=[
+['wǒ xiǎng nǐ','我想你','estou com saudade de você','na despedida ou no reencontro, com lágrima no olho'],
+['wǒ ài nǐ','我爱你','eu te amo','a declaração que muda tudo na história'],
+['nǐ shì shéi?','你是谁？','quem é você?','quando um estranho misterioso aparece'],
+['xiǎoxīn!','小心！','cuidado!','gritado antes do perigo, da espada ou da queda'],
+['děng wǒ','等我','me espera','correndo atrás de quem está indo embora'],
+['bié zǒu','别走','não vai / não me deixa','segurando a manga da roupa, implorando'],
+['zhēn de ma?','真的吗？','é verdade? / sério?','ao ouvir a notícia que ninguém esperava'],
+['wǒ zhīdào le','我知道了','eu sei / entendi','quando o segredo finalmente se revela'],
+['nǐ hǎo ma?','你好吗？','você está bem?','preocupação depois da batalha ou da doença'],
+['méi shì','没事','não é nada / estou bem','escondendo a dor para não preocupar o outro'],
+['kuài zǒu!','快走！','vai, rápido! / foge!','na fuga, com os guardas chegando'],
+['xièxie nǐ','谢谢你','obrigada a você','agradecendo quem salvou a vida dela']
+];
+function vDorama(){
+  return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
+  +'<div class="card"><h2>🎬 Modo dorama</h2><p class="mu">Frases para <b>reconhecer assistindo</b> aos seus doramas históricos e de fantasia. Ouça aqui, e quando aparecer na cena você vai pescar o som. Áudio: voz em mandarim do seu celular.</p></div>'
+  +'<div class="card">'+DORAMA.map(function(p){return fraseItem(p)}).join('')+'</div>';
+}
+var KIT_LOJA=[
+['nǐ hǎo','你好','oi / olá'],['zhè ge duōshǎo qián?','这个多少钱？','quanto custa este?'],['tài guì le!','太贵了！','muito caro!'],
+['piányi yìdiǎn, kěyǐ ma?','便宜一点，可以吗？','um pouquinho mais barato, pode?'],['wǒ yào zhè ge','我要这个','eu quero este'],
+['xièxie la','谢谢啦','valeu! (obrigada, informal e carinhoso)'],['zàijiàn','再见','tchau']];
+var KIT_HOSP=[
+['wǒ shì hùshi','我是护士','eu sou enfermeira'],['wǒ zài yīyuàn gōngzuò','我在医院工作','eu trabalho no hospital'],
+['wǒ hěn lèi','我很累','estou muito cansada'],['shàngbān','上班','ir trabalhar / entrar no plantão'],
+['xiàbān','下班','sair do trabalho / do plantão'],['xiūxi','休息','descansar']];
+function vKit(){
+  return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
+  +'<div class="card"><h2>🛍️ Kit de loja</h2><p class="mu">Suas frases prontas, grandes para abrir rápido na hora de usar. Áudio: voz em mandarim do seu celular.</p>'
+  +KIT_LOJA.map(function(p){return fraseItem(p,true)}).join('')+'</div>'
+  +'<div class="card"><h2>🏥 Kit do hospital e do trabalho</h2>'
+  +KIT_HOSP.map(function(p){return fraseItem(p,true)}).join('')+'</div>';
+}
+markDay();
 
 render();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
