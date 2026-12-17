@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="1.8">
+<meta name="app-version" content="1.9">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -114,7 +114,13 @@ function vInicio(){
 }
 /* ===== 💡 Dicas guardadas (1.7): cantinho para ir acumulando dicas, com áudio ===== */
 var DICAS=[
- {titulo:'Quando o e soa é, ei ou â no pinyin',data:'17/12/2026',audio:'som-do-e.mp3',
+ {titulo:'Como se fala Deus em chinês',data:'17/12/2026',fala:'上帝。上帝。天。天。神。神。',
+  html:'<p>Deus em chinês é <span class="py">Shàngdì</span> 上帝 — pronuncia mais ou menos “cháng-di”, com o <b>sh</b> enrolando a língua um pouquinho.</p>'
+  +'<p>🌸 <b>Historinha das pecinhas:</b> <span class="py">shàng</span> 上 é “acima, o alto” e <span class="py">dì</span> 帝 é “imperador, soberano” — ou seja, o <b>Soberano do Alto</b>.</p><ul>'
+  +'<li><span class="py">Tiān</span> 天 = Céu. Nos doramas históricos você vai ouvir muito: quando o personagem olha pra cima e fala do destino, é quase como dizer “meu Deus do céu”.</li>'
+  +'<li><span class="py">shén</span> 神 = deus no sentido de divindade, como os deuses da mitologia chinesa.</li></ul>',
+  transcricao:[['Shàngdì','上帝','Deus'],['Shàngdì','上帝','Deus'],['Tiān','天','Céu'],['Tiān','天','Céu'],['shén','神','divindade'],['shén','神','divindade']]}
+ ,{titulo:'Quando o e soa é, ei ou â no pinyin',data:'17/12/2026',audio:'som-do-e.mp3',
   html:'<p>O segredo é olhar <b>quem está do lado do e</b>:</p><ul>'
   +'<li><b>ie</b> ou <b>ue</b> (depois de j, q, x) → som de <b>é</b> aberto, como em “pé”: <span class="py">xièxie</span> 谢谢, <span class="py">jiějie</span> 姐姐, <span class="py">xué</span> 学, <span class="py">yuè</span> 月</li>'
   +'<li><b>ei</b> → som de <b>ei</b>, igual ao português: <span class="py">lèi</span> 累, <span class="py">mèimei</span> 妹妹</li>'
@@ -160,6 +166,7 @@ function vDicas(){
     return '<div class="card dica" id="dica-fixa-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada em '+esc(d.data)+'</span>'
     +d.html
     +(d.audio?'<audio controls preload="none" src="'+d.audio+'"></audio><p class="mu">🎧 Áudio da dica — toque no play e repita junto.</p>':'')
+    +(d.fala?'<div class="row"><button onclick="speak(\''+d.fala+'\')">🔊 Ouvir e repetir</button><button class="ghost" onclick="speak(\''+d.fala+'\',true)">🐢 Devagar</button></div><p class="mu">🎧 Toque pra ouvir pela voz em mandarim do seu celular e repita junto.</p>':'')
     +(d.transcricao?'<h3>Na ordem do áudio</h3>'+d.transcricao.map(function(t){return '<div class="word"><span class="py">'+esc(t[0])+'</span> <span class="hanzi">'+esc(t[1])+'</span><div>'+esc(t[2])+'</div></div>'}).join(''):'')
     +'</div>';
   }).join('');
