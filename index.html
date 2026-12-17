@@ -36,6 +36,7 @@ nav button.on{color:var(--red);font-weight:800}
 .center{text-align:center}
 .flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 a{color:var(--red);font-weight:700}
+.pdfitem{display:flex;gap:10px;align-items:center;border-top:1px solid #ffedd5;padding:12px 0}.pdfitem:first-of-type{border-top:0}.pdfitem .info{flex:1;min-width:0}.pdfitem .nome{font-weight:700;word-break:break-word}.pdfbig{width:100%;padding:18px;font-size:18px}iframe.pdfview{width:100%;height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .progress{height:10px;background:#ffedd5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}
 </style>
 </head>
@@ -48,6 +49,7 @@ var DATA={"words": [{"zh": "我", "pinyin": "wǒ", "pt": "eu", "hsk": 1, "tema":
 var S=JSON.parse(localStorage.getItem('meuChines')||'{}');
 S.done=S.done||{};S.fav=S.fav||{};S.known=S.known||{};S.notes=S.notes||[];S.custom=S.custom||[];S.wordStatus=S.wordStatus||{};
 var tab='inicio',openLesson=null,openWord=null,query='',filterHsk='todos',flashIdx=0,flashShow=false;
+var pdfList=null,pdfMsg='',openPdf=null,pdfUrl=null;
 function save(){localStorage.setItem('meuChines',JSON.stringify(S));if(window.fbSave)window.fbSave(S)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function strip(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u4e00-\u9fff]/g,'')}
@@ -61,14 +63,15 @@ function tonePinyin(p){
   }).join('');
 }
 function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return DATA.words[n%DATA.words.length]}
-function go(t){tab=t;openLesson=null;openWord=null;render();window.scrollTo(0,0)}
+function go(t){tab=t;openLesson=null;openWord=null;pdfClose();render();window.scrollTo(0,0);if(t==='pdfs')pdfRefresh()}
 function render(){
-  var tabs=[['inicio','🏠 Início'],['aulas','📚 Aulas'],['dicionario','📖 Dicionário'],['revisao','🃏 Revisão']];
+  var tabs=[['inicio','🏠 Início'],['aulas','📚 Aulas'],['dicionario','📖 Dicionário'],['revisao','🃏 Revisão'],['pdfs','📄 PDFs']];
   document.getElementById('nav').innerHTML=tabs.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
   var el=document.getElementById('app');
   if(tab==='inicio')el.innerHTML=vInicio();
   else if(tab==='aulas')el.innerHTML=openLesson?vAula(openLesson):vAulas();
   else if(tab==='dicionario')el.innerHTML=openWord!=null?vFicha(openWord):vDicionario();
+  else if(tab==='pdfs')el.innerHTML=vPdfs();
   else el.innerHTML=vRevisao();
 }
 function vInicio(){
@@ -173,6 +176,85 @@ function vRevisao(){
   +(flashShow?'<button class="s" onclick="flashIdx++;flashShow=false;render()">Próximo →</button>':'<button class="s" onclick="flashShow=true;render()">Virar cartão</button>')
   +'</div></div><p class="mu center">A revisão mistura as palavras das aulas com suas favoritas e "já sei" do dicionário.</p>';
 }
+/* ===== Aba PDFs: arquivos guardados só neste celular (IndexedDB) ===== */
+function pdfDB(){return new Promise(function(res,rej){
+  var r=indexedDB.open('meuChinesPdfs',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('pdfs',{keyPath:'id'})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+})}
+function pdfTx(mode,fn){return pdfDB().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction('pdfs',mode),st=tx.objectStore('pdfs'),out;
+  var req=fn(st);if(req){req.onsuccess=function(){out=req.result};req.onerror=function(){rej(req.error)}}
+  tx.oncomplete=function(){db.close();res(out)};tx.onerror=function(){rej(tx.error)};
+})})}
+function pdfRefresh(){
+  pdfTx('readonly',function(st){return st.getAll()}).then(function(all){
+    pdfList=(all||[]).sort(function(a,b){return b.added-a.added});
+    if(tab==='pdfs')render();
+  }).catch(function(){pdfList=[];pdfMsg='Não consegui abrir o guardador de PDFs deste celular.';if(tab==='pdfs')render()});
+}
+function pdfFmtSize(n){if(n<1024)return n+' B';if(n<1048576)return Math.round(n/1024)+' KB';return (n/1048576).toFixed(1).replace('.',',')+' MB'}
+function pdfFmtDate(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+function pdfAdd(input){
+  var files=Array.prototype.slice.call(input.files||[]);input.value='';
+  if(!files.length)return;
+  var fila=files.slice(),avisos=[];
+  function proximo(){
+    if(!fila.length){pdfMsg=avisos.join(' ');pdfRefresh();return}
+    var f=fila.shift();
+    var ehPdf=(f.type==='application/pdf')||/\.pdf$/i.test(f.name);
+    if(!ehPdf){avisos.push('"'+f.name+'" não é um PDF, então não guardei.');proximo();return}
+    if(f.size>80*1048576){avisos.push('"'+f.name+'" é muito grande ('+pdfFmtSize(f.size)+') para guardar no app. Guarde arquivos de até 80 MB.');proximo();return}
+    if(f.size>25*1048576&&!confirm('"'+f.name+'" é grande ('+pdfFmtSize(f.size)+'). Ele fica guardado só neste celular e pode ocupar bastante espaço. Guardar mesmo assim?')){avisos.push('"'+f.name+'" não foi guardado.');proximo();return}
+    var rec={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),name:f.name,size:f.size,added:Date.now(),blob:f};
+    pdfTx('readwrite',function(st){return st.put(rec)}).then(function(){
+      avisos.push('✅ "'+f.name+'" guardado.');proximo();
+    }).catch(function(){avisos.push('Não consegui guardar "'+f.name+'" — pode ser falta de espaço no celular.');proximo()});
+  }
+  proximo();
+}
+function pdfOpen(id){
+  var rec=(pdfList||[]).find(function(x){return x.id===id});if(!rec)return;
+  pdfClose();openPdf=rec;pdfUrl=URL.createObjectURL(rec.blob);render();window.scrollTo(0,0);
+}
+function pdfClose(){if(pdfUrl){try{URL.revokeObjectURL(pdfUrl)}catch(e){}pdfUrl=null}openPdf=null}
+function pdfDel(id){
+  var rec=(pdfList||[]).find(function(x){return x.id===id});if(!rec)return;
+  if(!confirm('Apagar "'+rec.name+'" do app? O arquivo sai deste celular, mas continua onde você baixou ele.'))return;
+  pdfTx('readwrite',function(st){return st.delete(id)}).then(function(){
+    pdfMsg='🗑️ "'+rec.name+'" apagado.';pdfRefresh();
+  }).catch(function(){pdfMsg='Não consegui apagar agora.';render()});
+}
+function vPdfs(){
+  if(openPdf&&pdfUrl){
+    return '<button class="ghost" onclick="pdfClose();render()">← Voltar aos PDFs</button>'
+    +'<div class="card"><h2>📄 '+esc(openPdf.name)+'</h2><p class="mu">'+pdfFmtSize(openPdf.size)+' · guardado em '+pdfFmtDate(openPdf.added)+'</p>'
+    +'<div class="row" style="margin-bottom:10px"><a href="'+pdfUrl+'" target="_blank" rel="noopener"><button>📖 Abrir para ler</button></a>'
+    +'<button class="s" onclick="pdfClose();render()">Voltar</button></div>'
+    +'<iframe class="pdfview" src="'+pdfUrl+'" title="'+esc(openPdf.name)+'"></iframe>'
+    +'<p class="mu">Se o PDF não aparecer aqui dentro, toque em "Abrir para ler" — ele abre no leitor do seu celular.</p></div>';
+  }
+  var lista;
+  if(pdfList===null)lista='<p class="mu">Carregando seus PDFs...</p>';
+  else if(!pdfList.length)lista='<p class="mu">Nenhum PDF guardado ainda. Toque em "Adicionar PDF" e escolha o arquivo no seu celular.</p>';
+  else lista=pdfList.map(function(x){
+    return '<div class="pdfitem"><div class="info"><div class="nome">📄 '+esc(x.name)+'</div>'
+    +'<div class="mu">'+pdfFmtSize(x.size)+' · guardado em '+pdfFmtDate(x.added)+'</div></div>'
+    +'<button onclick="pdfOpen(\''+x.id+'\')">Ler</button>'
+    +'<button class="ghost" onclick="pdfDel(\''+x.id+'\')" aria-label="Apagar '+esc(x.name)+'">🗑️</button></div>';
+  }).join('');
+  return '<div class="card"><h2>📄 Meus PDFs</h2>'
+  +'<p class="mu">Carregue os PDFs dos seus estudos e leia aqui dentro do app. Eles ficam guardados <b>só neste celular</b> — não vão para a nuvem nem para o GitHub, e continuam aqui quando você fechar e abrir o app.</p>'
+  +'<button class="pdfbig" onclick="document.getElementById(\'pdfFile\').click()">📄 Adicionar PDF</button>'
+  +'<input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple style="display:none" onchange="pdfAdd(this)">'
+  +(pdfMsg?'<p>'+esc(pdfMsg)+'</p>':'')
+  +lista+'</div>'
+  +'<div class="card"><h2>📚 Meus materiais de estudo</h2>'
+  +'<p class="mu">Estes são os materiais que você já tem. Se o arquivo estiver no seu celular (na pasta de downloads, por exemplo), toque em "Adicionar PDF" acima e escolha ele para ler aqui:</p><ul>'
+  +'<li>Caderno de caligrafia HSK 1</li><li>Caderno de caligrafia HSK 2</li><li>Caderno de caligrafia HSK 3</li>'
+  +'<li>Regrinhas de Pronúncia do Pinyin</li><li>Caderno de escrita — caracteres que já aprendi</li><li>Caderno de palavras inteiras</li></ul></div>';
+}
+
 render();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
