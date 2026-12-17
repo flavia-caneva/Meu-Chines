@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="1.5">
+<meta name="app-version" content="1.6">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -170,7 +170,7 @@ function vFicha(i){
   +'<div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" onclick="S.fav[\''+esc(w.zh)+'\']=!S.fav[\''+esc(w.zh)+'\'];save();render()">'+(S.fav[w.zh]?'⭐ Favoritada':'☆ Favoritar')+'</button>'
   +'<button class="ghost" onclick="S.known[\''+esc(w.zh)+'\']=!S.known[\''+esc(w.zh)+'\'];save();render()">'+(S.known[w.zh]?'✅ Já sei':'Marcar "já sei"')+'</button></div></div>'
   +'<div class="card"><h2>🧩 Historinha das pecinhas</h2><p>'+(w.hist?esc(w.hist):'Para esta palavra não temos uma historinha confiável das pecinhas — melhor aprender o som e o significado juntos, sem inventar.')+'</p></div>'
-  +'<div class="card"><h2>✍️ Ordem dos traços</h2><div id="strokes" class="center"><p class="mu">Toque para ver como se escreve, traço a traço.</p><button class="s" onclick="showStrokes(\''+esc(w.zh)+'\')">Mostrar traços</button></div></div>'
+  +'<div class="card"><h2>✍️ Sequência dos traços</h2><div id="strokes" class="center"><p class="mu">Toque para ver como se escreve, traço a traço, na ordem certinha.</p>'+fichaTrac(i)+'</div></div>'
   +'<div class="card"><h2>🎨 Tons</h2><p class="mu"><span class="t1">1º tom</span> reto e alto · <span class="t2">2º tom</span> sobe · <span class="t3">3º tom</span> desce e sobe · <span class="t4">4º tom</span> cai · <span class="t0">leve</span> fraquinho</p></div>';
 }
 function showStrokes(zh){
@@ -263,24 +263,36 @@ var TREINO=[
 [['商','shāng','comércio','Telhadinho de loja antiga: comércio. É o shāng de 商店.'],['店','diàn','loja','广 telhado de loja + 占, pista do som: loja.'],['贵','guì','caro','贝 concha/dinheiro embaixo: caro.'],['钱','qián','dinheiro','钅 metal/dinheiro + 戋: dinheiro era de metal.'],['要','yào','querer','Mulher 女 embaixo querendo algo em cima: querer.']]
 ];
 function treinoAtual(){if(treinoSet!=null)return treinoSet;for(var i=0;i<TREINO.length;i++){if(!S.treino[i])return i}return TREINO.length-1}
+function treinoCharCard(c,rotulo,navHtml){
+  return '<div class="card center"><p class="mu">'+rotulo+'</p>'
+  +'<div class="big" style="font-size:84px">'+esc(c[0])+'</div>'
+  +'<div class="pinyin" style="font-size:32px">'+tonePinyin(c[1])+'</div><p style="font-size:18px">'+esc(c[2])+'</p>'
+  +(c[3]?'<p class="mu">🧩 '+esc(c[3])+'</p>':'')
+  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(c[0])+'\')">🔊 Ouvir o som</button><button class="s" onclick="speak(\''+esc(c[0])+'\',true)">🐢 Devagar</button></div>'
+  +'<div class="row" style="justify-content:center;margin-top:10px"><button class="s" onclick="tracVer(\''+esc(c[0])+'\')">▶ Ver a sequência dos traços</button>'
+  +'<button onclick="tracFazer(\''+esc(c[0])+'\')">✍️ Fazer seguindo a sequência</button></div>'
+  +'<div id="tracBox"></div>'
+  +'<canvas id="treinoCanvas" width="300" height="300" style="width:min(300px,80vw);height:min(300px,80vw);border:2px solid var(--red);border-radius:12px;background:#fff;touch-action:none;margin-top:12px"></canvas>'
+  +'<p class="mu">Ou escreva livre aqui com o dedo, umas 3 vezes, falando <b>'+esc(c[1])+'</b> junto.</p>'
+  +'<div class="row" style="justify-content:center"><button class="ghost" onclick="treinoLimpar()">🧽 Limpar</button>'+navHtml+'</div></div>';
+}
 function vTreino(){
+  if(treinoCustom){
+    var cc=treinoCustom.c;
+    return '<button class="ghost" onclick="treinoCustom=null;render()">← Voltar ao treininho</button>'
+    +'<div class="card"><h2>✍️ Praticar '+esc(cc[0])+'</h2>'
+    +'<p class="mu">Veio do dicionário. Veja a sequência dos traços e depois faça você, traço a traço, com o dedo. Sem cobrança de letra bonita: primeiro a boca aprende, depois a mão acompanha. 🌸</p></div>'
+    +treinoCharCard(cc,'Caractere do dicionário','<button onclick="treinoCustom=null;render();window.scrollTo(0,0)">🌸 Terminei</button>');
+  }
   var si=treinoAtual(),set=TREINO[si],c=set[treinoIdx%set.length];
   var chips=TREINO.map(function(s,i){return '<button class="'+(i===si?'':'s')+'" onclick="treinoSet='+i+';treinoIdx=0;render()">'+(S.treino[i]?'🌸 ':'')+(i+1)+'</button>'}).join('');
   return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
   +'<div class="card"><h2>✍️ Treininho de 5 caracteres</h2>'
-  +'<p class="mu">Só palavras que você já sabe falar. Escreva com o dedo no quadrado, falando o som junto. Sem cobrança de letra bonita: primeiro a boca aprende, depois a mão acompanha. 🌸</p>'
+  +'<p class="mu">Só palavras que você já sabe falar. Veja a sequência dos traços, faça seguindo a ordem ou escreva livre no quadrado, falando o som junto. Sem cobrança de letra bonita: primeiro a boca aprende, depois a mão acompanha. 🌸</p>'
   +'<div class="row">'+chips+'</div><p class="mu">Conjunto '+(si+1)+' de '+TREINO.length+(S.treino[si]?' · já feito em '+esc(S.treino[si])+' (revisão espaçada, pode refazer)':'')+'</p></div>'
-  +'<div class="card center"><p class="mu">Caractere '+(treinoIdx%set.length+1)+' de 5</p>'
-  +'<div class="big" style="font-size:84px">'+esc(c[0])+'</div>'
-  +'<div class="pinyin" style="font-size:32px">'+tonePinyin(c[1])+'</div><p style="font-size:18px">'+esc(c[2])+'</p>'
-  +'<p class="mu">🧩 '+esc(c[3])+'</p>'
-  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(c[0])+'\')">🔊 Ouvir o som</button><button class="s" onclick="speak(\''+esc(c[0])+'\',true)">🐢 Devagar</button></div>'
-  +'<canvas id="treinoCanvas" width="300" height="300" style="width:min(300px,80vw);height:min(300px,80vw);border:2px solid var(--red);border-radius:12px;background:#fff;touch-action:none;margin-top:12px"></canvas>'
-  +'<p class="mu">Escreva aqui com o dedo, umas 3 vezes, falando <b>'+esc(c[1])+'</b> junto.</p>'
-  +'<div class="row" style="justify-content:center"><button class="ghost" onclick="treinoLimpar()">🧽 Limpar</button>'
-  +(treinoIdx%set.length<4?'<button onclick="treinoIdx++;render();window.scrollTo(0,0)">Próximo →</button>'
-    :'<button onclick="treinoFim('+si+')">🌸 Terminei os 5</button>')
-  +'</div></div>';
+  +treinoCharCard(c,'Caractere '+(treinoIdx%set.length+1)+' de 5',
+    treinoIdx%set.length<4?'<button onclick="treinoIdx++;render();window.scrollTo(0,0)">Próximo →</button>'
+    :'<button onclick="treinoFim('+si+')">🌸 Terminei os 5</button>');
 }
 function treinoFim(si){S.treino[si]=hojeStr();markDay();save();treinoSet=null;treinoIdx=0;alert('🌸 Treininho feito! Primeiro a boca aprende, depois a mão acompanha.');render();window.scrollTo(0,0)}
 function treinoLimpar(){var cv=document.getElementById('treinoCanvas');if(cv)setupTreinoCanvas()}
@@ -300,6 +312,94 @@ function setupTreinoCanvas(){
   cv.addEventListener('touchstart',ini,{passive:false});cv.addEventListener('touchmove',mov,{passive:false});
   cv.addEventListener('touchend',fim);cv.addEventListener('mousedown',ini);cv.addEventListener('mousemove',mov);
   cv.addEventListener('mouseup',fim);cv.addEventListener('mouseleave',fim);
+}
+/* ===== Sequência dos traços (1.6): ver animação e fazer seguindo a ordem ===== */
+var treinoCustom=null,tracWriter=null,tracSeq=0;
+function fichaTrac(i){
+  var w=DATA.words[i];
+  var chars=w.zh.split('').filter(function(c){return /[\u4e00-\u9fff]/.test(c)});
+  return '<div class="row" style="justify-content:center"><button class="s" onclick="showStrokes(\''+esc(w.zh)+'\')">▶ Ver a sequência dos traços</button></div>'
+  +'<div class="row" style="justify-content:center;margin-top:8px">'
+  +chars.map(function(c,ci){return '<button class="ghost" onclick="praticarDaFicha('+i+','+ci+')">✍️ Praticar '+esc(c)+'</button>'}).join('')
+  +'</div><p class="mu">Praticar leva ao treininho, para fazer o caractere traço a traço com o dedo.</p>';
+}
+function praticarDaFicha(i,ci){
+  var w=DATA.words[i];
+  var chars=w.zh.split('').filter(function(c){return /[\u4e00-\u9fff]/.test(c)});
+  var ch=chars[ci];
+  var solo=DATA.words.find(function(x){return x.zh===ch});
+  treinoCustom={c:solo?[ch,solo.pinyin,solo.pt,solo.hist||'']:[ch,w.pinyin,w.pt+' (da palavra '+w.zh+')',w.hist||'']};
+  go('treino');
+}
+function loadHanziWriter(ok,err){
+  if(window.HanziWriter)return ok();
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js';
+  s.onload=ok;s.onerror=err;document.head.appendChild(s);
+}
+function tracStatus(t){var e=document.getElementById('tracStatus');if(e)e.textContent=t}
+function tracFechar(){tracSeq++;if(tracWriter&&tracWriter.cancelQuiz){try{tracWriter.cancelQuiz()}catch(e){}}tracWriter=null;var b=document.getElementById('tracBox');if(b)b.innerHTML=''}
+function tracPalco(char,titulo,botoes,nota){
+  var box=document.getElementById('tracBox');if(!box)return false;
+  box.innerHTML='<div style="margin-top:14px"><h3 style="margin:6px 0">'+titulo+'</h3>'
+  +'<div id="tracStage" style="width:min(280px,78vw);aspect-ratio:1;margin:0 auto;border:2px solid var(--red);border-radius:12px;background-color:#fff;background-image:linear-gradient(to right,transparent calc(50% - 1px),#fecaca calc(50% - 1px),#fecaca calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#fecaca calc(50% - 1px),#fecaca calc(50% + 1px),transparent calc(50% + 1px));touch-action:none"></div>'
+  +'<p id="tracStatus" style="font-size:17px;min-height:24px">Carregando os traços de '+esc(char)+'...</p>'
+  +'<div class="row" style="justify-content:center">'+botoes+'</div>'
+  +(nota?'<p class="mu">'+nota+'</p>':'')+'</div>';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  return true;
+}
+function tracErro(char){tracStatus('Sem internet não dá para carregar os traços de '+char+' agora. Tente de novo quando estiver online — a escrita livre no quadrado continua funcionando. 🌸')}
+function tracVer(char,devagar){
+  var seq=++tracSeq;
+  var botoes='<button class="s" onclick="tracVer(\''+esc(char)+'\','+(devagar?'true':'false')+')">🔁 Repetir</button>'
+  +'<button class="ghost" onclick="tracVer(\''+esc(char)+'\','+(devagar?'false':'true')+')">'+(devagar?'▶ Velocidade normal':'🐢 Bem devagar')+'</button>'
+  +'<button onclick="tracFazer(\''+esc(char)+'\')">✍️ Agora eu faço</button>'
+  +'<button class="ghost" onclick="tracFechar()">Fechar</button>';
+  if(!tracPalco(char,'▶ Sequência dos traços de '+esc(char),botoes,'Olhe a ordem e a direção de cada traço. Depois toque em "Agora eu faço" para tentar você.'))return;
+  loadHanziWriter(function(){
+    if(seq!==tracSeq)return;
+    HanziWriter.loadCharacterData(char).then(function(data){
+      if(seq!==tracSeq)return;
+      var stage=document.getElementById('tracStage');if(!stage)return;
+      var size=stage.clientWidth||280,total=data.strokes.length;
+      stage.innerHTML='';
+      tracWriter=HanziWriter.create(stage,char,{width:size,height:size,padding:12,showOutline:true,showCharacter:false,
+        strokeColor:'#b91c1c',outlineColor:'#fca5a5',strokeAnimationSpeed:devagar?0.45:1,delayBetweenStrokes:devagar?700:350});
+      var i=0;
+      (function next(){
+        if(seq!==tracSeq)return;
+        if(i>=total){tracStatus('🌸 Pronto! '+char+' tem '+total+(total===1?' traço':' traços')+'. Toque em Repetir para ver de novo, ou em "Agora eu faço".');return}
+        tracStatus('Traço '+(i+1)+' de '+total+' ✍️');
+        tracWriter.animateStroke(i,{onComplete:function(){i++;setTimeout(next,devagar?550:280)}});
+      })();
+    }).catch(function(){if(seq===tracSeq)tracErro(char)});
+  },function(){if(seq===tracSeq)tracErro(char)});
+}
+function tracFazer(char){
+  var seq=++tracSeq;
+  var botoes='<button class="s" onclick="tracFazer(\''+esc(char)+'\')">🔁 Recomeçar</button>'
+  +'<button class="ghost" onclick="tracVer(\''+esc(char)+'\')">▶ Ver a sequência de novo</button>'
+  +'<button class="ghost" onclick="tracFechar()">Fechar</button>';
+  if(!tracPalco(char,'✍️ Faça '+esc(char)+' seguindo a sequência',botoes,
+    'O app confere a ordem e a direção aproximada de cada traço — não confere letra bonita, e nem precisa: primeiro a boca aprende, depois a mão acompanha. Se um traço não sair, a dica aparece sozinha. 🌸'))return;
+  loadHanziWriter(function(){
+    if(seq!==tracSeq)return;
+    var stage=document.getElementById('tracStage');if(!stage)return;
+    var size=stage.clientWidth||280;
+    stage.innerHTML='';
+    tracWriter=HanziWriter.create(stage,char,{width:size,height:size,padding:12,showOutline:true,showCharacter:false,
+      strokeColor:'#292524',outlineColor:'#fca5a5',drawingColor:'#b91c1c',drawingWidth:22,
+      onLoadCharDataError:function(){if(seq===tracSeq)tracErro(char)}});
+    tracStatus('Desenhe o primeiro traço com o dedo, seguindo a sombrinha. 🌸');
+    tracWriter.quiz({showHintAfterMisses:2,highlightOnComplete:true,leniency:1.3,
+      onMistake:function(d){if(seq!==tracSeq)return;
+        tracStatus(d.mistakesOnStroke>=2?'Olha a dica rosinha: é por ali. Tenta de novo, sem pressa. 🌸':'Quase! Esse traço vem de outro jeito ou depois. Tenta de novo. 🌸')},
+      onCorrectStroke:function(d){if(seq!==tracSeq)return;
+        tracStatus(d.strokesRemaining>0?'Isso! 🌸 Faltam '+d.strokesRemaining+(d.strokesRemaining===1?' traço':' traços')+'.':'Isso! 🌸')},
+      onComplete:function(d){if(seq!==tracSeq)return;markDay();
+        tracStatus('🎉 Você fez '+char+' na sequência certinha'+(d.totalMistakes?' (com '+d.totalMistakes+(d.totalMistakes===1?' tropeço':' tropeços')+' no caminho, e tudo bem)':' de primeira')+'! Toque em Recomeçar para fazer de novo, falando o som junto.')}});
+  },function(){if(seq===tracSeq)tracErro(char)});
 }
 var DORAMA=[
 ['wǒ xiǎng nǐ','我想你','estou com saudade de você','na despedida ou no reencontro, com lágrima no olho'],
