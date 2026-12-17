@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="1.7">
+<meta name="app-version" content="1.8">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -122,6 +122,25 @@ var DICAS=[
   +'<li><b>er</b> é a exceção: <span class="py">èr</span> 二 soa quase “ar”, com a língua enroladinha</li></ul>'
   +'<p>🌸 Seu exemplo: em <span class="py">wǒ xué Zhōngwén</span>, o <span class="py">xué</span> é “é” aberto e o <span class="py">wén</span> é “â”. Em <span class="py">wǒ hěn lèi</span>, o <span class="py">hěn</span> é “â” e o <span class="py">lèi</span> é “ei”.</p>',
   transcricao:[['gēge','哥哥','irmão mais velho'],['zhège','这个','este'],['jiějie','姐姐','irmã mais velha'],['xièxie','谢谢','obrigada'],['xué Zhōngwén','学中文','estudar chinês'],['hěn lèi','很累','muito cansada'],['rén','人','pessoa'],['péngyou','朋友','amigo'],['èr','二','dois']]}
+ ,{titulo:'Como se fala J e Q',data:'17/12/2026',
+  html:'<p>J e Q são da mesma família: pontinha da língua abaixada atrás dos dentes de baixo e boca sorrindo.</p><ul>'
+  +'<li><b>J</b> — mais macio, sem ar saindo. Parece um “tchi” bem suave: <span class="py">jiā</span> 家 (casa/família), <span class="py">jiějie</span> 姐姐 (irmã mais velha)</li>'
+  +'<li><b>Q</b> — mais forte e seco, com o soprinho de ar: <span class="py">qù</span> 去 (ir), <span class="py">qián</span> 钱 (dinheiro)</li>'
+  +'<li>E o irmão deles, <b>X</b> — um “chi” fininho, também sorrindo: <span class="py">xièxie</span> 谢谢 (obrigada), <span class="py">xué</span> 学 (estudar)</li></ul>'
+  +'<p>🌸 Truque da mão na frente da boca: no J quase não sai ar; no Q sai o soprinho.</p>'}
+ ,{titulo:'Som do Z no pinyin',data:'17/12/2026',
+  html:'<p>O <b>z</b> do pinyin tem som de “dz”, tipo o final de “kids” em inglês — sem sopro de ar.</p><ul>'
+  +'<li><span class="py">zǎo</span> 早 = cedo/manhã</li><li><span class="py">zài</span> 在 = estar em</li><li><span class="py">zěnme</span> 怎么 = como</li></ul>'
+  +'<p><b>A família dele:</b></p><ul><li><b>z</b> = “dz” sem sopro</li>'
+  +'<li><b>c</b> = “ts” com sopro forte, como em <span class="py">cài</span> 菜 (prato/comida), que soa “tsái”</li>'
+  +'<li><b>s</b> = “s” normal, como em <span class="py">sān</span> 三 (três)</li></ul>'
+  +'<p>🌸 Truque: ponha a mão na frente da boca. No z quase não sai ar; no c sai um soprinho.</p>'}
+ ,{titulo:'AN, IAN e EN no pinyin',data:'17/12/2026',
+  html:'<ul><li><b>-an</b> = “an” aberto. O “a” continua aberto e o “n” final é leve, só a pontinha da língua encostando. Não é o “ã” nasal do português: <span class="py">sān</span> 三 (três), <span class="py">wǎn\'ān</span> 晚安 (boa noite), <span class="py">nán</span> 男 (homem)</li>'
+  +'<li><b>-ian</b> = “ien”. O “i” puxa o “a” pra frente e ele soa como “e”: <span class="py">jīntiān</span> 今天 (hoje), <span class="py">tiān</span> 天 (dia/céu), <span class="py">qián</span> 钱 (dinheiro)</li>'
+  +'<li><b>-en</b> = “ân” relaxado, o mesmo e preguiçoso da dica do som do e: <span class="py">hěn</span> 很 (muito), <span class="py">shénme</span> 什么 (o quê), <span class="py">zěnme</span> 怎么 (como)</li></ul>'
+  +'<p>🌸 Regra rápida: <b>-an</b> = “an” aberto · <b>-ian</b> = “ien” · <b>-en</b> = “ân” preguiçoso.</p>'}
+
 ];
 function addDicaMinha(){var t=document.getElementById('dicaTitulo').value.trim(),b=document.getElementById('dicaTexto').value.trim();if(!b)return alert('Escreva a dica primeiro. 🌸');S.dicasMinhas=S.dicasMinhas||[];S.dicasMinhas.unshift({titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR')});save();render();window.scrollTo(0,0)}
 function delDicaMinha(i){if(!confirm('Apagar esta dica guardada?'))return;S.dicasMinhas.splice(i,1);save();render()}
