@@ -68,7 +68,52 @@ var ytAtual=null,ytMsg='';
 function save(){localStorage.setItem('meuChines',JSON.stringify(S));if(window.fbSave)window.fbSave(S)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function strip(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u4e00-\u9fff]/g,'')}
-function speak(text,slow){try{if(window.recPausarAudio)recPausarAudio();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){alert('Seu celular não conseguiu falar agora. Tente de novo.')}}
+var vozMandarin=null,vozesCarregadas=false;
+function escolherVozMandarin(){
+  try{
+    var vs=speechSynthesis.getVoices()||[];
+    if(vs.length)vozesCarregadas=true;
+    var candidatas=vs.filter(function(v){return /^(zh|cmn)/i.test(v.lang||'')});
+    function nota(v){
+      var lang=(v.lang||'').toLowerCase(),nome=(v.name||'').toLowerCase(),n=0;
+      if(lang==='zh-cn'||lang==='cmn-cn'||lang==='zh_cn')n+=100;
+      else if(lang.indexOf('zh-cn')===0||lang.indexOf('cmn')===0)n+=80;
+      else if(lang==='zh')n+=40;
+      if(/mandarin|普通话|putonghua|china|chinese \(china\)/.test(nome))n+=60;
+      if(/google/.test(nome))n+=10;
+      if(v.localService)n+=5;
+      if(/zh-hk|zh-mo|yue|cantonese|hong kong|澳门|香港|粤/.test(lang+' '+nome))n-=200;
+      if(/zh-tw|taiwan|台湾|臺灣/.test(lang+' '+nome))n-=60;
+      return n;
+    }
+    candidatas.sort(function(a,b){return nota(b)-nota(a)});
+    vozMandarin=(candidatas.length&&nota(candidatas[0])>-100)?candidatas[0]:null;
+  }catch(e){vozMandarin=null}
+  var aviso=document.getElementById('vozAviso');
+  if(aviso)aviso.style.display=(vozesCarregadas&&!vozMandarin)?'block':'none';
+  return vozMandarin;
+}
+try{escolherVozMandarin();if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=escolherVozMandarin;}catch(e){}
+function utteranceMandarin(text,slow){
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN';u.rate=slow?0.62:0.82;u.pitch=1;
+  var v=vozMandarin||escolherVozMandarin();
+  if(v)u.voice=v;
+  return u;
+}
+function speak(text,slow){try{if(window.recPausarAudio)recPausarAudio();speechSynthesis.cancel();speechSynthesis.speak(utteranceMandarin(text,slow))}catch(e){alert('Seu celular não conseguiu falar agora. Tente de novo.')}}
+function speakAll(list,slow){try{speechSynthesis.cancel();list.forEach(function(t){speechSynthesis.speak(utteranceMandarin(t,slow))})}catch(e){alert('Seu celular não conseguiu falar agora.')}}
+var EXEMPLO_TREINO={'人':'三个人','我':'我是护士','你':'你好','好':'你好','三':'三个人','大':'很大','小':'很小','上':'上班','下':'下班','天':'今天','一':'一个人','二':'二月','四':'四个人','五':'五月','六':'六月','七':'七月','八':'八月','九':'九月','十':'十月','个':'四个人','忙':'很忙','累':'很累','班':'上班','医':'医院','院':'医院','商':'商店','店':'商店','贵':'太贵了','钱':'多少钱','要':'我要这个'};
+function speakTreino(ch,slow){
+  try{
+    if(window.recPausarAudio)recPausarAudio();
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utteranceMandarin(ch,slow));
+    speechSynthesis.speak(utteranceMandarin(ch,slow));
+    var ex=EXEMPLO_TREINO[ch];
+    if(ex&&ex!==ch)speechSynthesis.speak(utteranceMandarin(ex,slow));
+  }catch(e){alert('Seu celular não conseguiu falar agora. Tente de novo.')}
+}
 function tonePinyin(p){
   var map={'ā':1,'á':2,'ǎ':3,'à':4,'ē':1,'é':2,'ě':3,'è':4,'ī':1,'í':2,'ǐ':3,'ì':4,'ō':1,'ó':2,'ǒ':3,'ò':4,'ū':1,'ú':2,'ǔ':3,'ù':4,'ǖ':1,'ǘ':2,'ǚ':3,'ǜ':4};
   return esc(p).split(/(\s+)/).map(function(part){
@@ -302,7 +347,7 @@ var DAILY=[
 {n:8,titulo:'Compras na loja',data:'15/12',frases:[['nǐ qù nǎlǐ?','你去哪里？','aonde você vai? (revisão)'],['wǒ qù shāngdiàn','我去商店','eu vou à loja (revisão)'],['zhè ge duōshǎo qián?','这个多少钱？','quanto custa este?'],['tài guì le!','太贵了！','muito caro!'],['piányi yìdiǎn, kěyǐ ma?','便宜一点，可以吗？','um pouquinho mais barato, pode?'],['wǒ yào zhè ge','我要这个','eu quero este'],['xièxie, wǒ kànkan','谢谢，我看看','obrigada, só estou olhando'],['wǒ yào zhè ge, duōshǎo qián?','我要这个，多少钱？','eu quero este, quanto custa? (frase montada)']]},
 {n:9,titulo:'Trabalho',data:'16/12',frases:[['wǒ jīntiān shàngbān','我今天上班','hoje eu vou trabalhar'],['wǒ zài yīyuàn gōngzuò','我在医院工作','eu trabalho no hospital'],['wǒ xué Zhōngwén','我学中文','eu estudo chinês'],['wǒ hěn lèi','我很累','estou muito cansada'],['wǒ xiàbān le','我下班了','já saí do trabalho'],['wǒ jīntiān shàngbān, wǒ hěn lèi','我今天上班，我很累','hoje vou trabalhar, estou muito cansada (frase montada)'],['zhè ge duōshǎo qián? xièxie la','这个多少钱？谢谢啦','quanto custa este? valeu! (revisão de loja)']]}
 ];
-function speakAll(list,slow){try{speechSynthesis.cancel();list.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.speak(u)})}catch(e){alert('Seu celular não conseguiu falar agora.')}}
+function speakAll(list,slow){try{speechSynthesis.cancel();list.forEach(function(t){speechSynthesis.speak(utteranceMandarin(t,slow))})}catch(e){alert('Seu celular não conseguiu falar agora.')}}
 function fraseItem(p,big){return '<div class="word"><span class="pinyin"'+(big?' style="font-size:28px"':'')+'>'+tonePinyin(p[0])+'</span> <span class="hanzi">'+esc(p[1])+'</span><div>'+esc(p[2])+'</div>'
  +(p[3]?'<div class="mu">🎬 '+esc(p[3])+'</div>':'')
  +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(p[1])+'\')">🔊 Ouvir o modelo</button><button class="ghost" onclick="speak(\''+esc(p[1])+'\',true)">🐢 Devagar</button></div>'
@@ -336,7 +381,9 @@ function treinoCharCard(c,rotulo,navHtml){
   +'<div class="big" style="font-size:84px">'+esc(c[0])+'</div>'
   +'<div class="pinyin" style="font-size:32px">'+tonePinyin(c[1])+'</div><p style="font-size:18px">'+esc(c[2])+'</p>'
   +(c[3]?'<p class="mu">🧩 '+esc(c[3])+'</p>':'')
-  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(c[0])+'\')">🔊 Ouvir o som</button><button class="s" onclick="speak(\''+esc(c[0])+'\',true)">🐢 Devagar</button></div>'
+  +'<div class="row" style="justify-content:center"><button onclick="speakTreino(\''+esc(c[0])+'\')">🔊 Ouvir o som</button><button class="s" onclick="speakTreino(\''+esc(c[0])+'\',true)">🐢 Devagar</button></div>'
+  +'<p class="mu">O som fala o caractere duas vezes e depois uma palavrinha conhecida com ele, pra você ouvir no meio da palavra. 🌸</p>'
+  +'<div id="vozAviso" style="display:none;text-align:left;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin:10px 0"><b>🔇 Seu celular parece não ter voz em mandarim instalada</b><p class="mu" style="margin:6px 0">Sem ela, o som pode sair errado ou com voz de outro idioma. No seu Redmi: <b>Configurações → Configurações adicionais → Idiomas e entrada → Saída de texto para voz</b> → toque no mecanismo do Google → <b>Instalar dados de voz</b> → baixe <b>Chinês (China)</b>. Depois volte aqui e toque em Ouvir o som de novo.</p></div>'
   +'<div class="row" style="justify-content:center;margin-top:10px"><button class="s" onclick="tracVer(\''+esc(c[0])+'\')">▶ Ver a sequência dos traços</button>'
   +'<button onclick="tracFazer(\''+esc(c[0])+'\')">✍️ Fazer seguindo a sequência</button></div>'
   +'<div id="tracBox"></div>'
@@ -384,7 +431,7 @@ function desenhaLivre(){
   livreTracos.forEach(function(tr){if(tr.length<2)return;ctx.beginPath();ctx.moveTo(tr[0].x*W,tr[0].y*H);
     for(var i=1;i<tr.length;i++)ctx.lineTo(tr[i].x*W,tr[i].y*H);ctx.stroke()});
 }
-function setupTreinoCanvas(){
+function setupTreinoCanvas(){escolherVozMandarin();
   var cv=document.getElementById('treinoCanvas');if(!cv)return;
   livreTracos=[];desenhaLivre();
   var W=cv.width,H=cv.height,desenhando=false,atual=null;
