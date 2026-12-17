@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="1.1">
+<meta name="app-version" content="1.4">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,9 +36,11 @@ nav button.on{color:var(--red);font-weight:800}
 .center{text-align:center}
 .flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 a{color:var(--red);font-weight:700}
-.pdfitem{display:flex;gap:10px;align-items:center;border-top:1px solid #ffedd5;padding:12px 0}.pdfitem:first-of-type{border-top:0}.pdfitem .info{flex:1;min-width:0}.pdfitem .nome{font-weight:700;word-break:break-word}.pdfbig{width:100%;padding:18px;font-size:18px}iframe.pdfview{width:100%;height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .weekrow{display:flex;gap:6px;justify-content:space-between}.daydot{flex:1;text-align:center;background:#fff7ed;border:1px solid var(--line);border-radius:12px;padding:8px 2px}.daydot span{display:block;font-size:12px;color:var(--mu)}.daydot b{font-size:18px;color:#d6d3d1}.daydot.done{background:#ffedd5}.daydot.done b{color:var(--red)}.daydot.today{outline:2px solid var(--gold)}
-.progress{height:10px;background:#ffedd5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}
+.ytwrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;margin:8px 0}.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.canal{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #ffedd5;padding:12px 0}.canal:first-of-type{border-top:0}.canal .info{flex:1;min-width:0}.canal .nome{font-weight:800;font-size:17px}
+.viditem{display:flex;gap:10px;align-items:center;border-top:1px solid #ffedd5;padding:10px 0}.viditem:first-of-type{border-top:0}.viditem img{width:96px;height:54px;object-fit:cover;border-radius:8px;background:#000}.viditem .info{flex:1;min-width:0}.viditem .nome{font-weight:700;word-break:break-word}
+.recbox{margin-top:8px;background:#fff7ed;border:1px dashed var(--line);border-radius:12px;padding:10px}.recdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:6px;animation:recpulse 1s infinite}@keyframes recpulse{0%,100%{opacity:1}50%{opacity:.25}}button.gravando{background:#dc2626;color:#fff}.progress{height:10px;background:#ffedd5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}
 </style>
 </head>
 <body>
@@ -50,11 +52,11 @@ var DATA={"words": [{"zh": "我", "pinyin": "wǒ", "pt": "eu", "hsk": 1, "tema":
 var S=JSON.parse(localStorage.getItem('meuChines')||'{}');
 S.done=S.done||{};S.fav=S.fav||{};S.known=S.known||{};S.notes=S.notes||[];S.custom=S.custom||[];S.wordStatus=S.wordStatus||{};
 var tab='inicio',openLesson=null,openWord=null,query='',filterHsk='todos',flashIdx=0,flashShow=false;
-var pdfList=null,pdfMsg='',openPdf=null,pdfUrl=null;
+var ytAtual=null,ytMsg='';
 function save(){localStorage.setItem('meuChines',JSON.stringify(S));if(window.fbSave)window.fbSave(S)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function strip(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u4e00-\u9fff]/g,'')}
-function speak(text,slow){try{var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){alert('Seu celular não conseguiu falar agora. Tente de novo.')}}
+function speak(text,slow){try{if(window.recPausarAudio)recPausarAudio();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){alert('Seu celular não conseguiu falar agora. Tente de novo.')}}
 function tonePinyin(p){
   var map={'ā':1,'á':2,'ǎ':3,'à':4,'ē':1,'é':2,'ě':3,'è':4,'ī':1,'í':2,'ǐ':3,'ì':4,'ō':1,'ó':2,'ǒ':3,'ò':4,'ū':1,'ú':2,'ǔ':3,'ù':4,'ǖ':1,'ǘ':2,'ǚ':3,'ǜ':4};
   return esc(p).split(/(\s+)/).map(function(part){
@@ -64,34 +66,32 @@ function tonePinyin(p){
   }).join('');
 }
 function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return DATA.words[n%DATA.words.length]}
-function go(t){tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;pdfClose();markDay();render();window.scrollTo(0,0);if(t==='pdfs')pdfRefresh()}
+function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 function render(){
-  var tabs=[['inicio','🏠 Início'],['aulas','📚 Aulas'],['dicionario','📖 Dicionário'],['revisao','🃏 Revisão'],['pdfs','📄 PDFs']];
-  var navTab=(['licao','treino','dorama','kit'].indexOf(tab)>-1)?'inicio':tab;
+  var tabs=[['inicio','🏠 Início'],['aulas','📚 Aulas'],['dicionario','📖 Dicionário'],['revisao','🃏 Revisão']];
+  var navTab=(['licao','treino','dorama','kit','videos'].indexOf(tab)>-1)?'inicio':tab;
   document.getElementById('nav').innerHTML=tabs.map(function(t){return '<button class="'+(navTab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
   var el=document.getElementById('app');
   if(tab==='licao')el.innerHTML=vLicaoDia();
   else if(tab==='treino'){el.innerHTML=vTreino();setupTreinoCanvas()}
   else if(tab==='dorama')el.innerHTML=vDorama();
   else if(tab==='kit')el.innerHTML=vKit();
+  else if(tab==='videos')el.innerHTML=vVideos();
   else if(tab==='inicio')el.innerHTML=vInicio();
   else if(tab==='aulas')el.innerHTML=openLesson?vAula(openLesson):vAulas();
   else if(tab==='dicionario')el.innerHTML=openWord!=null?vFicha(openWord):vDicionario();
-  else if(tab==='pdfs')el.innerHTML=vPdfs();
   else el.innerHTML=vRevisao();
 }
 function vInicio(){
   var done=Object.keys(S.done).filter(function(k){return S.done[k]}).length;
   var next=DATA.lessons.find(function(l){return !S.done[l.id]})||DATA.lessons[DATA.lessons.length-1];
-  var w=wordOfDay();
   return '<div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
   +'<div class="progress"><i style="width:'+(done/DATA.lessons.length*100)+'%"></i></div><p class="mu">'+done+' de '+DATA.lessons.length+' aulas feitas</p>'
   +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>'
   +vSequencia()
   +'<div class="card"><h2>🌅 Lição do dia</h2><p class="mu">Reveja suas lições das 19h (1 a '+DAILY.length+') com áudio e transcrição completa. Última: Lição '+DAILY[DAILY.length-1].n+' · '+esc(DAILY[DAILY.length-1].titulo)+'.</p><button onclick="go(\'licao\')">🌅 Rever as lições</button></div>'
-  +'<div class="card center"><h2>🌟 Palavra do dia</h2><div class="pinyin">'+tonePinyin(w.pinyin)+'</div><div class="hanzi">'+esc(w.zh)+'</div><p>'+esc(w.pt)+'</p>'
-  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(w.zh)+'\')">🔊 Ouvir</button><button class="s" onclick="speak(\''+esc(w.zh)+'\',true)">🐢 Devagar</button></div></div>'
-  +'<div class="card"><h2>Atalhos</h2><div class="row"><button class="s" onclick="go(\'treino\')">✍️ Treininho de caracteres</button><button class="s" onclick="go(\'dorama\')">🎬 Modo dorama</button><button class="s" onclick="go(\'kit\')">🛍️ Kit loja e hospital</button><button class="s" onclick="go(\'dicionario\')">📖 Buscar palavra</button><button class="s" onclick="go(\'revisao\')">🃏 Revisar cartões</button><button class="s" onclick="tab=\'aulas\';render();setTimeout(function(){var e=document.getElementById(\'estudar\');if(e)e.scrollIntoView()},50)">🌐 Para estudar mais</button></div></div>'
+  +vPalavraDia()
+  +'<div class="card"><h2>Atalhos</h2><div class="row"><button class="s" onclick="go(\'treino\')">✍️ Treininho de caracteres</button><button class="s" onclick="go(\'videos\')">📺 Vídeos e busca</button><button class="s" onclick="go(\'dorama\')">🎬 Modo dorama</button><button class="s" onclick="go(\'kit\')">🛍️ Kit loja e hospital</button><button class="s" onclick="go(\'dicionario\')">📖 Buscar palavra</button><button class="s" onclick="go(\'revisao\')">🃏 Revisar cartões</button><button class="s" onclick="tab=\'aulas\';render();setTimeout(function(){var e=document.getElementById(\'estudar\');if(e)e.scrollIntoView()},50)">🌐 Para estudar mais</button></div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho.</p><div id="loginBox"></div></div>';
 }
 function vAulas(){
@@ -110,6 +110,7 @@ function vAulas(){
   +'<li>Mandarim com a Lin — aulas para iniciantes</li></ul>'
   +'<p><b>Para treinar o ouvido:</b></p><ul><li>Lazy Chinese — chinês lento e claro</li><li>Mandarin Corner — chinês de verdade com legendas e pinyin</li><li>Little Fox Chinese — historinhas animadas</li></ul>'
   +'<p><b>Sites e apps:</b></p><ul><li>HelloChinese — app com correção de tons pela voz</li><li>Yoyo Chinese — pinyin e tons muito bem explicados</li><li>Pleco — dicionário no celular</li></ul>'
+  +'<div class="row"><button onclick="go(\'videos\')">📺 Abrir Vídeos e busca</button></div>'
   +'<p class="mu">Combinação sugerida: Guhan ou Clube de Chinês + Lazy Chinese + HelloChinese, como tempero em volta das suas lições.</p></div>';
   return h;
 }
@@ -184,88 +185,8 @@ function vRevisao(){
   +(flashShow?'<button class="s" onclick="flashIdx++;flashShow=false;render()">Próximo →</button>':'<button class="s" onclick="flashShow=true;render()">Virar cartão</button>')
   +'</div></div><p class="mu center">A revisão mistura as palavras das aulas com suas favoritas e "já sei" do dicionário.</p>';
 }
-/* ===== Aba PDFs: arquivos guardados só neste celular (IndexedDB) ===== */
-function pdfDB(){return new Promise(function(res,rej){
-  var r=indexedDB.open('meuChinesPdfs',1);
-  r.onupgradeneeded=function(){r.result.createObjectStore('pdfs',{keyPath:'id'})};
-  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
-})}
-function pdfTx(mode,fn){return pdfDB().then(function(db){return new Promise(function(res,rej){
-  var tx=db.transaction('pdfs',mode),st=tx.objectStore('pdfs'),out;
-  var req=fn(st);if(req){req.onsuccess=function(){out=req.result};req.onerror=function(){rej(req.error)}}
-  tx.oncomplete=function(){db.close();res(out)};tx.onerror=function(){rej(tx.error)};
-})})}
-function pdfRefresh(){
-  pdfTx('readonly',function(st){return st.getAll()}).then(function(all){
-    pdfList=(all||[]).sort(function(a,b){return b.added-a.added});
-    if(tab==='pdfs')render();
-  }).catch(function(){pdfList=[];pdfMsg='Não consegui abrir o guardador de PDFs deste celular.';if(tab==='pdfs')render()});
-}
-function pdfFmtSize(n){if(n<1024)return n+' B';if(n<1048576)return Math.round(n/1024)+' KB';return (n/1048576).toFixed(1).replace('.',',')+' MB'}
-function pdfFmtDate(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
-function pdfAdd(input){
-  var files=Array.prototype.slice.call(input.files||[]);input.value='';
-  if(!files.length)return;
-  var fila=files.slice(),avisos=[];
-  function proximo(){
-    if(!fila.length){pdfMsg=avisos.join(' ');pdfRefresh();return}
-    var f=fila.shift();
-    var ehPdf=(f.type==='application/pdf')||/\.pdf$/i.test(f.name);
-    if(!ehPdf){avisos.push('"'+f.name+'" não é um PDF, então não guardei.');proximo();return}
-    if(f.size>80*1048576){avisos.push('"'+f.name+'" é muito grande ('+pdfFmtSize(f.size)+') para guardar no app. Guarde arquivos de até 80 MB.');proximo();return}
-    if(f.size>25*1048576&&!confirm('"'+f.name+'" é grande ('+pdfFmtSize(f.size)+'). Ele fica guardado só neste celular e pode ocupar bastante espaço. Guardar mesmo assim?')){avisos.push('"'+f.name+'" não foi guardado.');proximo();return}
-    var rec={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),name:f.name,size:f.size,added:Date.now(),blob:f};
-    pdfTx('readwrite',function(st){return st.put(rec)}).then(function(){
-      avisos.push('✅ "'+f.name+'" guardado.');proximo();
-    }).catch(function(){avisos.push('Não consegui guardar "'+f.name+'" — pode ser falta de espaço no celular.');proximo()});
-  }
-  proximo();
-}
-function pdfOpen(id){
-  var rec=(pdfList||[]).find(function(x){return x.id===id});if(!rec)return;
-  pdfClose();openPdf=rec;pdfUrl=URL.createObjectURL(rec.blob);render();window.scrollTo(0,0);
-}
-function pdfClose(){if(pdfUrl){try{URL.revokeObjectURL(pdfUrl)}catch(e){}pdfUrl=null}openPdf=null}
-function pdfDel(id){
-  var rec=(pdfList||[]).find(function(x){return x.id===id});if(!rec)return;
-  if(!confirm('Apagar "'+rec.name+'" do app? O arquivo sai deste celular, mas continua onde você baixou ele.'))return;
-  pdfTx('readwrite',function(st){return st.delete(id)}).then(function(){
-    pdfMsg='🗑️ "'+rec.name+'" apagado.';pdfRefresh();
-  }).catch(function(){pdfMsg='Não consegui apagar agora.';render()});
-}
-function vPdfs(){
-  if(openPdf&&pdfUrl){
-    return '<button class="ghost" onclick="pdfClose();render()">← Voltar aos PDFs</button>'
-    +'<div class="card"><h2>📄 '+esc(openPdf.name)+'</h2><p class="mu">'+pdfFmtSize(openPdf.size)+' · guardado em '+pdfFmtDate(openPdf.added)+'</p>'
-    +'<div class="row" style="margin-bottom:10px"><a href="'+pdfUrl+'" target="_blank" rel="noopener"><button>📖 Abrir para ler</button></a>'
-    +'<button class="s" onclick="pdfClose();render()">Voltar</button></div>'
-    +'<iframe class="pdfview" src="'+pdfUrl+'" title="'+esc(openPdf.name)+'"></iframe>'
-    +'<p class="mu">Se o PDF não aparecer aqui dentro, toque em "Abrir para ler" — ele abre no leitor do seu celular.</p></div>';
-  }
-  var lista;
-  if(pdfList===null)lista='<p class="mu">Carregando seus PDFs...</p>';
-  else if(!pdfList.length)lista='<p class="mu">Nenhum PDF guardado ainda. Toque em "Adicionar PDF" e escolha o arquivo no seu celular.</p>';
-  else lista=pdfList.map(function(x){
-    return '<div class="pdfitem"><div class="info"><div class="nome">📄 '+esc(x.name)+'</div>'
-    +'<div class="mu">'+pdfFmtSize(x.size)+' · guardado em '+pdfFmtDate(x.added)+'</div></div>'
-    +'<button onclick="pdfOpen(\''+x.id+'\')">Ler</button>'
-    +'<button class="ghost" onclick="pdfDel(\''+x.id+'\')" aria-label="Apagar '+esc(x.name)+'">🗑️</button></div>';
-  }).join('');
-  return '<div class="card"><h2>📄 Meus PDFs</h2>'
-  +'<p class="mu">Carregue os PDFs dos seus estudos e leia aqui dentro do app. Eles ficam guardados <b>só neste celular</b> — não vão para a nuvem nem para o GitHub, e continuam aqui quando você fechar e abrir o app.</p>'
-  +'<button class="pdfbig" onclick="document.getElementById(\'pdfFile\').click()">📄 Adicionar PDF</button>'
-  +'<input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple style="display:none" onchange="pdfAdd(this)">'
-  +(pdfMsg?'<p>'+esc(pdfMsg)+'</p>':'')
-  +lista+'</div>'
-  +'<div class="card"><h2>📚 Meus materiais de estudo</h2>'
-  +'<p class="mu">Estes são os materiais que você já tem. Se o arquivo estiver no seu celular (na pasta de downloads, por exemplo), toque em "Adicionar PDF" acima e escolha ele para ler aqui:</p><ul>'
-  +'<li>Caderno de caligrafia HSK 1</li><li>Caderno de caligrafia HSK 2</li><li>Caderno de caligrafia HSK 3</li>'
-  +'<li>Regrinhas de Pronúncia do Pinyin</li><li>Caderno de escrita — caracteres que já aprendi</li><li>Caderno de palavras inteiras</li></ul></div>';
-}
-
-
 /* ===== Melhorias 2026-12-17: lição do dia, treininho, dorama, kit, sequência ===== */
-S.days=S.days||[];S.treino=S.treino||{};
+S.days=S.days||[];S.treino=S.treino||{};S.videos=S.videos||[];
 var openDaily=null,treinoSet=null,treinoIdx=0;
 function hojeStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function markDay(){var h=hojeStr();if(S.days.indexOf(h)<0){S.days.push(h);S.days.sort();save()}}
@@ -297,16 +218,17 @@ var DAILY=[
 function speakAll(list,slow){try{speechSynthesis.cancel();list.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?0.55:0.85;var vs=speechSynthesis.getVoices().filter(function(v){return /^zh/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.speak(u)})}catch(e){alert('Seu celular não conseguiu falar agora.')}}
 function fraseItem(p,big){return '<div class="word"><span class="pinyin"'+(big?' style="font-size:28px"':'')+'>'+tonePinyin(p[0])+'</span> <span class="hanzi">'+esc(p[1])+'</span><div>'+esc(p[2])+'</div>'
  +(p[3]?'<div class="mu">🎬 '+esc(p[3])+'</div>':'')
- +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(p[1])+'\')">🔊 Ouvir</button><button class="ghost" onclick="speak(\''+esc(p[1])+'\',true)">🐢 Devagar</button></div></div>'}
+ +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(p[1])+'\')">🔊 Ouvir o modelo</button><button class="ghost" onclick="speak(\''+esc(p[1])+'\',true)">🐢 Devagar</button></div>'
+ +recControls(p[1])+'</div>'}
 function vLicaoDia(){
   if(openDaily==null){
     return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button><div class="card"><h2>🌅 Lições do dia</h2>'
-    +'<p class="mu">Suas lições das 19h guardadas aqui para rever quando quiser: ouça, leia o pinyin e repita. O áudio é a voz em mandarim do seu celular.</p></div>'
+    +'<p class="mu">Suas lições das 19h guardadas aqui para rever quando quiser: ouça, leia o pinyin e repita. O áudio é a voz em mandarim do seu celular.</p>'+notaVoz()+'</div>'
     +DAILY.slice().reverse().map(function(l){return '<div class="card"><h2>Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · '+l.frases.length+' frases</p><button class="s" onclick="openDaily='+l.n+';markDay();render();window.scrollTo(0,0)">Rever lição</button></div>'}).join('');
   }
   var l=DAILY.find(function(x){return x.n===openDaily});
   return '<button class="ghost" onclick="openDaily=null;render()">← Todas as lições</button>'
-  +'<div class="card"><h2>🌅 Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · ouça primeiro, depois repita lendo o pinyin. Áudio: voz em mandarim do seu celular.</p>'
+  +'<div class="card"><h2>🌅 Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · ouça primeiro, depois repita lendo o pinyin. Áudio: voz em mandarim do seu celular.</p>'+notaVoz()
   +'<div class="row"><button onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}))">🔊 Ouvir a lição toda</button>'
   +'<button class="s" onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}),true)">🐢 Tudo devagar</button></div>'
   +l.frases.map(function(p){return fraseItem(p)}).join('')
@@ -376,7 +298,7 @@ var DORAMA=[
 ];
 function vDorama(){
   return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
-  +'<div class="card"><h2>🎬 Modo dorama</h2><p class="mu">Frases para <b>reconhecer assistindo</b> aos seus doramas históricos e de fantasia. Ouça aqui, e quando aparecer na cena você vai pescar o som. Áudio: voz em mandarim do seu celular.</p></div>'
+  +'<div class="card"><h2>🎬 Modo dorama</h2><p class="mu">Frases para <b>reconhecer assistindo</b> aos seus doramas históricos e de fantasia. Ouça aqui, e quando aparecer na cena você vai pescar o som. Áudio: voz em mandarim do seu celular.</p>'+notaVoz()+'</div>'
   +'<div class="card">'+DORAMA.map(function(p){return fraseItem(p)}).join('')+'</div>';
 }
 var KIT_LOJA=[
@@ -389,11 +311,360 @@ var KIT_HOSP=[
 ['xiàbān','下班','sair do trabalho / do plantão'],['xiūxi','休息','descansar']];
 function vKit(){
   return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'
-  +'<div class="card"><h2>🛍️ Kit de loja</h2><p class="mu">Suas frases prontas, grandes para abrir rápido na hora de usar. Áudio: voz em mandarim do seu celular.</p>'
+  +'<div class="card"><h2>🛍️ Kit de loja</h2><p class="mu">Suas frases prontas, grandes para abrir rápido na hora de usar. Áudio: voz em mandarim do seu celular.</p>'+notaVoz()
   +KIT_LOJA.map(function(p){return fraseItem(p,true)}).join('')+'</div>'
   +'<div class="card"><h2>🏥 Kit do hospital e do trabalho</h2>'
   +KIT_HOSP.map(function(p){return fraseItem(p,true)}).join('')+'</div>';
 }
+var CANAIS=[
+ {nome:'Academia Guhan de Mandarim',desc:'Aulas ao vivo gratuitas toda terça às 20h e 18 aulas básicas. É o canal que você citou! 🌟',url:'https://www.youtube.com/@Guhanmandarim',extra:{rotulo:'Página das aulas ao vivo',url:'https://guhanmandarim.com.br/mandarim-live/'},destaque:true},
+ {nome:'Clube de Chinês',desc:'Aulas semanais com a professora Si Liao e o jornalista Lucas Brand.',url:'https://clube.ch/canalCdC'},
+ {nome:'Irmãos Mandarim',desc:'A série "Mandarim na vida real": comprar roupa, tênis e o dia a dia na China.',url:null},
+ {nome:'Xiao Mandarim',desc:'Curso completo e gratuito em português, do zero ao avançado.',url:'https://www.youtube.com/@xiaomandarim'},
+ {nome:'Mandarim com a Lin',desc:'Aulas em português para iniciantes.',url:null},
+ {nome:'Lazy Chinese',desc:'Chinês lento e claro, histórias que se entendem pelo contexto. Ótimo pro ouvido.',url:'https://www.youtube.com/@comprehensiblechinese'},
+ {nome:'Mandarin Corner',desc:'Entrevistas na rua, chinês de verdade com legendas e pinyin.',url:'https://www.youtube.com/@MandarinCorner2'},
+ {nome:'Little Fox Chinese',desc:'Historinhas animadas para ouvir e repetir.',url:'https://www.youtube.com/@littlefoxchinese'}
+];
+function ytIdDe(link){
+  var t=String(link||'').trim();if(!t)return null;
+  if(/^[A-Za-z0-9_-]{11}$/.test(t))return t;
+  var m=t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function ytAbrirFora(url){window.open(url,'_blank','noopener')}
+function ytBuscar(){
+  var q=document.getElementById('ytQ').value.trim();
+  if(!q){alert('Escreva o que você quer pesquisar.');return}
+  ytAbrirFora('https://www.youtube.com/results?search_query='+encodeURIComponent(q));
+}
+function ytBuscarGoogle(){
+  var q=document.getElementById('ytQ').value.trim();
+  if(!q){alert('Escreva o que você quer pesquisar.');return}
+  ytAbrirFora('https://www.google.com/search?q='+encodeURIComponent(q));
+}
+function ytPesquisarCanal(nome){ytAbrirFora('https://www.youtube.com/results?search_query='+encodeURIComponent(nome))}
+function ytColar(){
+  var link=document.getElementById('ytLink').value;
+  var id=ytIdDe(link);
+  if(!id){ytMsg='Não consegui reconhecer esse link. Cole o link do vídeo do YouTube (aquele que tem youtube.com ou youtu.be).';render();return}
+  var titulo=document.getElementById('ytTitulo').value.trim()||'Vídeo do YouTube';
+  ytAtual={id:id,titulo:titulo};ytMsg='';render();window.scrollTo(0,0);
+}
+function ytSalvar(){
+  if(!ytAtual)return;
+  S.videos=S.videos||[];
+  if(S.videos.some(function(v){return v.id===ytAtual.id})){ytMsg='Esse vídeo já está em Meus vídeos. 🌸';render();return}
+  S.videos.unshift({id:ytAtual.id,titulo:ytAtual.titulo});save();
+  ytMsg='Guardado em Meus vídeos! 🌸';render();
+}
+function ytAssistir(id){
+  var v=(S.videos||[]).find(function(x){return x.id===id});
+  ytAtual={id:id,titulo:v?v.titulo:'Vídeo do YouTube'};ytMsg='';render();window.scrollTo(0,0);
+}
+function ytRenomear(id){
+  var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
+  var novo=prompt('Nome do vídeo:',v.titulo);
+  if(novo&&novo.trim()){v.titulo=novo.trim();save();render()}
+}
+function ytApagar(id){
+  var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
+  if(!confirm('Apagar "'+v.titulo+'" de Meus vídeos?'))return;
+  S.videos=S.videos.filter(function(x){return x.id!==id});
+  if(ytAtual&&ytAtual.id===id)ytAtual=null;
+  save();render();
+}
+function vVideos(){
+  S.videos=S.videos||[];
+  var h='<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>';
+  h+='<div class="card"><h2>📺 Vídeos e busca</h2>'
+  +'<p class="mu">Aqui você assiste aos vídeos <b>dentro do app</b>. Uma coisa honesta: a página inteira do YouTube e do Google não abre dentro de nenhum app, é regra deles. Então, para entrar num canal ou pesquisar, o botão abre fora — e você volta pelo botão voltar do celular. Achou um vídeo que gostou? Cole o link aqui embaixo e ele toca aqui dentro, sem sair. 🌸</p>'
+  +(ytMsg?'<p><b>'+esc(ytMsg)+'</b></p>':'')+'</div>';
+  if(ytAtual){
+    h+='<div class="card"><h2>▶ '+esc(ytAtual.titulo)+'</h2>'
+    +'<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+ytAtual.id+'?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+    +'<p class="mu">Toque no ▶ para assistir aqui dentro. Se o vídeo não tocar aqui (alguns canais bloqueiam), abra no YouTube:</p>'
+    +'<div class="row"><button class="s" onclick="ytSalvar()">💾 Guardar em Meus vídeos</button>'
+    +'<button class="ghost" onclick="ytAbrirFora(\'https://www.youtube.com/watch?v='+ytAtual.id+'\')">Abrir no YouTube (fora)</button>'
+    +'<button class="ghost" onclick="ytAtual=null;render()">Fechar vídeo</button></div></div>';
+  }
+  h+='<div class="card"><h2>🔗 Colar link de um vídeo</h2>'
+  +'<p class="mu">No YouTube, toque em Compartilhar → Copiar link. Depois cole aqui:</p>'
+  +'<input id="ytLink" placeholder="Cole o link do vídeo (youtube.com ou youtu.be)">'
+  +'<input id="ytTitulo" placeholder="Nome para guardar (ex.: Aula 1 da Guhan)">'
+  +'<button onclick="ytColar()">▶ Assistir aqui dentro</button></div>';
+  h+='<div class="card"><h2>⭐ Meus vídeos</h2>'
+  +(S.videos.length?S.videos.map(function(v){
+      return '<div class="viditem"><img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="">'
+      +'<div class="info"><div class="nome">'+esc(v.titulo)+'</div>'
+      +'<div class="row" style="margin-top:6px"><button class="s" onclick="ytAssistir(\''+v.id+'\')">▶ Assistir aqui</button>'
+      +'<button class="ghost" onclick="ytRenomear(\''+v.id+'\')">✏️</button>'
+      +'<button class="ghost" onclick="ytApagar(\''+v.id+'\')">🗑️</button></div></div></div>';
+    }).join('')
+    :'<p class="mu">Nenhum vídeo guardado ainda. Cole um link aqui em cima e toque em "Guardar em Meus vídeos".</p>')
+  +'</div>';
+  h+='<div class="card"><h2>🔎 Pesquisar</h2>'
+  +'<input id="ytQ" placeholder="Ex.: Guhan mandarim aula 1">'
+  +'<div class="row"><button onclick="ytBuscar()">Pesquisar no YouTube</button>'
+  +'<button class="s" onclick="ytBuscarGoogle()">Pesquisar no Google</button></div>'
+  +'<p class="mu">A pesquisa abre fora do app (regra do YouTube e do Google). Achou o vídeo? Copie o link dele, volte e cole aqui em cima para assistir sem sair. 🌸</p></div>';
+  h+='<div class="card"><h2>📚 Seus canais</h2>'
+  +CANAIS.map(function(c){
+      return '<div class="canal"><div class="info"><div class="nome">'+(c.destaque?'🌟 ':'')+esc(c.nome)+'</div>'
+      +'<div class="mu">'+esc(c.desc)+'</div>'
+      +'<div class="row" style="margin-top:8px">'
+      +(c.url?'<button class="s" onclick="ytAbrirFora(\''+c.url+'\')">▶ Abrir canal no YouTube (fora)</button>':'')
+      +'<button class="ghost" onclick="ytPesquisarCanal(\''+esc(c.nome)+'\')">🔎 Pesquisar vídeos do canal</button>'
+      +(c.extra?'<button class="ghost" onclick="ytAbrirFora(\''+c.extra.url+'\')">'+esc(c.extra.rotulo)+' (fora)</button>':'')
+      +'</div></div></div>';
+    }).join('')
+  +'</div>';
+  return h;
+}
+
+/* ===== Ajustes 2026-12-17 (1.4): gravar a voz dela + palavra nova do dia =====
+   As gravações ficam SÓ neste aparelho (IndexedDB local). Nunca entram em S,
+   portanto nunca vão para o Firebase/nuvem. */
+function notaVoz(){return '<p class="mu">🎙️ Nas frases você pode <b>gravar sua voz</b> e ouvir de volta para comparar com o modelo. A gravação fica <b>só neste celular</b>: não vai para a nuvem nem para ninguém. É só ouvir e comparar — o app não corrige sua fala sozinho.</p>'}
+var recGravacoes={}; /* chave (texto em chinês) -> {url} */
+var recAtual=null;    /* {key,recorder,stream,chunks,timer} enquanto grava */
+var recAudio=null,recTocandoKey=null;
+var recMsg={};
+function recRender(){var y=window.scrollY;render();window.scrollTo(0,y)}
+function recSuporte(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)}
+function recControls(zh){
+  var key=zh,gravando=recAtual&&recAtual.key===key,tem=!!recGravacoes[key];
+  var h='<div class="recbox">';
+  if(gravando){
+    h+='<p style="margin:0 0 8px"><span class="recdot"></span><b>Gravando sua voz...</b> fale a frase e toque em parar.</p>'
+      +'<div class="row"><button class="gravando" onclick="recParar()">⏹ Parar e ouvir minha voz</button></div>';
+  }else{
+    h+='<div class="row">'
+      +(tem?'<button onclick="recOuvir(\''+esc(key)+'\')">▶ Ouvir minha voz</button>':'')
+      +'<button class="'+(tem?'ghost':'s')+'" onclick="recGravar(\''+esc(key)+'\')">🎙️ '+(tem?'Gravar de novo':'Gravar minha voz')+'</button>'
+      +(tem?'<button class="ghost" onclick="recApagar(\''+esc(key)+'\')">🗑️</button>':'')
+      +'</div>'
+      +(tem?'<p class="mu" style="margin:6px 0 0">Compare: 🔊 modelo × ▶ sua voz. Gravar de novo apaga a anterior desta frase.</p>':'');
+  }
+  if(recMsg[key])h+='<p class="mu" style="margin:6px 0 0">'+esc(recMsg[key])+'</p>';
+  return h+'</div>';
+}
+function recPausarAudio(){if(recAudio){try{recAudio.pause()}catch(e){}recAudio=null;recTocandoKey=null}}
+window.recPausarAudio=recPausarAudio;
+function recPararTudo(){recPausarAudio();if(recAtual)recParar(true)}
+window.recPararTudo=recPararTudo;
+function recErroMsg(e){
+  if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))
+    return 'O microfone não foi autorizado. Toque no cadeado ou nos três pontinhos do Chrome → Permissões → Microfone → Permitir, e tente de novo.';
+  if(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'))
+    return 'Não encontrei microfone neste aparelho. Confira se outro app não está usando o microfone e tente de novo.';
+  return 'Não consegui gravar agora. Tente de novo daqui a pouquinho.';
+}
+function recGravar(key){
+  recMsg[key]='';
+  if(recAtual){recMsg[key]='Termine a gravação que está andando primeiro. 🌸';recRender();return}
+  if(!recSuporte()){recMsg[key]='Este navegador não deixa gravar pelo app. Abra o Meu Chinês pelo Chrome atualizado e tente de novo.';recRender();return}
+  recPausarAudio();try{speechSynthesis.cancel()}catch(e){}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    var mime='';
+    ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].forEach(function(m){
+      if(!mime&&window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))mime=m;
+    });
+    var recorder;
+    try{recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream)}
+    catch(e){stream.getTracks().forEach(function(t){t.stop()});recMsg[key]=recErroMsg(e);recRender();return}
+    var atual={key:key,recorder:recorder,stream:stream,chunks:[],descartar:false,timer:null};
+    recAtual=atual;
+    recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)atual.chunks.push(ev.data)};
+    recorder.onstop=function(){
+      clearTimeout(atual.timer);
+      stream.getTracks().forEach(function(t){t.stop()});
+      if(recAtual===atual)recAtual=null;
+      if(atual.descartar){recRender();return}
+      var blob=new Blob(atual.chunks,{type:recorder.mimeType||mime||'audio/webm'});
+      if(!blob.size){recMsg[key]='A gravação ficou vazia. Tente de novo, falando pertinho do celular.';recRender();return}
+      if(recGravacoes[key]&&recGravacoes[key].url)URL.revokeObjectURL(recGravacoes[key].url);
+      recGravacoes[key]={url:URL.createObjectURL(blob)};
+      recMsg[key]='Gravado! Ouça sua voz e compare com o modelo. 🌸';
+      recSalvarLocal(key,blob);
+      recRender();
+      recOuvir(key);
+    };
+    recorder.start();
+    atual.timer=setTimeout(function(){if(recAtual===atual)recParar()},30000);
+    recRender();
+  }).catch(function(e){recMsg[key]=recErroMsg(e);recRender()});
+}
+function recParar(descartar){
+  if(!recAtual)return;
+  recAtual.descartar=!!descartar;
+  try{recAtual.recorder.stop()}catch(e){
+    recAtual.stream.getTracks().forEach(function(t){t.stop()});recAtual=null;recRender();
+  }
+}
+function recOuvir(key){
+  var g=recGravacoes[key];if(!g||!g.url)return;
+  recPausarAudio();try{speechSynthesis.cancel()}catch(e){}
+  recAudio=new Audio(g.url);recTocandoKey=key;
+  recAudio.onended=function(){recAudio=null;recTocandoKey=null};
+  var pr=recAudio.play();
+  if(pr&&pr.catch)pr.catch(function(){recMsg[key]='Toque em ▶ Ouvir minha voz para escutar sua gravação.';recRender()});
+}
+function recApagar(key){
+  if(recTocandoKey===key)recPausarAudio();
+  if(recGravacoes[key]&&recGravacoes[key].url)URL.revokeObjectURL(recGravacoes[key].url);
+  delete recGravacoes[key];recMsg[key]='Gravação apagada deste celular.';
+  recApagarLocal(key);recRender();
+}
+/* IndexedDB local: só neste aparelho, fora de S/Firebase */
+function recDb(){
+  return new Promise(function(resolve,reject){
+    if(!window.indexedDB){reject(new Error('sem indexedDB'));return}
+    var req=indexedDB.open('meuChinesVoz',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('gravacoes')};
+    req.onsuccess=function(){resolve(req.result)};
+    req.onerror=function(){reject(req.error)};
+  });
+}
+function recSalvarLocal(key,blob){
+  recDb().then(function(db){
+    var tx=db.transaction('gravacoes','readwrite');
+    tx.objectStore('gravacoes').put(blob,key);
+  }).catch(function(){});
+}
+function recApagarLocal(key){
+  recDb().then(function(db){
+    var tx=db.transaction('gravacoes','readwrite');
+    tx.objectStore('gravacoes').delete(key);
+  }).catch(function(){});
+}
+function recCarregarLocal(){
+  recDb().then(function(db){
+    var tx=db.transaction('gravacoes','readonly'),store=tx.objectStore('gravacoes');
+    var reqChaves=store.getAllKeys(),reqVals=store.getAll();
+    tx.oncomplete=function(){
+      var chaves=reqChaves.result||[],vals=reqVals.result||[],mudou=false;
+      chaves.forEach(function(k,i){
+        if(vals[i]&&!recGravacoes[k]){recGravacoes[k]={url:URL.createObjectURL(vals[i])};mudou=true}
+      });
+      if(mudou)recRender();
+    };
+  }).catch(function(){});
+}
+recCarregarLocal();
+
+/* 🌸 Palavra nova do dia: HSK 1 primeiro, subindo; só palavras com historinha
+   confiável já existente no dicionário + frase de exemplo simples. */
+var EXEMPLOS_PALAVRA={
+ '我':['wǒ shì hùshi','我是护士','eu sou enfermeira'],
+ '你':['nǐ hǎo ma?','你好吗？','você está bem?'],
+ '人':['wǒ jiā yǒu sì gè rén','我家有四个人','na minha casa tem quatro pessoas'],
+ '狗':['wǒ xǐhuan gǒu','我喜欢狗','eu gosto de cachorro'],
+ '猫':['wǒ yǒu yì zhī māo','我有一只猫','eu tenho um gato'],
+ '三':['wǒ jiā yǒu sān gè rén','我家有三个人','na minha casa tem três pessoas'],
+ '去':['wǒ qù shāngdiàn','我去商店','eu vou à loja'],
+ '来':['nǐ lái ma?','你来吗？','você vem?'],
+ '回':['wǒ huí jiā','我回家','eu volto para casa'],
+ '坐':['qǐng zuò','请坐','sente-se, por favor'],
+ '吃':['wǒ xiǎng chī mǐfàn','我想吃米饭','quero comer arroz'],
+ '喝':['wǒ xiǎng hē shuǐ','我想喝水','quero beber água'],
+ '看':['wǒ kàn diànshì','我看电视','eu assisto televisão'],
+ '听':['wǒ tīng Zhōngwén','我听中文','eu ouço chinês'],
+ '说':['wǒ shuō Zhōngwén','我说中文','eu falo chinês'],
+ '读':['wǒ dú Zhōngwén','我读中文','eu leio chinês em voz alta'],
+ '写':['wǒ xiě Zhōngwén','我写中文','eu escrevo chinês'],
+ '买':['wǒ mǎi zhè ge','我买这个','eu compro este'],
+ '开':['qǐng kāi mén','请开门','abra a porta, por favor'],
+ '爱':['wǒ ài wǒ de jiā','我爱我的家','eu amo a minha família'],
+ '想':['wǒ xiǎng nǐ','我想你','estou com saudade de você'],
+ '水':['wǒ xiǎng hē shuǐ','我想喝水','quero beber água'],
+ '茶':['wǒ hē chá','我喝茶','eu bebo chá'],
+ '家':['zhè shì wǒ jiā','这是我家','esta é a minha casa'],
+ '字':['zhè ge zì zěnme dú?','这个字怎么读？','como se lê este caractere?'],
+ '钱':['wǒ méiyǒu qián','我没有钱','eu não tenho dinheiro'],
+ '好':['hěn hǎo','很好','muito bom'],
+ '大':['zhè ge hěn dà','这个很大','este é grande'],
+ '小':['zhè ge hěn xiǎo','这个很小','este é pequeno'],
+ '多':['rén hěn duō','人很多','tem muita gente'],
+ '少':['rén hěn shǎo','人很少','tem pouca gente'],
+ '冷':['jīntiān hěn lěng','今天很冷','hoje está frio'],
+ '热':['jīntiān hěn rè','今天很热','hoje está quente'],
+ '男':['tā shì nánrén','他是男人','ele é homem'],
+ '女':['tā shì nǚrén','她是女人','ela é mulher'],
+ '雪':['xià xuě le','下雪了','está nevando'],
+ '门':['qǐng kāi mén','请开门','abra a porta, por favor'],
+ '课':['wǒ shàng Zhōngwén kè','我上中文课','eu faço aula de chinês'],
+ '题':['zhè ge tí hěn nán','这个题很难','esta questão é difícil'],
+ '走':['wǒmen zǒu ba','我们走吧','vamos embora'],
+ '问':['wǒ wèn nǐ','我问你','eu te pergunto'],
+ '新':['zhè shì xīn de','这是新的','este é novo'],
+ '贵':['tài guì le!','太贵了！','está muito caro!'],
+ '累':['wǒ hěn lèi','我很累','estou muito cansada'],
+ '忙':['wǒ jīntiān hěn máng','我今天很忙','hoje estou muito ocupada'],
+ '快':['kuài zǒu!','快走！','vai, rápido!'],
+ '高':['tā hěn gāo','他很高','ele é alto'],
+ '老':['lǎoshī hěn hǎo','老师很好','a professora é muito boa'],
+ '米':['wǒ xiǎng chī mǐfàn','我想吃米饭','quero comer arroz'],
+ '包':['zhè shì wǒ de bāo','这是我的包','esta é a minha bolsa'],
+ '护士':['wǒ shì hùshi','我是护士','eu sou enfermeira'],
+ '多少钱':['zhè ge duōshǎo qián?','这个多少钱？','quanto custa este?'],
+ '太贵了':['tài guì le, piányi yìdiǎn kěyǐ ma?','太贵了，便宜一点可以吗？','está muito caro, um pouquinho mais barato pode?'],
+ '上班':['wǒ jīntiān shàngbān','我今天上班','hoje eu vou trabalhar'],
+ '下班':['wǒ xiàbān le','我下班了','já saí do trabalho'],
+ '芳华':['wǒ jiào Fānghuá','我叫芳华','meu nome é Fānghuá']
+};
+S.palavraDia=S.palavraDia||{vistas:{},conhecidas:{},atual:null,data:null};
+S.palavraDia.vistas=S.palavraDia.vistas||{};
+S.palavraDia.conhecidas=S.palavraDia.conhecidas||{};
+function poolPalavraDia(){
+  var ordem={1:0,2:1,3:2,0:3};
+  return DATA.words.filter(function(w){return w.hist&&EXEMPLOS_PALAVRA[w.zh]})
+    .sort(function(a,b){return (ordem[a.hsk]-ordem[b.hsk])});
+}
+function palavraDoDia(){
+  var pool=poolPalavraDia(),hoje=hojeStr(),pd=S.palavraDia;
+  var atual=pool.find(function(w){return w.zh===pd.atual});
+  if(pd.data!==hoje||!atual||pd.conhecidas[pd.atual]){
+    var d=new Date(),diaNum=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+    var idx=((diaNum%pool.length)+pool.length)%pool.length,passos=0;
+    while(pd.conhecidas[pool[idx].zh]&&passos<pool.length){idx=(idx+1)%pool.length;passos++}
+    atual=passos>=pool.length?null:pool[idx];
+    pd.atual=atual?atual.zh:null;pd.data=hoje;
+    if(atual&&pd.vistas[atual.zh]!==hoje){pd.vistas[atual.zh]=hoje;save()}
+    else save();
+  }
+  return atual;
+}
+function palavraJaConheco(){
+  var pool=poolPalavraDia(),pd=S.palavraDia,atual=palavraDoDia();
+  if(!atual)return;
+  pd.conhecidas[atual.zh]=1;S.known[atual.zh]=true;
+  var i=pool.indexOf(atual),proxima=null;
+  for(var k=1;k<=pool.length;k++){var c=pool[(i+k)%pool.length];if(!pd.conhecidas[c.zh]){proxima=c;break}}
+  pd.atual=proxima?proxima.zh:null;pd.data=hojeStr();
+  if(proxima)pd.vistas[proxima.zh]=hojeStr();
+  save();markDay();recRender();
+}
+function vPalavraDia(){
+  var w=palavraDoDia();
+  if(!w)return '<div class="card center"><h2>🌸 Palavra nova do dia</h2><p>Você já conhece todas as palavras com historinha daqui. Que orgulho, Fānghuá! 🎉</p><p class="mu">Continue com suas lições das 19h — palavras novas entram conforme você sobe de nível.</p></div>';
+  var ex=EXEMPLOS_PALAVRA[w.zh];
+  return '<div class="card center"><h2>🌸 Palavra nova do dia</h2>'
+  +'<p class="mu">Uma por dia, sem obrigação. '+(w.hsk?'HSK '+w.hsk:'Frase útil sua')+' · '+esc(w.tema)+'</p>'
+  +'<div class="pinyin" style="font-size:34px">'+tonePinyin(w.pinyin)+'</div>'
+  +'<div class="big">'+esc(w.zh)+'</div><p style="font-size:18px;margin:4px 0">'+esc(w.pt)+'</p>'
+  +'<p class="mu" style="text-align:left">🧩 <b>Historinha das pecinhas:</b> '+esc(w.hist)+'</p>'
+  +'<div class="word" style="text-align:left"><span class="pinyin">'+tonePinyin(ex[0])+'</span> <span class="hanzi">'+esc(ex[1])+'</span><div>'+esc(ex[2])+'</div>'
+  +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(ex[1])+'\')">🔊 Ouvir o modelo</button>'
+  +'<button class="ghost" onclick="speak(\''+esc(ex[1])+'\',true)">🐢 Devagar</button></div>'
+  +recControls(ex[1])+'</div>'
+  +'<div class="row" style="justify-content:center;margin-top:10px">'
+  +'<button class="ghost" onclick="speak(\''+esc(w.zh)+'\')">🔊 Ouvir só a palavra</button>'
+  +'<button class="s" onclick="palavraJaConheco()">✅ Já conheço, próxima</button></div>'
+  +'<p class="mu">Sua gravação fica só neste celular, sem ir para a nuvem. 🌸</p></div>';
+}
+
+
 markDay();
 
 render();
