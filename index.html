@@ -340,9 +340,13 @@ function treinoCharCard(c,rotulo,navHtml){
   +'<div class="row" style="justify-content:center;margin-top:10px"><button class="s" onclick="tracVer(\''+esc(c[0])+'\')">▶ Ver a sequência dos traços</button>'
   +'<button onclick="tracFazer(\''+esc(c[0])+'\')">✍️ Fazer seguindo a sequência</button></div>'
   +'<div id="tracBox"></div>'
-  +'<canvas id="treinoCanvas" width="300" height="300" style="width:min(300px,80vw);height:min(300px,80vw);border:2px solid var(--red);border-radius:12px;background:#fff;touch-action:none;margin-top:12px"></canvas>'
-  +'<p class="mu">Ou escreva livre aqui com o dedo, umas 3 vezes, falando <b>'+esc(c[1])+'</b> junto.</p>'
-  +'<div class="row" style="justify-content:center"><button class="ghost" onclick="treinoLimpar()">🧽 Limpar</button>'+navHtml+'</div></div>';
+  +'<canvas id="treinoCanvas" data-char="'+esc(c[0])+'" width="300" height="300" style="width:min(300px,80vw);height:min(300px,80vw);border:2px solid var(--red);border-radius:12px;background:#fff;touch-action:none;margin-top:12px"></canvas>'
+  +'<p class="mu">Ou escreva livre aqui com o dedo, falando <b>'+esc(c[1])+'</b> junto. A sombrinha clarinha ajuda no começo — e some aos poucos, conforme você for pegando o jeito. 🌫️</p>'
+  +(melhorNotaEscrita(c[0])!=null?'<p class="mu">✍️ Sua melhor nota neste caractere: <b>'+notaEscritaFmt(melhorNotaEscrita(c[0]))+'</b> '+estrelasEscrita(melhorNotaEscrita(c[0]))+'</p>':'')
+  +'<div class="row" style="justify-content:center"><button class="ghost" onclick="treinoLimpar()">🧽 Limpar</button>'
+  +'<button class="s" onclick="livreSombrinha()">🌫️ Sombrinha: <span id="sombraLbl">'+['sem nada','metade','clarinha'][livreSombra]+'</span></button>'
+  +'<button onclick="corrigirLivre(\''+esc(c[0])+'\')">✓ Corrigir minha escrita</button>'+navHtml+'</div>'
+  +'<div id="livreNota"></div></div>';
 }
 function vTreino(){
   if(treinoCustom){
@@ -363,20 +367,32 @@ function vTreino(){
     :'<button onclick="treinoFim('+si+')">🌸 Terminei os 5</button>');
 }
 function treinoFim(si){S.treino[si]=hojeStr();markDay();save();treinoSet=null;treinoIdx=0;alert('🌸 Treininho feito! Primeiro a boca aprende, depois a mão acompanha.');render();window.scrollTo(0,0)}
-function treinoLimpar(){var cv=document.getElementById('treinoCanvas');if(cv)setupTreinoCanvas()}
-function setupTreinoCanvas(){
+var livreTracos=[],livreSombra=2;
+function treinoLimpar(){livreTracos=[];var n=document.getElementById('livreNota');if(n)n.innerHTML='';desenhaLivre()}
+function livreSombrinha(){livreSombra=(livreSombra+2)%3;var l=document.getElementById('sombraLbl');if(l)l.textContent=['sem nada','metade','clarinha'][livreSombra];desenhaLivre()}
+function desenhaLivre(){
   var cv=document.getElementById('treinoCanvas');if(!cv)return;
   var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='#fecaca';ctx.lineWidth=1;ctx.setLineDash([6,6]);
   ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);
   ctx.moveTo(0,0);ctx.lineTo(W,H);ctx.moveTo(W,0);ctx.lineTo(0,H);ctx.stroke();ctx.setLineDash([]);
+  if(livreSombra>0&&cv.dataset.char){ctx.save();ctx.globalAlpha=livreSombra===2?0.16:0.07;ctx.fillStyle='#b91c1c';
+    ctx.font='230px "Noto Sans CJK SC",serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(cv.dataset.char,W/2,H/2+8);ctx.restore()}
   ctx.strokeStyle='#292524';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
-  var desenhando=false,ultimo=null;
-  function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height}}
-  function ini(e){desenhando=true;ultimo=pos(e);e.preventDefault()}
-  function mov(e){if(!desenhando)return;var p=pos(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;e.preventDefault()}
-  function fim(){desenhando=false}
+  livreTracos.forEach(function(tr){if(tr.length<2)return;ctx.beginPath();ctx.moveTo(tr[0].x*W,tr[0].y*H);
+    for(var i=1;i<tr.length;i++)ctx.lineTo(tr[i].x*W,tr[i].y*H);ctx.stroke()});
+}
+function setupTreinoCanvas(){
+  var cv=document.getElementById('treinoCanvas');if(!cv)return;
+  livreTracos=[];desenhaLivre();
+  var W=cv.width,H=cv.height,desenhando=false,atual=null;
+  function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;
+    return{x:Math.max(0,Math.min(1,(t.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(t.clientY-r.top)/r.height))}}
+  function ini(e){desenhando=true;atual=[pos(e)];livreTracos.push(atual);e.preventDefault()}
+  function mov(e){if(!desenhando)return;atual.push(pos(e));desenhaLivre();e.preventDefault()}
+  function fim(){desenhando=false;atual=null}
   cv.addEventListener('touchstart',ini,{passive:false});cv.addEventListener('touchmove',mov,{passive:false});
   cv.addEventListener('touchend',fim);cv.addEventListener('mousedown',ini);cv.addEventListener('mousemove',mov);
   cv.addEventListener('mouseup',fim);cv.addEventListener('mouseleave',fim);
@@ -444,31 +460,197 @@ function tracVer(char,devagar){
     }).catch(function(){if(seq===tracSeq)tracErro(char)});
   },function(){if(seq===tracSeq)tracErro(char)});
 }
-function tracFazer(char){
+function sombraSugerida(char){var m=melhorNotaEscrita(char);return m==null?2:m>=9?0:m>=7?1:2}
+function tracFazer(char,sombra){
   var seq=++tracSeq;
-  var botoes='<button class="s" onclick="tracFazer(\''+esc(char)+'\')">🔁 Recomeçar</button>'
+  if(sombra==null)sombra=sombraSugerida(char);
+  var rotulos=['sem nada','metade da sombra','sombrinha clarinha'];
+  var botoes='<button class="s" onclick="tracFazer(\''+esc(char)+'\','+sombra+')">🔁 Recomeçar</button>'
   +'<button class="ghost" onclick="tracVer(\''+esc(char)+'\')">▶ Ver a sequência de novo</button>'
-  +'<button class="ghost" onclick="tracFechar()">Fechar</button>';
+  +'<button class="ghost" onclick="tracFechar()">Fechar</button>'
+  +'<div class="row" style="justify-content:center;width:100%"><span class="mu">🌫️ Sombrinha:</span>'
+  +[2,1,0].map(function(n){return '<button class="'+(n===sombra?'':'ghost')+'" onclick="tracFazer(\''+esc(char)+'\','+n+')">'+['sem nada','metade','clarinha'][n]+'</button>'}).join('')+'</div>';
   if(!tracPalco(char,'✍️ Faça '+esc(char)+' seguindo a sequência',botoes,
-    'O app confere a ordem e a direção aproximada de cada traço — não confere letra bonita, e nem precisa: primeiro a boca aprende, depois a mão acompanha. Se um traço não sair, a dica aparece sozinha. 🌸'))return;
+    'O app confere a ordem e a direção de cada traço e, no fim, dá uma nota gentil com o que foi bem e o que ajustar — sem cobrar letra bonita: primeiro a boca aprende, depois a mão acompanha. A sombrinha some aos poucos conforme sua melhor nota sobe: clarinha, metade, sem nada. 🌫️'))return;
+  var notaBox=document.createElement('div');notaBox.id='tracNota';
+  document.getElementById('tracBox').appendChild(notaBox);
   loadHanziWriter(function(){
     if(seq!==tracSeq)return;
     var stage=document.getElementById('tracStage');if(!stage)return;
     var size=stage.clientWidth||280;
     stage.innerHTML='';
-    tracWriter=HanziWriter.create(stage,char,{width:size,height:size,padding:12,showOutline:true,showCharacter:false,
-      strokeColor:'#292524',outlineColor:'#fca5a5',drawingColor:'#b91c1c',drawingWidth:22,
+    tracWriter=HanziWriter.create(stage,char,{width:size,height:size,padding:12,showOutline:sombra>0,showCharacter:false,
+      strokeColor:'#292524',outlineColor:sombra===2?'#fca5a5':'#fecdd3',drawingColor:'#b91c1c',drawingWidth:22,
       onLoadCharDataError:function(){if(seq===tracSeq)tracErro(char)}});
-    tracStatus('Desenhe o primeiro traço com o dedo, seguindo a sombrinha. 🌸');
+    /* captura os traços dela para a correção/nota */
+    var tentativas=[],atual=null,aceitos=[];
+    function ponto(e){var r=stage.getBoundingClientRect();var t=e.touches?e.touches[0]:e;
+      return{x:Math.max(0,Math.min(1,(t.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(t.clientY-r.top)/r.height))}}
+    stage.addEventListener('pointerdown',function(e){atual=[ponto(e)];tentativas.push(atual)});
+    stage.addEventListener('pointermove',function(e){if(atual)atual.push(ponto(e))});
+    stage.addEventListener('pointerup',function(){atual=null});
+    stage.addEventListener('touchstart',function(e){atual=[ponto(e)];tentativas.push(atual)},{passive:true});
+    stage.addEventListener('touchmove',function(e){if(atual)atual.push(ponto(e))},{passive:true});
+    stage.addEventListener('touchend',function(){atual=null});
+    tracStatus('Desenhe o primeiro traço com o dedo'+(sombra>0?', seguindo a sombrinha ('+rotulos[sombra]+')':' — sem sombrinha, só você e a memória da mão')+'. 🌸');
     tracWriter.quiz({showHintAfterMisses:2,highlightOnComplete:true,leniency:1.3,
       onMistake:function(d){if(seq!==tracSeq)return;
         tracStatus(d.mistakesOnStroke>=2?'Olha a dica rosinha: é por ali. Tenta de novo, sem pressa. 🌸':'Quase! Esse traço vem de outro jeito ou depois. Tenta de novo. 🌸')},
       onCorrectStroke:function(d){if(seq!==tracSeq)return;
+        setTimeout(function(){if(tentativas.length)aceitos[d.strokeNum]=tentativas[tentativas.length-1]},30);
         tracStatus(d.strokesRemaining>0?'Isso! 🌸 Faltam '+d.strokesRemaining+(d.strokesRemaining===1?' traço':' traços')+'.':'Isso! 🌸')},
       onComplete:function(d){if(seq!==tracSeq)return;markDay();
-        tracStatus('🎉 Você fez '+char+' na sequência certinha'+(d.totalMistakes?' (com '+d.totalMistakes+(d.totalMistakes===1?' tropeço':' tropeços')+' no caminho, e tudo bem)':' de primeira')+'! Toque em Recomeçar para fazer de novo, falando o som junto.')}});
+        tracStatus('🎉 Você fez '+char+' na sequência certinha'+(d.totalMistakes?' (com '+d.totalMistakes+(d.totalMistakes===1?' tropeço':' tropeços')+' no caminho, e tudo bem)':' de primeira')+'!');
+        setTimeout(function(){if(seq!==tracSeq)return;
+          HanziWriter.loadCharacterData(char).then(function(data){
+            var feitos=aceitos.filter(function(t){return t&&t.length>1});
+            if(feitos.length)mostrarNotaEscrita('tracNota',char,avaliarEscrita(feitos,data.medians,{guiado:true,tropecos:d.totalMistakes}),'guiado');
+          }).catch(function(){});
+        },80)}});
   },function(){if(seq===tracSeq)tracErro(char)});
 }
+/* ===== Correção e nota da escrita (2.1) =====
+   Compara os traços dela com os dados reais do caractere (medianas do
+   hanzi-writer / Make Me a Hanzi): ordem, direção, forma/proporção de cada
+   traço, posição e tamanho no quadradinho, traços faltando/sobrando.
+   Nota gentil de 0 a 10, sem cobrar letra bonita. */
+function ensureEscrita(){if(!S.escrita||typeof S.escrita!=='object')S.escrita={porChar:{},historico:[]};
+  if(!S.escrita.porChar)S.escrita.porChar={};if(!Array.isArray(S.escrita.historico))S.escrita.historico=[];return S.escrita}
+function melhorNotaEscrita(char){var e=ensureEscrita().porChar[char];return e?e.melhor:null}
+function notaEscritaFmt(n){return String(Math.round(n*10)/10).replace('.',',')}
+function estrelasEscrita(n){return n>=9?'🌟🌟🌟':n>=7.5?'🌟🌟':n>=5.5?'🌟':'🌱'}
+function escBbox(pts){var xs=pts.map(function(p){return p.x}),ys=pts.map(function(p){return p.y});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  return{x0:x0,x1:x1,y0:y0,y1:y1,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0,diag:Math.hypot(x1-x0,y1-y0)||0.001}}
+function escReamostra(pts,n){
+  if(!pts.length)return[];if(pts.length===1)return Array(n).fill(pts[0]);
+  var seg=[0],total=0,i;
+  for(i=1;i<pts.length;i++){total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(total)}
+  if(!total)return Array(n).fill(pts[0]);
+  var out=[],j=1;
+  for(i=0;i<n;i++){var alvo=total*i/(n-1);while(j<seg.length-1&&seg[j]<alvo)j++;
+    var t=seg[j]===seg[j-1]?0:(alvo-seg[j-1])/(seg[j]-seg[j-1]);
+    out.push({x:pts[j-1].x+(pts[j].x-pts[j-1].x)*t,y:pts[j-1].y+(pts[j].y-pts[j-1].y)*t})}
+  return out}
+function escDistMedia(a,b){var s=0;for(var i=0;i<a.length;i++)s+=Math.hypot(a[i].x-b[i].x,a[i].y-b[i].y);return s/a.length}
+function escAlinha(user,exp){ /* leva o traço dela para cima do esperado (centro e tamanho) p/ comparar a forma */
+  var bu=escBbox(user),be=escBbox(exp),k=be.diag/bu.diag;
+  return user.map(function(p){return{x:be.cx+(p.x-bu.cx)*k,y:be.cy+(p.y-bu.cy)*k}})}
+function avaliarEscrita(userStrokes,medians,opts){
+  opts=opts||{};
+  var exp=medians.map(function(m){return m.map(function(p){return{x:p[0]/1024,y:1-p[1]/1024}})});
+  var user=userStrokes.filter(function(t){return t&&t.length>1});
+  var nE=exp.length,nU=user.length,bem=[],ajustar=[];
+  if(!nU)return{nota:0,bem:bem,ajustar:['Ainda não vi traço nenhum — desenhe com o dedo no quadrado e tente de novo. 🌸']};
+  var completo=Math.min(nU,nE)/Math.max(nU,nE);
+  if(nU<nE)ajustar.push('Faltou '+(nE-nU===1?'1 traço':'traços ('+(nE-nU)+')')+': este caractere tem '+nE+(nE===1?' traço':' traços')+'.');
+  if(nU>nE)ajustar.push('Sobrou '+(nU-nE===1?'1 traço':'traços ('+(nU-nE)+')')+': este caractere tem só '+nE+(nE===1?' traço':' traços')+'.');
+  var todosU=[].concat.apply([],user),todosE=[].concat.apply([],exp);
+  var bbU=escBbox(todosU),bbE=escBbox(todosE),escalaGlobal=bbU.diag/bbE.diag;
+  var formaSoma=0,formaN=0,direcaoOk=0,ordemErros=0;
+  for(var i=0;i<Math.min(nU,nE);i++){
+    var u=escReamostra(user[i],16),e=escReamostra(exp[i],16);
+    var d=escDistMedia(escReamostra(escAlinha(user[i],exp[i]),16),e);
+    var dRev=escDistMedia(escReamostra(escAlinha(user[i],exp[i]),16),e.slice().reverse());
+    var forma=Math.max(0,Math.min(1,1-d/0.30));
+    formaSoma+=forma;formaN++;
+    if(dRev<d*0.72){ajustar.push('O traço '+(i+1)+' saiu na direção contrária — ele começa do outro lado.')}
+    else direcaoOk++;
+    /* ordem: este traço combina mais com outro traço do caractere? */
+    var melhorJ=i,melhorD=d;
+    for(var j=0;j<nE;j++){if(j===i)continue;
+      var dj=escDistMedia(escReamostra(escAlinha(user[i],exp[j]),16),escReamostra(exp[j],16));
+      if(dj<melhorD){melhorD=dj;melhorJ=j}}
+    var erroOrdem=false;
+    if(melhorJ!==i&&melhorD<d*0.62){ordemErros++;erroOrdem=true;
+      ajustar.push('O traço que você fez em '+(i+1)+'º lugar é, na verdade, o '+(melhorJ+1)+'º da sequência.')}
+    var diagEsp=escBbox(exp[i]).diag*escalaGlobal,diagU=escBbox(user[i]).diag;
+    if(nU===nE&&diagEsp>0.05&&diagU<diagEsp*0.58)ajustar.push('O traço '+(i+1)+' ficou curtinho — pode esticar um pouco mais.');
+    else if(nU===nE&&diagEsp>0.05&&diagU>diagEsp*1.55)ajustar.push('O traço '+(i+1)+' ficou grandão em relação aos outros.');
+    else if(!erroOrdem&&forma<0.45&&dRev>=d*0.72)ajustar.push('O traço '+(i+1)+' ficou um pouco fora do caminho da sombrinha.');
+  }
+  var formaMedia=formaN?formaSoma/formaN:0;
+  var ordemDirecao=formaN?Math.max(0,(direcaoOk-ordemErros)/formaN):0;
+  var distCentro=Math.hypot(bbU.cx-bbE.cx,bbU.cy-bbE.cy);
+  var tamRatio=bbU.diag/bbE.diag;
+  var posicao=Math.max(0,Math.min(1,1-distCentro/0.45))*Math.max(0,Math.min(1,1-Math.abs(Math.log(tamRatio||1))/1.1));
+  var nota=10*(0.45*formaMedia+0.20*ordemDirecao+0.15*posicao+0.20*completo);
+  if(opts.guiado&&opts.tropecos)nota-=Math.min(2,opts.tropecos*0.35);
+  if(nU<nE)nota-=(nE-nU)*1.1;
+  if(nU>nE)nota-=(nU-nE)*0.7;
+  nota-=ordemErros*0.5;
+  if(distCentro>0.18)nota-=(distCentro-0.18)*5;
+  if(tamRatio<0.55||tamRatio>1.35)nota-=0.6;
+  nota=Math.max(0,Math.min(10,Math.round(nota*10)/10));
+  if(nU===nE&&!ordemErros)bem.push('Ordem dos traços certinha, do primeiro ao último. 🎉');
+  if(formaN&&direcaoOk===formaN)bem.push('Direção de cada traço no sentido certo.');
+  if(formaMedia>=0.78)bem.push('A forma ficou bem pertinho da sombrinha.');
+  else if(formaMedia>=0.6)bem.push('A forma já está reconhecível, no caminho certo.');
+  if(posicao>=0.75)bem.push('Bem posicionado no quadradinho, nem apertado nem perdido.');
+  else if(distCentro>0.22)ajustar.push('O caractere ficou meio fora do meio do quadradinho — tenta centralizar um pouquinho.');
+  else if(tamRatio<0.55)ajustar.push('Ficou pequenininho no quadrado — pode usar o espaço todo, sem medo.');
+  else if(tamRatio>1.3)ajustar.push('Ficou grandão, quase saindo do quadrado — um pouquinho menor cabe melhor.');
+  if(opts.guiado&&opts.tropecos)ajustar.push(opts.tropecos===1?'Teve 1 tropeço no caminho, e tudo bem — é assim que a mão aprende.':'Teve '+opts.tropecos+' tropeços no caminho, e tudo bem — é assim que a mão aprende.');
+  if(!ajustar.length)ajustar.push('Nada pra ajustar desta vez. Só repetir falando o som junto, pra mão guardar. 🌸');
+  return{nota:nota,bem:bem.slice(0,3),ajustar:ajustar.slice(0,3)}}
+function registrarNotaEscrita(char,nota,modo){
+  var e=ensureEscrita(),atual=e.porChar[char]||{melhor:null,vezes:0};
+  atual.vezes++;atual.ultima=nota;atual.data=hojeStr();
+  if(atual.melhor==null||nota>atual.melhor)atual.melhor=nota;
+  e.porChar[char]=atual;
+  e.historico.push({data:hojeStr(),char:char,nota:nota,modo:modo});
+  if(e.historico.length>80)e.historico=e.historico.slice(-80);
+  markDay();save();return atual}
+var notaPendente=null;
+function mostrarNotaEscrita(elId,char,res,modo){
+  var el=document.getElementById(elId);if(!el)return;
+  notaPendente={elId:elId,char:char,res:res,modo:modo};
+  el.innerHTML='<div class="feedback" style="text-align:center;margin-top:12px">'
+  +'<p style="font-size:18px;margin:4px 0">✍️ Terminou o <b>'+esc(char)+'</b>! Antes da nota, mão e boca juntas:</p>'
+  +'<div class="row" style="justify-content:center"><button onclick="speak(\''+esc(char)+'\')">🔊 Ouvir e repetir em voz alta</button>'
+  +'<button class="s" onclick="revelarNotaEscrita()">Já repeti — ver minha nota 🌸</button></div></div>';
+  el.scrollIntoView({behavior:'smooth',block:'center'})}
+function revelarNotaEscrita(){
+  if(!notaPendente)return;
+  var p=notaPendente;notaPendente=null;
+  var reg=registrarNotaEscrita(p.char,p.res.nota,p.modo);
+  var el=document.getElementById(p.elId);if(!el)return;
+  var refazer=p.modo==='guiado'
+    ?'<button onclick="tracFazer(\''+esc(p.char)+'\')">🔁 Refazer seguindo a sequência</button>'
+    :'<button onclick="treinoLimpar()">🔁 Limpar e refazer</button>';
+  el.innerHTML='<div class="feedback" style="margin-top:12px">'
+  +'<p style="text-align:center;font-size:22px;margin:4px 0">Nota <b>'+notaEscritaFmt(p.res.nota)+'</b> de 10 '+estrelasEscrita(p.res.nota)+'</p>'
+  +(p.res.bem.length?'<p>✅ '+p.res.bem.map(esc).join('<br>✅ ')+'</p>':'')
+  +'<p>🌱 Pra ajustar, de leve:<br>'+p.res.ajustar.map(esc).join('<br>')+'</p>'
+  +'<p class="mu">Sua melhor nota neste caractere: <b>'+notaEscritaFmt(reg.melhor)+'</b> · já praticou '+reg.vezes+(reg.vezes===1?' vez':' vezes')+'. Refazer é livre, vale a melhor — sem cobrança de letra bonita: primeiro a boca aprende, depois a mão acompanha. 🌸</p>'
+  +'<div class="row" style="justify-content:center">'+refazer
+  +'<button class="ghost" onclick="speak(\''+esc(p.char)+'\')">🔊 Ouvir o som</button></div></div>';
+  el.scrollIntoView({behavior:'smooth',block:'center'})}
+function corrigirLivre(char){
+  var el=document.getElementById('livreNota');
+  if(!livreTracos.length){if(el)el.innerHTML='<p class="mu">Desenhe o caractere no quadrado primeiro, com o dedo, falando o som junto. 🌸</p>';return}
+  if(el)el.innerHTML='<p class="mu">Corrigindo seus traços...</p>';
+  loadHanziWriter(function(){
+    HanziWriter.loadCharacterData(char).then(function(data){
+      mostrarNotaEscrita('livreNota',char,avaliarEscrita(livreTracos,data.medians,{guiado:false}),'livre');
+    }).catch(function(){if(el)el.innerHTML='<p class="mu">Sem internet não dá para corrigir agora — a correção usa os dados reais dos traços. Tente de novo quando estiver online. 🌸</p>'});
+  },function(){if(el)el.innerHTML='<p class="mu">Sem internet não dá para corrigir agora — a correção usa os dados reais dos traços. Tente de novo quando estiver online. 🌸</p>'});
+}
+function vEscritaBoletim(){
+  var e=ensureEscrita(),chars=Object.keys(e.porChar);
+  var h='<h3 style="margin-top:16px">✍️ Escrita dos caracteres</h3>';
+  if(!chars.length)return h+'<p class="mu">Nenhuma nota de escrita ainda — no treininho de 5 caracteres, faça seguindo a sequência ou escreva livre e toque em corrigir. A primeira nota vira a primeira linha aqui. 🌱</p>';
+  var melhores=chars.map(function(c){return e.porChar[c].melhor});
+  var media=Math.round(melhores.reduce(function(a,b){return a+b},0)/melhores.length*10)/10;
+  h+='<p>Caracteres praticados: <b>'+chars.length+'</b> · média das suas melhores notas: <b>'+notaEscritaFmt(media)+'</b> de 10 '+estrelasEscrita(media)+'</p>';
+  var set=TREINO[treinoAtual()];
+  h+='<p class="mu" style="margin-bottom:4px">Os 5 do treininho atual, com a melhor nota de cada um:</p><div class="row" style="justify-content:flex-start">'
+  +set.map(function(c){var m=melhorNotaEscrita(c[0]);
+    return '<span class="chip" style="font-size:17px;padding:8px 12px">'+esc(c[0])+' '+(m!=null?'<b>'+notaEscritaFmt(m)+'</b> '+estrelasEscrita(m):'<span class="mu">ainda não</span>')+'</span>'}).join('')+'</div>';
+  if(e.historico.length)h+='<ul class="mu" style="margin-top:8px">'+e.historico.slice(-5).reverse().map(function(r){
+    return '<li>'+r.data.split('-').reverse().join('/')+' · '+esc(r.char)+' · nota <b>'+notaEscritaFmt(r.nota)+'</b> '+(r.modo==='guiado'?'(seguindo a sequência)':'(escrita livre)')+'</li>'}).join('')+'</ul>';
+  return h}
+
 var DORAMA=[
 ['wǒ xiǎng nǐ','我想你','estou com saudade de você','na despedida ou no reencontro, com lágrima no olho'],
 ['wǒ ài nǐ','我爱你','eu te amo','a declaração que muda tudo na história'],
@@ -1507,6 +1689,7 @@ function vBoletim(){
       +' · '+p.acertos+' de '+p.total+' · nota <b>'+(p.nota!=null?String(p.nota).replace('.',','):notaTxt(p.acertos,p.total))+'</b></li>';
     }).join('')+'</ul>';
   }else h+='<p class="mu">Nenhuma provinha ainda — a primeira vira a primeira linha do seu boletim. 🌱</p>';
+  h+=vEscritaBoletim();
   return h+'</div>';
 }
 
