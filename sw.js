@@ -1,5 +1,38 @@
-const CACHE='meu-chines-v20';
+/* Meu Chinês 2.7 — offline de verdade.
+   Guarda o app inteiro no aparelho na primeira visita com internet.
+   Depois disso, aulas, dicionário, dicas, treininho e progresso abrem
+   sem internet. Busca online, vídeos e nuvem esperam a internet voltar. */
+const CACHE='meu-chines-v21';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQUIVOS)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
+    /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
+    ARQUIVOS.map(a=>c.add(a).catch(()=>{}))
+  )).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys()
+    .then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const url=new URL(e.request.url);
+  /* abrir o app: rede primeiro (pega versão nova), sem rede usa o guardado */
+  if(e.request.mode==='navigate'){
+    e.respondWith(fetch(e.request).then(r=>{
+      const c=r.clone();caches.open(CACHE).then(cache=>cache.put('index.html',c));return r;
+    }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
+    return;
+  }
+  /* arquivos do próprio app e bibliotecas/dados já vistos: guardado primeiro */
+  e.respondWith(caches.match(e.request).then(guardado=>{
+    const rede=fetch(e.request).then(r=>{
+      if(r&&(r.ok||r.type==='opaque')){
+        const c=r.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c));
+      }
+      return r;
+    }).catch(()=>guardado);
+    return guardado||rede;
+  }));
+});
