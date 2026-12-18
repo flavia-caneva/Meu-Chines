@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="2.5">
+<meta name="app-version" content="2.6">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -303,7 +303,7 @@ function vAulas(){
   h+=DATA.lessons.map(function(l){
     return '<div class="card"><h2>'+(S.done[l.id]?'✅ ':'')+esc(l.titulo)+'</h2><p class="mu">'+esc(l.desc)+'</p><button class="s" onclick="openLesson=\''+l.id+'\';render();window.scrollTo(0,0)">Abrir aula</button></div>';
   }).join('');
-  h+='<div class="card"><h2>✍️ Minhas palavras</h2>'+(S.custom.length?S.custom.map(function(c,i){return '<div class="word"><span class="pinyin">'+tonePinyin(c.pinyin)+'</span> <span class="hanzi">'+esc(c.hanzi)+'</span><div>'+esc(c.meaning)+'</div><div class="mu">'+esc(c.note||'')+'</div></div>'}).join(''):'<p class="mu">Nenhuma ainda.</p>')
+  h+='<div class="card"><h2>✍️ Minhas palavras</h2>'+(S.custom.length?S.custom.map(function(c,i){return '<div class="word"><span class="pinyin">'+tonePinyin(c.pinyin)+'</span> <span class="hanzi">'+esc(c.hanzi)+'</span>'+(c.hanzi?' <button class="ghost" onclick="speak(S.custom['+i+'].hanzi)">🔊</button>':'')+'<div>'+esc(c.meaning)+'</div><div class="mu">'+esc(c.note||'')+'</div></div>'}).join(''):'<p class="mu">Nenhuma ainda.</p>')
   +'<input id="cwP" placeholder="pinyin (ex.: xiàwǔ hǎo)"><input id="cwH" placeholder="caracteres (ex.: 下午好)"><input id="cwM" placeholder="significado em português"><button onclick="addCustom()">Adicionar palavra</button></div>';
   h+='<div class="card" id="estudar"><h2>🌐 Para estudar mais</h2>'
   +'<p><b>Em português:</b></p><ul>'
@@ -340,14 +340,93 @@ function filtered(){
     return strip(x.w.pt).indexOf(q)>-1||strip(x.w.pinyin).indexOf(q)>-1||x.w.zh.indexOf(query.trim())>-1;
   });
 }
+/* ===== busca online no dicionário (v2.6) =====
+   Fonte: Google Translate (endpoint público clients5, CORS liberado) para
+   traduzir pt<->zh; pinyin com tons via biblioteca pinyin-pro (CDN jsDelivr),
+   carregada só quando ela busca online. Reserva honesta: abrir no MDBG. */
+var onlineRes=null,onlineCarregando=false,onlineErro='';
+function temHanzi(t){return /[\u4e00-\u9fff]/.test(t||'')}
+function traduzOnline(texto,de,para){
+  var u='https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl='+de+'&tl='+para+'&q='+encodeURIComponent(texto);
+  return fetch(u).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(d){
+    if(Array.isArray(d)&&typeof d[0]==='string')return d[0];
+    if(Array.isArray(d)&&Array.isArray(d[0])&&typeof d[0][0]==='string')return d[0][0];
+    throw new Error('resposta inesperada');
+  });
+}
+var pinyinProPromise=null;
+function carregarPinyinPro(){
+  if(window.pinyinPro&&window.pinyinPro.pinyin)return Promise.resolve(window.pinyinPro);
+  if(pinyinProPromise)return pinyinProPromise;
+  pinyinProPromise=new Promise(function(res,rej){
+    var sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js';
+    sc.onload=function(){(window.pinyinPro&&window.pinyinPro.pinyin)?res(window.pinyinPro):rej(new Error('sem pinyin'))};
+    sc.onerror=function(){pinyinProPromise=null;rej(new Error('cdn'))};
+    document.head.appendChild(sc);
+  });
+  return pinyinProPromise;
+}
+function buscarOnline(){
+  var q=query.trim();if(!q||onlineCarregando)return;
+  onlineCarregando=true;onlineErro='';onlineRes=null;render();
+  var zhPromise=temHanzi(q)?Promise.resolve(q):traduzOnline(q,'pt','zh-CN');
+  zhPromise.then(function(zh){
+    zh=String(zh||'').trim();if(!zh)throw new Error('vazio');
+    return Promise.all([
+      traduzOnline(zh,'zh-CN','pt').catch(function(){return ''}),
+      carregarPinyinPro().then(function(pp){return pp.pinyin(zh)}).catch(function(){return ''})
+    ]).then(function(r){
+      onlineRes={q:q,zh:zh,pinyin:r[1]||'',ptVolta:String(r[0]||'').trim(),guardada:false};
+    });
+  }).catch(function(){
+    onlineErro='Não consegui buscar online agora (sem internet ou o serviço não respondeu). Você pode tentar de novo ou abrir a busca no MDBG, um dicionário online confiável — esse abre fora do app.';
+  }).then(function(){onlineCarregando=false;render()});
+}
+function guardarOnline(){
+  if(!onlineRes)return;
+  var significado=temHanzi(onlineRes.q)?(onlineRes.ptVolta||onlineRes.q):onlineRes.q;
+  var ja=S.custom.some(function(c){return c.hanzi===onlineRes.zh&&strip(c.meaning)===strip(significado)});
+  if(!ja){S.custom.push({pinyin:onlineRes.pinyin,hanzi:onlineRes.zh,meaning:significado,note:'Achada na busca online do dicionário'});save()}
+  onlineRes.guardada=true;render();
+}
+function vOnline(){
+  var q=query.trim();if(!q)return '';
+  if(onlineRes&&onlineRes.q!==q&&!onlineCarregando){onlineRes=null;onlineErro=''}
+  var h='<div class="card"><h2>🌐 Buscar online</h2>';
+  if(onlineCarregando){
+    h+='<p class="mu">Buscando “'+esc(q)+'” online…</p>';
+  }else if(onlineRes){
+    var significado=temHanzi(onlineRes.q)?onlineRes.ptVolta:onlineRes.q;
+    h+='<div class="center">'
+      +(onlineRes.pinyin?'<div class="pinyin" style="font-size:32px">'+tonePinyin(onlineRes.pinyin)+'</div>':'<p class="mu">Não consegui montar o pinyin agora, mas o caractere está aqui:</p>')
+      +'<div class="big">'+esc(onlineRes.zh)+'</div>'
+      +'<p style="font-size:18px">'+esc(significado||onlineRes.q)+'</p>'
+      +(!temHanzi(onlineRes.q)&&onlineRes.ptVolta&&strip(onlineRes.ptVolta)!==strip(onlineRes.q)?'<p class="mu">De volta pro português, isso também quer dizer: <b>'+esc(onlineRes.ptVolta)+'</b></p>':'')
+      +'<div class="row" style="justify-content:center;margin-top:12px"><button onclick="speak(onlineRes.zh)">🔊 Ouvir</button><button class="s" onclick="speak(onlineRes.zh,true)">🐢 Devagar</button></div>'
+      +'<div class="row" style="justify-content:center;margin-top:8px">'
+      +(onlineRes.guardada?'<span class="chip">✅ Guardada em Minhas palavras (aba Aulas)</span>':'<button class="ghost" onclick="guardarOnline()">💾 Guardar nas minhas palavras</button>')
+      +'<a href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb='+encodeURIComponent(onlineRes.zh)+'" target="_blank" rel="noopener"><button class="ghost">Ver no MDBG ↗</button></a>'
+      +'</div></div>'
+      +'<p class="mu" style="margin-top:10px">Resultado da tradução automática online — confira o sentido com carinho. O dicionário do app continua sendo sua base.</p>';
+  }else{
+    if(onlineErro)h+='<p class="mu">'+esc(onlineErro)+'</p>';
+    else h+='<p class="mu">Não achou no dicionário do app? Busque “'+esc(q)+'” online, sem sair daqui.</p>';
+    h+='<div class="row"><button onclick="buscarOnline()">🌐 Buscar “'+esc(q)+'” online</button>'
+      +'<a href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb='+encodeURIComponent(q)+'" target="_blank" rel="noopener"><button class="ghost">Abrir no MDBG ↗</button></a></div>';
+  }
+  return h+'</div>';
+}
 function vDicionario(){
   var list=filtered().slice(0,60);
   var h='<div class="card"><h2>📖 Dicionário</h2><p class="mu">'+DATA.words.length+' palavras e frases · busque em português, pinyin ou caractere</p>'
   +'<input id="q" placeholder="Ex.: obrigado, xiexie, 谢谢" value="'+esc(query)+'" oninput="query=this.value;render();var e=document.getElementById(\'q\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
   +'<div class="row">'+['todos','1','2','3','4','5','6','0'].map(function(f){return '<button class="'+(filterHsk===f?'':'s')+'" onclick="filterHsk=\''+f+'\';render()">'+(f==='todos'?'Todas':f==='0'?'Frases úteis':'HSK '+f+((+f>=4&&!hskAberto(+f))?' 🔒':''))+'</button>'}).join('')+'</div></div>';
+  if(query.trim()&&!list.length)h+=vOnline();
   h+='<div class="card">'+(list.length?list.map(function(x){
     return '<div class="word" onclick="openWord='+x.i+';render();window.scrollTo(0,0)" style="cursor:pointer"><span class="pinyin" style="font-size:20px">'+tonePinyin(x.w.pinyin)+'</span> <span class="hanzi">'+esc(x.w.zh)+'</span>'+(S.fav[x.w.zh]?' ⭐':'')+(S.known[x.w.zh]?' ✅':'')+'<div>'+esc(x.w.pt)+'</div><span class="chip">'+(x.w.hsk?'HSK '+x.w.hsk:'Frase útil')+'</span><span class="chip">'+esc(x.w.tema)+'</span></div>';
-  }).join(''):'<p class="mu">Nada encontrado. Tente sem acento ou só um pedaço da palavra.</p>')+'</div>';
+  }).join(''):'<p class="mu">Nada encontrado no dicionário do app. Tente sem acento, só um pedaço da palavra — ou busque online aqui em cima. 🌐</p>')+'</div>';
+  if(query.trim()&&list.length)h+=vOnline();
   if(filterHsk==='todos'||+filterHsk>=4)h+=vTravas();
   return h;
 }
