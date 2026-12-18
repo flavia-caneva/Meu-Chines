@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="2.3">
+<meta name="app-version" content="2.4">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1693,27 +1693,132 @@ function ultimaProvinha(tipo,antes){
   if(antes)lista=lista.slice(0,-1);
   return lista[lista.length-1]||null;
 }
-function vProvinhaCard(){
-  var sem=ultimaProvinha('semanal'),fezSemana=sem&&sem.semana===semanaChave();
-  var mes=ultimaProvinha('mensal'),fezMes=mes&&mes.mes===hojeStr().slice(0,7);
-  var h='<div class="card"><h2>📝 Provinha da semana</h2>'
-  +'<p class="mu">10 perguntinhas curtinhas só do que você já viu — ouvir e escolher, pinyin e significado. '
-  +'Com nota de 0 a 10, sem cobrança: é só pra você ver, com prova concreta, o quanto já avançou. Domingo combina bem, mas pode ser quando quiser. Pular é sempre opção. 🌸</p>';
-  if(fezSemana)h+='<p>✅ Desta semana já feita: <b>'+sem.acertos+' de '+sem.total+'</b>. Que orgulho!</p>';
-  h+='<div class="row"><button onclick="provinhaNova(\'semanal\')">'+(fezSemana?'🔁 Fazer de novo':'📝 Fazer a provinha da semana')+'</button>'
-  +(fezMes?'':'<button class="s" onclick="provinhaNova(\'mensal\')">🌙 Provinha do mês (20)</button>')
-  +'</div>';
-  if(fezMes)h+='<p class="mu">🌙 Do mês já feita: '+mes.acertos+' de '+mes.total+'.</p>';
-  if(S.provinhas.length){
-    h+='<p class="mu" style="margin-bottom:2px"><b>Suas provinhas:</b></p><ul class="mu" style="margin-top:2px">'
-    +S.provinhas.slice(-6).reverse().map(function(p){
-      return '<li>'+p.data.split('-').reverse().join('/')+' · '+(p.tipo==='final'?'🎓 final HSK '+p.nivel:p.tipo==='mensal'?'mês':'semana')+' · <b>'+p.acertos+' de '+p.total+'</b> · nota <b>'+(p.nota!=null?String(p.nota).replace('.',','):notaTxt(p.acertos,p.total))+'</b></li>';
-    }).join('')+'</ul>';
+/* ---- 📅 Calendário de provas (2.4): datas tipo escola, sem cobrança ----
+   Provinha da semana todo domingo; prova do mês no último domingo do mês
+   (nesse domingo ela vale também como a da semana, sem dobrar); provinha
+   final com data sugerida no domingo seguinte a bater 80% do nível.
+   Se uma data passar sem fazer, só mostramos a próxima — sem bronca. */
+function soData(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function addDias(d,n){var x=soData(d);x.setDate(x.getDate()+n);return x}
+function proximoDomingo(d){d=soData(d||new Date());return addDias(d,(7-d.getDay())%7)}
+function ultimoDomingoMes(ano,mes){var ultimo=new Date(ano,mes+1,0);return addDias(ultimo,-ultimo.getDay())}
+function diasAte(d){return Math.round((soData(d)-soData(new Date()))/86400000)}
+function contagemTxt(d){var n=diasAte(d);return n<=0?'é hoje! 🌸':n===1?'é amanhã 🌸':'faltam '+n+' dias'}
+function dataExtenso(d){var s=soData(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)}
+function dataDeStr(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function notaRegistro(p){return p.nota!=null?String(p.nota).replace('.',','):notaTxt(p.acertos,p.total)}
+function registroProva(tipo,inicio,fim){
+  var achados=S.provinhas.filter(function(p){return p.tipo===tipo&&p.data>=inicio&&p.data<=fim});
+  return achados[achados.length-1]||null;
+}
+function feitaSemanal(domingo){
+  var ini=hojeStr(addDias(domingo,-6)),fim=hojeStr(domingo);
+  return registroProva('semanal',ini,fim)||registroProva('mensal',ini,fim);
+}
+function feitaMensal(ultimoDom){
+  var mes=hojeStr(ultimoDom).slice(0,7);
+  var achados=S.provinhas.filter(function(p){return p.tipo==='mensal'&&(p.mes||String(p.data).slice(0,7))===mes});
+  return achados[achados.length-1]||null;
+}
+function finalPendente(){
+  for(var n=1;n<=5;n++){if(hskAberto(n)&&conhecidasNivel(n)>=metaNivel(n)&&!finalAprovada(n))return n}
+  return null;
+}
+function finalAguardando(){
+  /* Só aparece quando ela já está no nível (marcou alguma palavrinha dele
+     ou ele foi aberto por conquista), pra não virar pressão de longe. */
+  for(var n=1;n<=5;n++){
+    if(hskAberto(n)&&!finalAprovada(n)&&conhecidasNivel(n)<metaNivel(n)&&(conhecidasNivel(n)>0||S.hskAbertos[n]))return n;
   }
+  return null;
+}
+function proximasProvas(){
+  /* Próximos 7 domingos em sequência, sem buraco: no último domingo do mês
+     entra a prova do mês (vale pelas duas); domingo já feito sai da lista
+     e a janela anda pra frente. Data que passou sem fazer some sem bronca. */
+  var hoje=soData(new Date()),lista=[],cand=proximoDomingo(hoje),cont=0,i;
+  for(i=0;i<16&&cont<7;i++){
+    var ehUltimo=hojeStr(cand)===hojeStr(ultimoDomingoMes(cand.getFullYear(),cand.getMonth()));
+    if(ehUltimo&&!feitaMensal(cand)){lista.push({tipo:'mensal',data:cand});cont++}
+    else if(!feitaSemanal(cand)){lista.push({tipo:'semanal',data:cand});cont++}
+    cand=addDias(cand,7);
+  }
+  var fin=finalPendente();
+  if(fin)lista.push({tipo:'final',nivel:fin,data:proximoDomingo(hoje),sugerida:true});
+  var prioridade={final:0,mensal:1,semanal:2};
+  lista.sort(function(a,b){return (a.data-b.data)||(prioridade[a.tipo]-prioridade[b.tipo])});
+  return lista;
+}
+function tituloProva(e){
+  if(e.tipo==='final')return '🎓 Provinha final do HSK '+e.nivel+' (20 perguntinhas)';
+  if(e.tipo==='mensal')return '🌙 Prova do mês (20 perguntinhas)';
+  return '📝 Provinha da semana (10 perguntinhas)';
+}
+function lembreteProva(e){
+  var n=diasAte(e.data);
+  if(n>3)return '';
+  if(n<=0)return 'É hoje — quando quiser, sem pressa. 🌸';
+  var oque=e.tipo==='final'?'pra provinha final':e.tipo==='mensal'?'pra prova do mês':'pra provinha de domingo';
+  return 'Que tal revisar um pouquinho '+oque+'? Um pouquinho já ajuda, sem cobrança. 🌸';
+}
+function feitasDoPeriodo(){
+  var hoje=soData(new Date());
+  var mesCand=ultimoDomingoMes(hoje.getFullYear(),hoje.getMonth());
+  return {
+    semana:feitaSemanal(proximoDomingo(hoje)),
+    mes:mesCand>=hoje?feitaMensal(mesCand):null
+  };
+}
+function vProvinhaCard(){
+  var prox=proximasProvas()[0],feitas=feitasDoPeriodo(),fin=finalPendente();
+  var h='<div class="card"><h2>📅 Próxima prova</h2>';
+  if(feitas.semana)h+='<p>✅ Provinha desta semana já feita em '+dataExtenso(dataDeStr(feitas.semana.data))+' · nota <b>'+notaRegistro(feitas.semana)+'</b>. Que orgulho, Fānghuá!</p>';
+  if(prox){
+    h+='<p style="font-size:18px;margin:6px 0"><b>'+tituloProva(prox)+'</b><br>'+dataExtenso(prox.data)
+    +(prox.sugerida?' <span class="chip">data sugerida</span>':'')+'</p>'
+    +'<p style="margin:6px 0"><span class="chip">'+contagemTxt(prox.data)+'</span></p>';
+    var lem=lembreteProva(prox);
+    if(lem)h+='<p class="mu">'+lem+'</p>';
+    if(prox.tipo==='mensal')h+='<p class="mu">Nesse domingo, a prova do mês vale também como a provinha da semana — uma só, sem dobrar. 🌸</p>';
+    if(prox.tipo==='final')h+='<p class="mu">Você já bateu 80% das palavrinhas do HSK '+prox.nivel+' — essa data é só uma sugestão, pode fazer antes ou depois, sem cobrança.</p>';
+  }
+  h+='<div class="row">'
+  +(fin?'<button onclick="provinhaFinalNova('+fin+')">🎓 Fazer a final do HSK '+fin+'</button>':'')
+  +'<button class="'+(fin?'s':'')+'" onclick="provinhaNova(\'semanal\')">'+(feitas.semana?'🔁 Refazer a da semana':'📝 Fazer a provinha da semana')+'</button>'
+  +(feitas.mes?'':'<button class="s" onclick="provinhaNova(\'mensal\')">🌙 Prova do mês (20)</button>')
+  +'<button class="ghost" onclick="provinha=null;go(\'provinha\')">📅 Calendário e boletim</button>'
+  +'</div>';
+  if(feitas.mes)h+='<p class="mu">✅ Prova do mês já feita em '+dataExtenso(dataDeStr(feitas.mes.data))+' · nota <b>'+notaRegistro(feitas.mes)+'</b>.</p>';
   return h+'</div>';
 }
+function vCalendarioProvas(){
+  var lista=proximasProvas(),feitas=feitasDoPeriodo(),fin=finalPendente();
+  var h='<div class="card"><h2>📅 Calendário de provas</h2>'
+  +'<p class="mu">Tipo escola, mas sem bronca: <b>provinha da semana todo domingo</b> e <b>prova do mês no último domingo do mês</b> (nesse domingo ela vale pelas duas). Se um domingo passar, a gente só olha pra próxima data. 🌸</p>';
+  if(feitas.semana)h+='<p>✅ <b>Provinha desta semana feita</b> em '+dataExtenso(dataDeStr(feitas.semana.data))+' · nota <b>'+notaRegistro(feitas.semana)+'</b></p>';
+  if(feitas.mes)h+='<p>✅ <b>Prova do mês feita</b> em '+dataExtenso(dataDeStr(feitas.mes.data))+' · nota <b>'+notaRegistro(feitas.mes)+'</b></p>';
+  h+=lista.map(function(e){
+    return '<div class="word"><b>'+tituloProva(e)+'</b>'+(e.sugerida?' <span class="chip">data sugerida</span>':'')
+    +'<br>'+dataExtenso(e.data)+' <span class="chip">'+contagemTxt(e.data)+'</span>'
+    +(e.tipo==='mensal'?'<br><span class="mu">Vale também como a provinha da semana desse domingo.</span>':'')
+    +(e.tipo==='final'?'<br><span class="mu">Você já bateu 80% das palavrinhas do HSK '+e.nivel+'; pode fazer antes ou depois dessa data — refazer é livre e vale a melhor nota.</span>':'')
+    +'</div>';
+  }).join('');
+  var aguard=finalAguardando();
+  if(aguard&&!fin){
+    var faltam=metaNivel(aguard)-conhecidasNivel(aguard);
+    h+='<div class="word"><b>🎓 Provinha final do HSK '+aguard+'</b>'
+    +'<br><span class="mu">Data a marcar quando você bater 80% das palavrinhas do HSK '+aguard+' (faltam '+faltam+') — aí a sugestão é o domingo seguinte, sem pressa.</span></div>';
+  }
+  h+='<div class="row" style="margin-top:10px">'
+  +(fin?'<button onclick="provinhaFinalNova('+fin+')">🎓 Fazer a final do HSK '+fin+'</button>':'')
+  +'<button class="'+(fin?'s':'')+'" onclick="provinhaNova(\'semanal\')">📝 Provinha da semana</button>'
+  +'<button class="s" onclick="provinhaNova(\'mensal\')">🌙 Prova do mês</button></div>'
+  +'<p class="mu">Pode fazer antes da data se quiser — fica marcada como feita no boletim, com data e nota.</p></div>';
+  return h;
+}
 function vProvinha(){
-  if(!provinha)return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'+vProvinhaCard()+vBoletim();
+  if(!provinha)return '<button class="ghost" onclick="go(\'inicio\')">← Voltar</button>'+vCalendarioProvas()+vBoletim();
   if(provinha.feita){
     var ant=ultimaProvinha(provinha.tipo,true);
     var comp=ant?('<p>Na provinha '+(provinha.tipo==='mensal'?'do mês passado':'da semana passada')+' foram <b>'+ant.acertos+' de '+ant.total+'</b> — '
@@ -1728,7 +1833,8 @@ function vProvinha(){
     +comp
     +'<p class="mu">As que escaparam entraram nas suas palavras difíceis, pra voltarem com carinho na revisão. Sem bronca, sempre.</p>'
     +'<div class="row" style="justify-content:center"><button onclick="provinha=null;go(\'inicio\')">🏠 Voltar ao início</button>'
-    +'<button class="ghost" onclick="'+(provinha.tipo==='final'?'provinhaFinalNova('+provinha.nivel+')':'provinhaNova(\''+provinha.tipo+'\')')+'">🔁 Refazer</button></div></div>';
+    +'<button class="ghost" onclick="'+(provinha.tipo==='final'?'provinhaFinalNova('+provinha.nivel+')':'provinhaNova(\''+provinha.tipo+'\')')+'">🔁 Refazer</button>'
+    +'<button class="ghost" onclick="provinha=null;go(\'provinha\')">📅 Calendário e boletim</button></div></div>';
   }
   var q=provinha.qs[provinha.idx],w=q.w;
   var h='<button class="ghost" onclick="provinha=null;go(\'inicio\')">← Pular por hoje, sem problema</button>'
@@ -1778,15 +1884,15 @@ function vBoletim(){
     +'<div class="progress"><i style="width:'+(total?Math.round(conh/total*100):0)+'%"></i></div>'
     +'<span class="mu">'+conh+' de '+total+' palavrinhas “já sei” ('+(total?Math.round(conh/total*100):0)+'%)'
     +(aberto&&n<6&&!finalAprovada(n)?' · provinha final do HSK '+n+' ainda por fazer':'')+'</span>'
-    +(aberto&&n>=3&&n<6&&conh>=metaNivel(n)&&!finalAprovada(n)?'<div class="row" style="margin-top:6px"><button class="s" onclick="provinhaFinalNova('+n+')">🎓 Fazer a provinha final do HSK '+n+'</button></div>':'')
+    +(aberto&&n<6&&conh>=metaNivel(n)&&!finalAprovada(n)?'<div class="row" style="margin-top:6px"><button class="s" onclick="provinhaFinalNova('+n+')">🎓 Fazer a provinha final do HSK '+n+'</button></div>':'')
     +'</div>';
   });
   h+='<p style="margin-top:10px">📝 Provinhas feitas: <b>'+S.provinhas.length+'</b>'
   +(media!=null?' · média geral: <b>'+String(media).replace('.',',')+'</b> de 10':'')+'</p>';
   if(S.provinhas.length){
     h+='<ul class="mu" style="margin-top:2px">'+S.provinhas.slice(-10).reverse().map(function(p){
-      return '<li>'+p.data.split('-').reverse().join('/')+' · '+(p.tipo==='final'?'🎓 final do HSK '+p.nivel:p.tipo==='mensal'?'provinha do mês':'provinha da semana')
-      +' · '+p.acertos+' de '+p.total+' · nota <b>'+(p.nota!=null?String(p.nota).replace('.',','):notaTxt(p.acertos,p.total))+'</b></li>';
+      return '<li>✅ '+p.data.split('-').reverse().join('/')+' · '+(p.tipo==='final'?'🎓 final do HSK '+p.nivel:p.tipo==='mensal'?'prova do mês':'provinha da semana')
+      +' · '+p.acertos+' de '+p.total+' · nota <b>'+notaRegistro(p)+'</b></li>';
     }).join('')+'</ul>';
   }else h+='<p class="mu">Nenhuma provinha ainda — a primeira vira a primeira linha do seu boletim. 🌱</p>';
   h+=vEscritaBoletim();
