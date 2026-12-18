@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="2.0">
+<meta name="app-version" content="2.3">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -162,7 +162,60 @@ function vInicio(){
 }
 /* ===== 💡 Dicas guardadas (1.7): cantinho para ir acumulando dicas, com áudio ===== */
 var DICAS=[
- {titulo:'Como se fala Deus em chinês',data:'17/12/2026',fala:'上帝。上帝。天。天。神。神。',
+ {titulo:'Som do R no pinyin',data:'18/12/2026',fala:'人。人。热。热。今天很热。今天很热。二。二。日。日。',
+  html:'<p>O <b>r</b> do pinyin não é o r brasileiro — nem o forte de “carro”, nem o fraquinho de “caro”.</p>'
+  +'<p>Ele é <b>enroladinho pra trás</b>, primo do <b>zh, ch, sh</b>: a língua sobe e enrola um pouquinho, sem encostar no céu da boca, e a voz sai vibrando junto.</p>'
+  +'<p>🌸 Pensa assim: o <b>j</b> de <span class="py">jiā</span> 家 é fininho e na frente da boca. O <b>r</b> é quase um j que foi morar no fundo da boca.</p><ul>'
+  +'<li><span class="py">rén</span> 人 = pessoa</li>'
+  +'<li><span class="py">rè</span> 热 = quente — <span class="py">jīntiān hěn rè</span> 今天很热 = hoje está muito quente</li>'
+  +'<li><span class="py">èr</span> 二 = dois</li>'
+  +'<li><span class="py">rì</span> 日 = dia/sol</li></ul>'
+  +'<p>🎧 Toque em Ouvir e repetir: a voz é em mandarim da China, nunca cantonês.</p>',
+  transcricao:[['rén','人','pessoa'],['rén','人','pessoa'],['rè','热','quente'],['rè','热','quente'],['jīntiān hěn rè','今天很热','hoje está muito quente'],['jīntiān hěn rè','今天很热','hoje está muito quente'],['èr','二','dois'],['èr','二','dois'],['rì','日','dia/sol'],['rì','日','dia/sol']]}
+ ,{titulo:'Som do ü no pinyin',data:'18/12/2026',fala:'去。去。需要。需要。女。女。',
+  html:'<p>O <b>ü</b> é um som que o português não tem: faça <b>boca de “u”, como quem vai assobiar</b>, mas por dentro tente falar um <b>“i” fininho</b>. Boca de u, som de i — é esse o ü.</p>'
+  +'<p>🌸 <b>O truque da escrita:</b> depois de <b>j, q e x</b>, os dois pontinhos somem e o ü se escreve só <b>u</b> — mas o som continua sendo ü, não vira u de verdade.</p><ul>'
+  +'<li><span class="py">qù</span> 去 = ir — escreve “qu”, mas fala com a boquinha de assobio</li>'
+  +'<li><span class="py">xūyào</span> 需要 = precisar — o <span class="py">xū</span> também é ü disfarçado de u</li>'
+  +'<li><span class="py">nǚ</span> 女 = mulher — aqui os pontinhos aparecem, porque não tem j, q nem x antes</li></ul>'
+  +'<p>🎧 Toque em Ouvir e repetir com a boca bem redondinha: a voz é em mandarim da China, nunca cantonês.</p>',
+  transcricao:[['qù','去','ir'],['qù','去','ir'],['xūyào','需要','precisar'],['xūyào','需要','precisar'],['nǚ','女','mulher'],['nǚ','女','mulher']]}
+ ,{titulo:'Pecinhas que mudam de forma',data:'18/12/2026',fala:'人。人。你。你。他。他。休息。休息。水。水。手。手。心。心。',
+  html:'<p>Quando uma pecinha vai morar do lado esquerdo de outro caractere, ela <b>emagrece e muda de forma</b> pra caber no espacinho. É a mesma pecinha, só que de perfil.</p><ul>'
+  +'<li><span class="py">rén</span> 人 (pessoa) vira <b>亻</b> à esquerda: <span class="py">nǐ</span> 你 (você), <span class="py">tā</span> 他 (ele) e <span class="py">xiū</span> 休, de <span class="py">xiūxi</span> 休息 (descansar) — é a <b>pessoa encostada na árvore</b> 木 pra descansar</li>'
+  +'<li><span class="py">shuǐ</span> 水 (água) vira <b>氵</b>, três gotinhas à esquerda</li>'
+  +'<li><span class="py">shǒu</span> 手 (mão) vira <b>扌</b> à esquerda, como em <span class="py">hù</span> 护, de <span class="py">hùshi</span> 护士 (enfermeira)</li>'
+  +'<li><span class="py">xīn</span> 心 (coração) vira <b>忄</b> à esquerda, como em <span class="py">máng</span> 忙 (ocupada) — coração apertado de tanta coisa pra fazer</li></ul>'
+  +'<p>🌸 Você já tinha percebido sozinha o 人 virando 亻 — agora é só reconhecer as outras três quando aparecerem.</p>',
+  transcricao:[['rén','人','pessoa'],['rén','人','pessoa'],['nǐ','你','você'],['nǐ','你','você'],['tā','他','ele'],['tā','他','ele'],['xiūxi','休息','descansar'],['xiūxi','休息','descansar'],['shuǐ','水','água'],['shuǐ','水','água'],['shǒu','手','mão'],['shǒu','手','mão'],['xīn','心','coração'],['xīn','心','coração']]}
+ ,{titulo:'Hùshi: eu sou enfermeira',data:'18/12/2026',fala:'护士。护士。我是护士。我是护士。',
+  html:'<p>Sua frase de identidade: <span class="py">wǒ shì hùshi</span> 我是护士 = <b>eu sou enfermeira</b>.</p>'
+  +'<p>🌸 <b>Historinha das pecinhas:</b> <span class="py">hù</span> 护 é a <b>mão</b> 扌 que cuida, que protege — e a pecinha do lado, <span class="py">hù</span> 户 (porta, casa), está ali só <b>sussurrando o som</b> “hù”. Mão que cuida da casa de alguém: cuidar, proteger.</p>'
+  +'<p>E <span class="py">shì</span> 士 é a pecinha do <b>profissional</b>, da pessoa que tem um ofício. Juntando: <span class="py">hùshi</span> 护士 = a profissional que cuida. É você, Fānghuá. 🌸</p>',
+  transcricao:[['hùshi','护士','enfermeira'],['hùshi','护士','enfermeira'],['wǒ shì hùshi','我是护士','eu sou enfermeira'],['wǒ shì hùshi','我是护士','eu sou enfermeira']]}
+ ,{titulo:'Letras do pinyin com sopro',data:'18/12/2026',fala:'爸爸。怕。肚子。兔子。哥哥。课。谢谢。谢谢。',
+  html:'<p>No pinyin, vários pares de letras são <b>o mesmo som</b> — a diferença é só o <b>sopro de ar</b> que sai junto:</p><ul>'
+  +'<li><b>b</b> sem sopro × <b>p</b> com sopro: <span class="py">bàba</span> 爸爸 (pai) × <span class="py">pà</span> 怕 (ter medo)</li>'
+  +'<li><b>d</b> sem sopro × <b>t</b> com sopro: <span class="py">dùzi</span> 肚子 (barriga) × <span class="py">tùzi</span> 兔子 (coelho)</li>'
+  +'<li><b>g</b> sem sopro × <b>k</b> com sopro: <span class="py">gēge</span> 哥哥 (irmão mais velho) × <span class="py">kè</span> 课 (aula)</li></ul>'
+  +'<p>🌸 <b>Truque da mão:</b> ponha a mão na frente da boca. No b, d e g quase não sai ar; no p, t e k sai um soprinho que você sente na pele.</p>'
+  +'<p>E o <b>x</b> é fininho e sorrindo, com a língua abaixada: <span class="py">xièxie</span> 谢谢 (obrigada).</p>',
+  transcricao:[['bàba','爸爸','pai'],['pà','怕','ter medo'],['dùzi','肚子','barriga'],['tùzi','兔子','coelho'],['gēge','哥哥','irmão mais velho'],['kè','课','aula'],['xièxie','谢谢','obrigada'],['xièxie','谢谢','obrigada']]}
+ ,{titulo:'Xièxie la na loja',data:'18/12/2026',fala:'谢谢啦。谢谢啦。谢谢您。谢谢您。',
+  html:'<p>Na loja, depois de pagar, você pode agradecer do jeitinho informal e carinhoso: <span class="py">xièxie la</span> 谢谢啦.</p>'
+  +'<p>🌸 Esse <span class="py">la</span> 啦 no final é uma pecinha de carinho: não muda o significado, só deixa o “obrigada” mais leve e simpático, como um sorrisinho no fim da frase. É perfeito pra usar num comércio chinês.</p>'
+  +'<p>Já o jeito formal, de respeito, é <span class="py">xièxie nín</span> 谢谢您 — esse <span class="py">nín</span> 您 é o “você” respeitoso, pra pessoa mais velha ou numa situação mais séria.</p><ul>'
+  +'<li><span class="py">xièxie la</span> 谢谢啦 = obrigada! (informal, carinhoso)</li>'
+  +'<li><span class="py">xièxie nín</span> 谢谢您 = muito obrigada (formal, respeitoso)</li></ul>',
+  transcricao:[['xièxie la','谢谢啦','obrigada! (informal, carinhoso)'],['xièxie la','谢谢啦','obrigada! (informal, carinhoso)'],['xièxie nín','谢谢您','muito obrigada (formal, respeitoso)'],['xièxie nín','谢谢您','muito obrigada (formal, respeitoso)']]}
+ ,{titulo:'Um lado conta a história, o outro sussurra o som',data:'18/12/2026',fala:'芳。芳。妈。妈。护士。护士。',
+  html:'<p>Muitos caracteres são feitos de <b>duas pecinhas juntas</b>: um lado <b>conta a história</b> (o significado) e o outro lado só <b>sussurra o som</b> (como se fala).</p><ul>'
+  +'<li><span class="py">fāng</span> 芳, do seu nome <span class="py">Fānghuá</span> 芳华: em cima vai <b>艹</b>, a pecinha da <b>planta</b> (conta a história: flor, perfume), e embaixo <span class="py">fāng</span> 方, que só sussurra o som “fāng”</li>'
+  +'<li><span class="py">mā</span> 妈 (mãe): à esquerda <span class="py">nǚ</span> 女, <b>mulher</b> (conta a história), e à direita <span class="py">mǎ</span> 马, <b>cavalo</b> — mas o cavalo está ali só pelo som “ma”, não tem cavalo nenhum na mãe</li>'
+  +'<li><span class="py">hù</span> 护, de <span class="py">hùshi</span> 护士: a <b>mão</b> 扌 que cuida conta a história, e <span class="py">hù</span> 户 sussurra o som</li></ul>'
+  +'<p>🌸 Escreve-se <b>duas pecinhas juntas</b>, mas fala-se <b>uma sílaba só</b>. E não precisa decorar a escrita agora: primeiro a fala, depois a escrita — <b>primeiro a boca aprende, depois a mão acompanha</b>.</p>',
+  transcricao:[['fāng','芳','do seu nome Fānghuá 芳华'],['fāng','芳','do seu nome Fānghuá 芳华'],['mā','妈','mãe'],['mā','妈','mãe'],['hùshi','护士','enfermeira'],['hùshi','护士','enfermeira']]}
+ ,{titulo:'Como se fala Deus em chinês',data:'17/12/2026',fala:'上帝。上帝。天。天。神。神。',
   html:'<p>Deus em chinês é <span class="py">Shàngdì</span> 上帝 — pronuncia mais ou menos “cháng-di”, com o <b>sh</b> enrolando a língua um pouquinho.</p>'
   +'<p>🌸 <b>Historinha das pecinhas:</b> <span class="py">shàng</span> 上 é “acima, o alto” e <span class="py">dì</span> 帝 é “imperador, soberano” — ou seja, o <b>Soberano do Alto</b>.</p><ul>'
   +'<li><span class="py">Tiān</span> 天 = Céu. Nos doramas históricos você vai ouvir muito: quando o personagem olha pra cima e fala do destino, é quase como dizer “meu Deus do céu”.</li>'
