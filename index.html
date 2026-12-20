@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="3.2">
+<meta name="app-version" content="3.3">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@ button.s{background:#ffedd5;color:var(--red2)}button.ghost{background:transparen
 .hanzi{font-size:22px}
 .word{border-top:1px solid #ffedd5;padding:12px 0;content-visibility:auto;contain-intrinsic-size:auto 76px}
 .word:first-of-type{border-top:0}
-input,select,textarea{font:inherit;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}
+input,select,textarea{font:inherit;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}#loginBox input{min-height:52px;font-size:16px}#loginBox button{min-height:52px}.login-rotulo{display:block;font-weight:700;margin-top:10px}#fbMsg{min-height:20px}
 /* gavetinha ☰: abre deslizando da esquerda e some; nada de barra fixa ocupando a tela */
 #menuFundo{position:fixed;inset:0;z-index:30;background:rgba(41,37,36,.48);opacity:0;visibility:hidden;transition:opacity .26s ease,visibility 0s linear .26s}
 #menuFundo.aberto{opacity:1;visibility:visible;transition:opacity .26s ease}
@@ -138,7 +138,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 3.2 · barra de baixo pro dia a dia, menu ☰ só com os extras 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 3.3 · nuvem clicável, barra de baixo e menu ☰ só extras 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -302,6 +302,9 @@ function render(){
   else if(tab==='dicionario')el.innerHTML=openWord!=null?vFicha(openWord):vDicionario();
   else el.innerHTML=vRevisao();
 }
+function loginFormHTML(){return '<label class="login-rotulo" for="fbEmail">Seu e-mail</label><input id="fbEmail" type="email" inputmode="email" autocomplete="username" placeholder="Seu e-mail"><label class="login-rotulo" for="fbPass">Sua senha</label><input id="fbPass" type="password" autocomplete="current-password" placeholder="Sua senha"><div class="row"><button type="button" id="fbEntrar" onclick="fbIn()">Entrar</button><button type="button" class="ghost" onclick="fbReset()">Esqueci a senha</button></div><p class="mu" id="fbMsg" role="status"></p>'}
+function loginBoxHTML(){if(window.__fbUserEmail)return '<p>✅ Entrada feita como <b>'+esc(window.__fbUserEmail)+'</b>. Suas coisas salvam na nuvem.</p><button type="button" class="s" onclick="fbOut()">Sair</button>';return loginFormHTML()}
+window.loginFormHTML=loginFormHTML;
 function vInicio(){
   var done=Object.keys(S.done).filter(function(k){return S.done[k]}).length;
   var next=DATA.lessons.find(function(l){return !S.done[l.id]})||DATA.lessons[DATA.lessons.length-1];
@@ -323,7 +326,7 @@ function vInicio(){
   +vProvinhaCard()
   +'<div class="card"><h2>🌅 Lição do dia</h2><p class="mu">Reveja suas lições das 19h (1 a '+DAILY.length+') com áudio e transcrição completa. Última: Lição '+DAILY[DAILY.length-1].n+' · '+esc(DAILY[DAILY.length-1].titulo)+'.</p><button onclick="go(\'licao\')">🌅 Rever as lições</button></div>'
   +vPalavraDia()
-  +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox"></div></div>';
+  +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>';
 }
 /* ===== 💡 Dicas guardadas (1.7): cantinho para ir acumulando dicas, com áudio ===== */
 var DICAS=[
@@ -2572,26 +2575,79 @@ atualizarAvisoOffline();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+/* Nuvem (3.3): o formulário já vem pronto na tela; este módulo só
+   cuida de entrar/sair/salvar. O Firebase é carregado sob demanda e
+   com nova tentativa — se o app abrir sem internet ou o carregamento
+   falhar, tocar em Entrar (ou a internet voltar) tenta de novo, em
+   vez de deixar o cartão sem nada clicável. */
 const firebaseConfig={apiKey:"AIzaSyC1LC72HxyFa3RTHy1D8IzL_hfCCd7a6us",authDomain:"meu-projeto-de-saude.firebaseapp.com",projectId:"meu-projeto-de-saude",storageBucket:"meu-projeto-de-saude.firebasestorage.app",messagingSenderId:"638848839267",appId:"1:638848839267:web:3eb054f47b772bffa55256"};
-const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
-let uid=null,saveTimer=null;
-window.fbSave=function(state){if(!uid)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){setDoc(doc(db,'users',uid,'chines','data'),{state:JSON.stringify(state),t:Date.now()}).catch(function(){})},800)};
-window.fbIn=async function(){var e=document.getElementById('fbEmail').value.trim(),p=document.getElementById('fbPass').value;var m=document.getElementById('fbMsg');try{await signInWithEmailAndPassword(auth,e,p)}catch(err){m.textContent='E-mail ou senha incorretos.'}};
-window.fbReset=async function(){var e=document.getElementById('fbEmail').value.trim();var m=document.getElementById('fbMsg');if(!e){m.textContent='Escreva seu e-mail primeiro.';return}try{await sendPasswordResetEmail(auth,e);m.textContent='Enviamos um link para redefinir a senha.'}catch(err){m.textContent='Não foi possível enviar agora.'}};
-window.fbOut=function(){signOut(auth)};
-onAuthStateChanged(auth,async function(user){
-  uid=user?user.uid:null;
-  var box=document.getElementById('loginBox');if(!box)return;
-  if(user){
-    box.innerHTML='<p>✅ Entrada feita como <b>'+user.email+'</b>. Suas coisas salvam na nuvem.</p><button class="s" onclick="fbOut()">Sair</button>';
-    try{var snap=await getDoc(doc(db,'users',uid,'chines','data'));if(snap.exists()&&snap.data().state){var cloud=JSON.parse(snap.data().state);window.S=Object.assign(window.S,cloud);localStorage.setItem('meuChines',JSON.stringify(window.S));if(window.render)window.render()}}catch(e){}
-  }else{
-    box.innerHTML='<input id="fbEmail" type="email" placeholder="Seu e-mail"><input id="fbPass" type="password" placeholder="Sua senha"><div class="row"><button onclick="fbIn()">Entrar</button><button class="ghost" onclick="fbReset()">Esqueci a senha</button></div><p class="mu" id="fbMsg"></p>';
-  }
-});
+let fbApp=null,auth=null,db=null,uid=null,saveTimer=null,carregando=null;
+let signInWithEmailAndPassword,signOut,sendPasswordResetEmail,doc,getDoc,setDoc;
+function fbMsg(t){var m=document.getElementById('fbMsg');if(m)m.textContent=t}
+function mostrarForm(){window.__fbUserEmail=null;var box=document.getElementById('loginBox');
+  if(box&&!document.getElementById('fbEmail')&&window.loginFormHTML)box.innerHTML=window.loginFormHTML()}
+function mostrarEntrada(email){window.__fbUserEmail=email;var box=document.getElementById('loginBox');
+  if(box)box.innerHTML='<p>✅ Entrada feita como <b>'+String(email).replace(/[<>&"]/g,'')+'</b>. Suas coisas salvam na nuvem.</p><button type="button" class="s" onclick="fbOut()">Sair</button>'}
+async function carregarNuvem(){
+  if(auth)return true;
+  if(carregando)return carregando;
+  carregando=(async function(){
+    try{
+      const mods=await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')]);
+      if(!fbApp)fbApp=mods[0].initializeApp(firebaseConfig);
+      signInWithEmailAndPassword=mods[1].signInWithEmailAndPassword;
+      signOut=mods[1].signOut;sendPasswordResetEmail=mods[1].sendPasswordResetEmail;
+      doc=mods[2].doc;getDoc=mods[2].getDoc;setDoc=mods[2].setDoc;
+      db=mods[2].getFirestore(fbApp);
+      auth=mods[1].getAuth(fbApp);
+      mods[1].onAuthStateChanged(auth,async function(user){
+        uid=user?user.uid:null;
+        if(user){
+          mostrarEntrada(user.email);
+          try{var snap=await getDoc(doc(db,'users',uid,'chines','data'));
+            if(snap.exists()&&snap.data().state){var cloud=JSON.parse(snap.data().state);
+              window.S=Object.assign(window.S,cloud);
+              localStorage.setItem('meuChines',JSON.stringify(window.S));
+              if(window.render)window.render()}}catch(e){}
+        }else mostrarForm();
+      });
+      return true;
+    }catch(e){carregando=null;return false}
+  })();
+  return carregando;
+}
+window.fbSave=function(state){if(!uid||!db)return;clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){setDoc(doc(db,'users',uid,'chines','data'),
+    {state:JSON.stringify(state),t:Date.now()}).catch(function(){})},800)};
+function semNuvem(){fbMsg(navigator.onLine
+  ?'Não consegui carregar a nuvem agora. Confira a internet, aguarde um pouquinho e toque em Entrar de novo.'
+  :'Sem internet agora — o app continua salvando neste aparelho. Quando a internet voltar, toque em Entrar de novo.')}
+window.fbIn=async function(){
+  var eEl=document.getElementById('fbEmail'),pEl=document.getElementById('fbPass');
+  var e=eEl?eEl.value.trim():'',p=pEl?pEl.value:'';
+  if(!e||!p){fbMsg('Escreva seu e-mail e sua senha primeiro.');return}
+  fbMsg('Entrando…');
+  if(!await carregarNuvem()){semNuvem();return}
+  try{await signInWithEmailAndPassword(auth,e,p);fbMsg('Entrada feita! Salvando na nuvem. 🌸')}
+  catch(err){var c=(err&&err.code)||'';
+    if(c.indexOf('network')>=0)semNuvem();
+    else if(c.indexOf('too-many-requests')>=0)fbMsg('Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.');
+    else fbMsg('E-mail ou senha incorretos. Confira e tente de novo.')}
+};
+window.fbReset=async function(){
+  var eEl=document.getElementById('fbEmail'),e=eEl?eEl.value.trim():'';
+  if(!e){fbMsg('Escreva seu e-mail primeiro.');return}
+  fbMsg('Enviando…');
+  if(!await carregarNuvem()){semNuvem();return}
+  try{await sendPasswordResetEmail(auth,e);fbMsg('Enviamos um link para redefinir a senha.')}
+  catch(err){fbMsg('Não foi possível enviar agora. Confira o e-mail e a internet.')}
+};
+window.fbOut=async function(){if(await carregarNuvem()&&auth)signOut(auth)};
+window.addEventListener('online',function(){carregarNuvem()});
+carregarNuvem();
 </script>
 </body>
 </html>
