@@ -1,8 +1,12 @@
-/* Meu Chinês 2.8 — offline de verdade.
+/* Meu Chinês 2.9 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
-   Depois disso, aulas, dicionário, dicas, treininho e progresso abrem
-   sem internet. Busca online, vídeos e nuvem esperam a internet voltar. */
-const CACHE='meu-chines-v22';
+   Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
+   e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
+   a internet voltar.
+   Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
+   outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
+   nem guardar cópia a cada vez — era peso à toa no aparelho. */
+const CACHE='meu-chines-v23';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
@@ -18,6 +22,8 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
+  /* outros sites: direto, sem interceptar (leveza) */
+  if(url.origin!==self.location.origin)return;
   /* abrir o app: rede primeiro (pega versão nova), sem rede usa o guardado */
   if(e.request.mode==='navigate'){
     e.respondWith(fetch(e.request).then(r=>{
@@ -25,14 +31,15 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
     return;
   }
-  /* arquivos do próprio app e bibliotecas/dados já vistos: guardado primeiro */
+  /* arquivos do próprio app: guardado primeiro, sem baixar de novo
+     a cada abertura (a versão nova chega pela navegação + cache novo) */
   e.respondWith(caches.match(e.request).then(guardado=>{
-    const rede=fetch(e.request).then(r=>{
-      if(r&&(r.ok||r.type==='opaque')){
+    if(guardado)return guardado;
+    return fetch(e.request).then(r=>{
+      if(r&&r.ok){
         const c=r.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c));
       }
       return r;
-    }).catch(()=>guardado);
-    return guardado||rede;
+    });
   }));
 });

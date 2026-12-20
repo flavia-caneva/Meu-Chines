@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="2.8">
+<meta name="app-version" content="2.9">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@ button.s{background:#ffedd5;color:var(--red2)}button.ghost{background:transparen
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pinyin{font-size:24px;font-weight:800;color:var(--red2)}
 .hanzi{font-size:22px}
-.word{border-top:1px solid #ffedd5;padding:12px 0}
+.word{border-top:1px solid #ffedd5;padding:12px 0;content-visibility:auto;contain-intrinsic-size:auto 76px}
 .word:first-of-type{border-top:0}
 input,select,textarea{font:inherit;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}
 /* gavetinha ☰: abre deslizando da esquerda e some; nada de barra fixa ocupando a tela */
@@ -67,16 +67,38 @@ a{color:var(--red);font-weight:700}
 .tomopt.errada{border-color:#dc2626;background:#fef2f2}
 .feedback{border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff7ed;border:1px solid var(--line)}
 .progress{height:10px;background:#ffedd5;border-radius:999px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--red)}
-/* deslize lateral pra trocar de tela (2.8): a tela nova entra deslizando */
-@keyframes entraDaDireita{from{transform:translateX(34px);opacity:.35}to{transform:translateX(0);opacity:1}}
-@keyframes entraDaEsquerda{from{transform:translateX(-34px);opacity:.35}to{transform:translateX(0);opacity:1}}
-#app.desliza-proxima{animation:entraDaDireita .28s ease}
-#app.desliza-anterior{animation:entraDaEsquerda .28s ease}
+/* deslize lateral pra trocar de tela: rolagem vertical é do navegador
+   (touch-action:pan-y), sem esperar o JavaScript — leveza (2.9) */
+#app{touch-action:pan-y}
 .dica-deslize{text-align:center;color:var(--mu);font-size:13px;margin:2px 0 12px}
 /* três pontinhos ⋯ (2.8): outro jeito de trocar de tela, além do deslize */
 #btnPontinhos{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;width:52px;height:52px;padding:0;border-radius:50%;background:var(--red);color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
 #btnPontinhos:active{background:var(--red2)}
 .menu-versao{padding:10px 16px calc(12px + env(safe-area-inset-bottom));color:var(--mu);font-size:12.5px;border-top:1px solid #ffedd5}
+
+/* 🧩 Mapa das pecinhas (2.9) */
+.mapa-abas{display:flex;gap:8px;margin-bottom:12px}.mapa-abas button{flex:1}
+.mapa-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.familia-btn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;min-width:0}
+.familia-btn .peca-grande{display:block;font-size:40px;line-height:1.15;color:var(--red2)}
+.familia-btn b{display:block;font-size:16px;margin-top:2px}
+.familia-btn small{display:block;color:var(--mu);font-weight:600;font-size:13px;margin-top:2px}
+.familia-centro{text-align:center}
+.familia-centro .peca-grande{font-size:56px;line-height:1.1;color:var(--red2)}
+.familia-lista{position:relative;margin-left:14px;padding-left:22px}
+.familia-lista:before{content:"";position:absolute;left:0;top:10px;bottom:18px;width:3px;border-radius:3px;background:var(--line)}
+.palavra-mapa{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;min-width:0}
+.palavra-mapa:before{content:"";position:absolute;left:-22px;top:30px;width:22px;height:3px;background:var(--line)}
+.palavra-mapa:after{content:"";position:absolute;left:-27px;top:25px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.palavra-mapa .pinyin{font-size:27px;word-break:break-word}
+.palavra-mapa .hanzi{font-size:30px;margin-left:6px}
+.palavra-mapa .significado{font-size:17px;margin:2px 0 6px}
+.palavra-mapa .historinha{color:#57534e;font-size:15px;line-height:1.45;margin:0 0 10px}
+.quebra-opcoes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+button.peca-quebra{background:#ffedd5;color:var(--red2);border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-size:34px;line-height:1.15;min-width:68px}
+button.peca-quebra.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.quebra-montada{min-height:82px;border:2px dashed var(--line);border-radius:14px;padding:10px;background:#fff7ed;text-align:center;font-size:44px;line-height:1.2}
+.quebra-montada .mu{font-size:15px}
 .py{font-weight:800;color:var(--red2);font-size:17px}.dica li{margin:8px 0;line-height:1.45}.dica audio{width:100%;margin:10px 0 4px}.indice button{display:block;width:100%;text-align:left;margin:6px 0}
 </style>
 </head>
@@ -85,9 +107,9 @@ a{color:var(--red);font-weight:700}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Menu do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Estudar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">📺 Vídeos e busca</button><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="estudar" onclick="menuIr('estudar')">🌐 Para estudar mais</button></nav><div class="menu-versao">Versão 2.8 · arraste pro lado ou toque nos ⋯ pra trocar de tela 👆</div>
+<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Estudar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="mapa" onclick="menuIr('mapa')">🧩 Mapa das pecinhas</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">📺 Vídeos e busca</button><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="estudar" onclick="menuIr('estudar')">🌐 Para estudar mais</button></nav><div class="menu-versao">Versão 2.9 · arraste pro lado ou toque nos ⋯ pra trocar de tela 👆</div>
 </aside>
-<div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, dicionário, dicas, treininho de caracteres, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
+<div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
 <button type="button" id="btnPontinhos" aria-label="Abrir menu dos três pontinhos" title="Menu" aria-expanded="false" aria-controls="menuLateral" onclick="abrirMenu(this)">⋯</button>
 <script>
@@ -180,19 +202,19 @@ function go(t){fecharMenu(false);if(window.recPararTudo)recPararTudo();tab=t;ope
    principais, na mesma ordem do menu lateral (que continua igual).
    Só troca em gesto claramente horizontal, pra não brigar com a
    rolagem vertical, botões, campos, vídeo/áudio nem o canvas do treininho. */
-var ORDEM_DESLIZE=['inicio','aulas','dicionario','revisao','licao','tons','montar','treino','dificeis','dicas','provinha','videos','dorama','kit'];
+var ORDEM_DESLIZE=['inicio','aulas','dicionario','revisao','licao','tons','montar','treino','mapa','dificeis','dicas','provinha','videos','dorama','kit'];
 (function(){
-  var x0=null,y0=null,t0=0,ignorar=false;
+  var x0=null,y0=null,t0=0,ignorar=false,suprimirCliqueAte=0;
+  /* depois de arrastar pra trocar de tela, segura o clique que o dedo
+     soltaria no botão/link embaixo — pra não abrir nada sem querer */
+  document.addEventListener('click',function(e){
+    if(Date.now()<suprimirCliqueAte){suprimirCliqueAte=0;e.preventDefault();e.stopPropagation()}
+  },true);
   function alvoSensivel(e){
+    /* leveza (2.9): nada de medir estilo/layout a cada toque — isso travava
+       o começo da rolagem. Um closest() nativo resolve. */
     var el=e.target;
-    while(el&&el!==document.body){
-      var tag=(el.tagName||'').toLowerCase();
-      if(tag==='input'||tag==='textarea'||tag==='select'||tag==='button'||tag==='a'||tag==='canvas'||tag==='video'||tag==='audio'||tag==='iframe')return true;
-      if(el.isContentEditable)return true;
-      if(el.scrollWidth>el.clientWidth+8&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true;
-      el=el.parentElement;
-    }
-    return false;
+    return !!(el&&el.closest&&el.closest('input,textarea,select,canvas,video,audio,iframe,[contenteditable],header,#btnPontinhos'));
   }
   document.addEventListener('touchstart',function(e){
     if(menuAberto||e.touches.length!==1){ignorar=true;return}
@@ -210,11 +232,14 @@ var ORDEM_DESLIZE=['inicio','aulas','dicionario','revisao','licao','tons','monta
     var i=ORDEM_DESLIZE.indexOf(tab);if(i<0)return;
     var j=dx<0?i+1:i-1;
     if(j<0||j>=ORDEM_DESLIZE.length)return;
+    suprimirCliqueAte=Date.now()+450;
     go(ORDEM_DESLIZE[j]);
+    /* leveza (2.9): animação curtinha sem reflow forçado e sem classe
+       movendo a página inteira por muito tempo. */
     var app=document.getElementById('app');
-    app.classList.remove('desliza-proxima','desliza-anterior');
-    void app.offsetWidth;
-    app.classList.add(dx<0?'desliza-proxima':'desliza-anterior');
+    if(app&&app.animate)app.animate(
+      [{transform:'translateX('+(dx<0?16:-16)+'px)',opacity:.45},{transform:'translateX(0)',opacity:1}],
+      {duration:170,easing:'ease-out'});
   },{passive:true});
   document.addEventListener('touchcancel',function(){x0=null;ignorar=false},{passive:true});
 })();
@@ -223,6 +248,7 @@ function render(){
   var el=document.getElementById('app');
   if(tab==='licao')el.innerHTML=vLicaoDia();
   else if(tab==='treino'){el.innerHTML=vTreino();setupTreinoCanvas()}
+  else if(tab==='mapa')el.innerHTML=vMapa();
   else if(tab==='dorama')el.innerHTML=vDorama();
   else if(tab==='kit')el.innerHTML=vKit();
   else if(tab==='videos')el.innerHTML=vVideos();
@@ -398,14 +424,24 @@ function vAula(id){
 }
 function addCustom(){var p=document.getElementById('cwP').value.trim(),h=document.getElementById('cwH').value.trim(),m=document.getElementById('cwM').value.trim();if(!p||!m)return alert('Preencha pinyin e significado.');S.custom.push({pinyin:p,hanzi:h,meaning:m,note:''});save();render()}
 function addNote(id){var b=document.getElementById('noteBody').value.trim();if(!b)return;S.notes.push({lessonId:id,title:'',body:b});save();render()}
+var _indiceBusca=null;
 function filtered(){
-  var q=strip(query);
-  return DATA.words.map(function(w,i){return{w:w,i:i}}).filter(function(x){
-    if(x.w.hsk>=4&&!hskAberto(x.w.hsk))return false;
-    if(filterHsk!=='todos'&&String(x.w.hsk)!==filterHsk)return false;
-    if(!q)return true;
-    return strip(x.w.pt).indexOf(q)>-1||strip(x.w.pinyin).indexOf(q)>-1||x.w.zh.indexOf(query.trim())>-1;
-  });
+  /* leveza (2.9): índice de busca pronto uma vez só, em vez de normalizar
+     todas as palavras a cada tecla digitada. */
+  if(!_indiceBusca||_indiceBusca.length!==DATA.words.length)
+    _indiceBusca=DATA.words.map(function(w){return strip(w.pt)+'|'+strip(w.pinyin)});
+  var q=strip(query),bruto=query.trim(),out=[];
+  /* leveza (2.9): travas HSK calculadas uma vez só por busca — antes era
+     uma varredura inteira do dicionário pra cada palavra (travava). */
+  var abertos={4:hskAberto(4),5:hskAberto(5),6:hskAberto(6)};
+  for(var i=0;i<DATA.words.length;i++){
+    var w=DATA.words[i];
+    if(w.hsk>=4&&!abertos[w.hsk])continue;
+    if(filterHsk!=='todos'&&String(w.hsk)!==filterHsk)continue;
+    if(q&&_indiceBusca[i].indexOf(q)<0&&w.zh.indexOf(bruto)<0)continue;
+    out.push({w:w,i:i});
+  }
+  return out;
 }
 /* ===== busca online no dicionário (v2.6) =====
    Fonte: Google Translate (endpoint público clients5, CORS liberado) para
@@ -488,7 +524,7 @@ function vOnline(){
 function vDicionario(){
   var list=filtered().slice(0,60);
   var h='<div class="card"><h2>📖 Dicionário</h2><p class="mu">'+DATA.words.length+' palavras e frases · busque em português, pinyin ou caractere</p>'
-  +'<input id="q" placeholder="Ex.: obrigado, xiexie, 谢谢" value="'+esc(query)+'" oninput="query=this.value;render();var e=document.getElementById(\'q\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+  +'<input id="q" placeholder="Ex.: obrigado, xiexie, 谢谢" value="'+esc(query)+'" oninput="query=this.value;clearTimeout(window._qT);window._qT=setTimeout(function(){render();var e=document.getElementById(\'q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},140)">'
   +'<div class="row">'+['todos','1','2','3','4','5','6','0'].map(function(f){return '<button class="'+(filterHsk===f?'':'s')+'" onclick="filterHsk=\''+f+'\';render()">'+(f==='todos'?'Todas':f==='0'?'Frases úteis':'HSK '+f+((+f>=4&&!hskAberto(+f))?' 🔒':''))+'</button>'}).join('')+'</div></div>';
   if(query.trim()&&!list.length)h+=vOnline();
   h+='<div class="card">'+(list.length?list.map(function(x){
@@ -540,11 +576,227 @@ function vRevisaoCartoes(){
   +(flashShow?'<button class="s" onclick="flashIdx++;flashShow=false;render()">Próximo →</button>':'<button class="s" onclick="flashShow=true;render()">Virar cartão</button>')
   +'</div></div><p class="mu center">A revisão mistura as palavras das aulas com suas favoritas e "já sei" do dicionário.</p>';
 }
+
+/* ===== 🧩 Mapa das pecinhas (2.9): famílias de radicais + quebra-cabeça =====
+   Um lado conta o assunto (significado), o outro sussurra o som.
+   Dados embutidos: funciona sem internet. Contador do quebra-cabeça fica
+   só neste aparelho (localStorage próprio, fora da nuvem). */
+var PECINHAS=[
+ {id:'pessoa',peca:'亻',titulo:'pessoa',intro:'亻 é o 人 (rén, pessoa) apertadinho do lado esquerdo. Quando você vê 亻, quase sempre tem uma pessoa na história.',palavras:[
+  ['你','nǐ','você','亻 pessoa + 尔: a pecinha 尔 sussurra o som (ěr, que com o tempo virou nǐ). Pessoa do lado do significado, som do outro.'],
+  ['他','tā','ele','亻 pessoa + 也: o 也 ajudava no som antigamente. Pessoa + som = ele.'],
+  ['她','tā','ela','女 mulher + 也: mesma pecinha de som do 他, mas com mulher do lado do significado — por isso é ela.'],
+  ['们','men','marca de plural (nós, vocês, eles)','亻 pessoa + 门 (mén, porta): o 门 sussurra o som men. Pessoas juntas = plural.'],
+  ['休','xiū','descansar','亻 pessoa + 木 árvore: uma pessoa encostada na árvore, descansando. Historinha de desenho, sem pecinha de som.']]},
+ {id:'mulher',peca:'女',titulo:'mulher',intro:'女 (nǚ) é mulher. Aparece em palavras de família e de pessoas queridas.',palavras:[
+  ['好','hǎo','bom / bem','女 mulher + 子 criança: a historinha clássica diz que mulher com criança é coisa boa. É o hǎo de nǐ hǎo!'],
+  ['她','tā','ela','女 mulher + 也: a mulher conta quem é, o 也 sussurrava o som antigamente.'],
+  ['妈','mā','mãe','女 mulher + 马 (mǎ, cavalo): o cavalo aqui não é significado — ele só sussurra o som mā.'],
+  ['姐','jiě','irmã mais velha','女 mulher + 且 (qiě): o 且 sussurra o som, que virou jiě.']]},
+ {id:'boca',peca:'口',titulo:'boca',intro:'口 (kǒu) é a boquinha desenhada: um quadradinho aberto. Palavra com 口 costuma passar pela boca.',palavras:[
+  ['吃','chī','comer','口 boca + 乞 (qǐ): o 乞 sussurra o som, que mudou pra chī. Comer passa pela boca.'],
+  ['喝','hē','beber','口 boca + 曷 (hé): o 曷 sussurra o som hē. Beber também passa pela boca.'],
+  ['听','tīng','ouvir / escutar','口 boca + 斤: no simplificado ficou curtinho assim. Ouvir e falar andam juntos na mesma pecinha.'],
+  ['叫','jiào','chamar / se chamar','口 boca + 丩 (jiū): o 丩 sussurra o som, que virou jiào. Chamar é com a boca!'],
+  ['吗','ma','perguntinha no fim da frase','口 boca + 马 (mǎ, cavalo): o cavalo só sussurra o som ma. É o ma de nǐ hǎo ma?']]},
+ {id:'agua',peca:'氵',titulo:'água',intro:'氵 são três gotinhas: é o 水 (shuǐ, água) apertadinho do lado esquerdo. Viu gotinha, tem água na história.',palavras:[
+  ['河','hé','rio','氵 água + 可 (kě): o 可 sussurra o som, que virou hé. Rio é água correndo.'],
+  ['海','hǎi','mar','氵 água + 每 (měi): o 每 sussurra o som, que virou hǎi. Muita água = mar.'],
+  ['洗','xǐ','lavar','氵 água + 先 (xiān): o 先 sussurra o som, que mudou pra xǐ. Lavar é com água.'],
+  ['没','méi','não ter / não (no passado)','氵 água + 殳: aqui a pecinha do som não é clara hoje — aprenda o som e o significado juntinhos: méi.']]},
+ {id:'corpo',peca:'⺼',titulo:'corpo / carne',intro:'⺼ parece o 月 (lua), mas do lado esquerdo das palavras do corpo ele é carne/corpo. É a família do vídeo: os órgãos e as partes do corpo moram aqui — assunto seu, da área da saúde! 🩺',palavras:[
+  ['肝','gān','fígado','⺼ corpo + 干 (gān): o 干 sussurra o som gān, igualzinho.'],
+  ['肺','fèi','pulmão','⺼ corpo + 市: a outra pecinha ajudava no som antigamente (fèi). Pulmão é corpo.'],
+  ['胃','wèi','estômago','田 campinho em cima + ⺼ corpo embaixo: o estômago guardando a comida, como um campinho dentro do corpo.'],
+  ['脑','nǎo','cérebro','⺼ corpo + a pecinha do som nǎo, que hoje não é tão clara. Cérebro também é corpo.'],
+  ['脸','liǎn','rosto','⺼ corpo + 佥 (qiān): o 佥 sussurra o som, que mudou pra liǎn.'],
+  ['脚','jiǎo','pé','⺼ corpo + 却 (què): o 却 sussurrava o som antigamente. Pé é corpo.'],
+  ['腿','tuǐ','perna','⺼ corpo + 退 (tuì): o 退 sussurra o som tuǐ, bem pertinho.'],
+  ['肚子','dùzi','barriga','肚 é ⺼ corpo + 土 (tǔ), que sussurra o som dù; o 子 no fim é só um sonzinho leve: dùzi.']]},
+ {id:'coracao',peca:'忄',titulo:'coração',intro:'忄 é o 心 (xīn, coração) apertadinho do lado esquerdo. Palavra com coração costuma ser sentimento ou estado da cabeça.',palavras:[
+  ['想','xiǎng','pensar / querer / sentir saudade','相 (xiāng) em cima sussurra o som xiǎng, e o 心 coração embaixo conta o assunto: pensar com o coração.'],
+  ['爱','ài','amar / gostar muito','No simplificado, o 爱 perdeu o coração que tinha no tradicional 愛. Mesmo sem desenhar, o coração continua na palavra. ❤️'],
+  ['忙','máng','ocupada / com pressa','忄 coração + 亡 (wáng): o 亡 sussurra o som máng. Coração apertado de tanta coisa pra fazer.'],
+  ['快','kuài','rápido','忄 coração + 夬 (guài): o 夬 sussurra o som, que virou kuài.'],
+  ['怕','pà','ter medo','忄 coração + 白 (bái): o 白 sussurrava o som antigamente. Medo mora no coração.']]},
+ {id:'sol',peca:'日',titulo:'sol / dia',intro:'日 (rì) é o sol desenhado — e também quer dizer dia. Palavra com 日 costuma ter a ver com tempo.',palavras:[
+  ['早','zǎo','cedo / manhã','日 sol sobre uma linhazinha: o sol acabou de subir. É o zǎo de zǎoshang hǎo, bom dia!'],
+  ['明','míng','claro / brilhante / amanhã','日 sol + 月 lua: sol e lua juntos = claridade. Também é o míng de míngtiān, amanhã.'],
+  ['昨天','zuótiān','ontem','昨 é 日 dia + 乍 (zhà), que sussurra o som zuó; 天 é dia. O dia que já passou.'],
+  ['时间','shíjiān','tempo / horário','时 é 日 dia + 寸 (cùn), que sussurra o som shí; 间 é intervalo. Tempo é dia medido.']]},
+ {id:'arvore',peca:'木',titulo:'árvore / madeira',intro:'木 (mù) é a árvore desenhada: tronco no meio, galhos em cima, raízes embaixo. Muita coisa de madeira nasce daqui.',palavras:[
+  ['休','xiū','descansar','亻 pessoa + 木 árvore: pessoa encostada na árvore, descansando.'],
+  ['校','xiào','escola','木 madeira + 交 (jiāo): o 交 sussurra o som, que virou xiào. É o xiào de xuéxiào, escola.'],
+  ['杯','bēi','copo','木 madeira + 不 (bù): o 不 sussurra o som, que mudou pra bēi. Copo antigamente era de madeira.'],
+  ['桌','zhuō','mesa','卓 (zhuō) em cima sussurra o som, e o 木 madeira embaixo conta o assunto: mesa de madeira.']]},
+ {id:'palavra',peca:'讠',titulo:'palavra / falar',intro:'讠 é o 言 (yán, palavra) apertadinho do lado esquerdo. Viu 讠, tem conversa na história.',palavras:[
+  ['谢','xiè','agradecer','讠 palavra + 射 (shè): o 射 sussurra o som, que mudou pra xiè. É o xiè de xièxie!'],
+  ['说','shuō','falar / dizer','讠 palavra + 兑 (duì): o 兑 sussurrava o som antigamente. Falar é palavra saindo.'],
+  ['话','huà','palavra / conversa','讠 palavra + 舌 língua: palavra feita com a língua. É o huà de diànhuà, telefone.'],
+  ['认识','rènshi','conhecer (pessoa)','认 é 讠 palavra + 人 (rén), que sussurra o som rèn; 识 é 讠 + 只 (zhī), que sussurra shí. Conhecer conversando.'],
+  ['请','qǐng','por favor / convidar','讠 palavra + 青 (qīng): o 青 sussurra o som qǐng, bem pertinho. Pedir com educação é palavra bonita.']]},
+ {id:'telhado',peca:'宀',titulo:'telhado / casa',intro:'宀 é um telhadinho desenhado em cima da palavra. Embaixo dele, quase sempre tem casa ou gente em casa.',palavras:[
+  ['家','jiā','casa / família','宀 telhado + 豕 porquinho embaixo: antigamente, casa com porco era casa com fartura. Hoje é casa e família.'],
+  ['安','ān','paz / seguro','宀 telhado + 女 mulher embaixo: mulher tranquila em casa = paz e segurança.'],
+  ['室','shì','sala / quarto','宀 telhado + 至 (zhì): o 至 sussurra o som, que virou shì. Sala é um cantinho da casa.'],
+  ['字','zì','caractere / palavra escrita','宀 telhado + 子 criança embaixo: criança aprendendo em casa. É o zì de Hànzì, caractere chinês.']]}
+];
+/* quebra-cabeça: só palavras das famílias acima, que ela já sabe falar
+   (na maioria). [caractere, pinyin, significado, pecinhas, historinha] */
+var QUEBRA=[
+ ['好','hǎo','bom / bem',['女','子'],'女 mulher + 子 criança: a historinha clássica diz que mulher com criança é coisa boa.'],
+ ['休','xiū','descansar',['亻','木'],'亻 pessoa + 木 árvore: pessoa encostada na árvore, descansando.'],
+ ['她','tā','ela',['女','也'],'女 mulher conta quem é; o 也 sussurrava o som antigamente.'],
+ ['妈','mā','mãe',['女','马'],'女 mulher + 马 cavalo, que aqui só sussurra o som mā.'],
+ ['吃','chī','comer',['口','乞'],'口 boca + 乞, que sussurra o som, que mudou pra chī.'],
+ ['喝','hē','beber',['口','曷'],'口 boca + 曷, que sussurra o som hē.'],
+ ['想','xiǎng','pensar / querer',['相','心'],'相 em cima sussurra o som xiǎng; 心 coração embaixo conta o assunto.'],
+ ['忙','máng','ocupada',['忄','亡'],'忄 coração + 亡, que sussurra o som máng.'],
+ ['早','zǎo','cedo / manhã',['日','十'],'日 sol sobre uma linhazinha: o sol acabou de subir.'],
+ ['明','míng','claro / amanhã',['日','月'],'日 sol + 月 lua: claridade.'],
+ ['家','jiā','casa / família',['宀','豕'],'宀 telhado + 豕 porquinho: casa com fartura antigamente.'],
+ ['安','ān','paz / seguro',['宀','女'],'宀 telhado + 女 mulher: tranquila em casa = paz.'],
+ ['谢','xiè','agradecer',['讠','射'],'讠 palavra + 射, que sussurra o som, que mudou pra xiè.'],
+ ['说','shuō','falar / dizer',['讠','兑'],'讠 palavra + 兑, que sussurrava o som antigamente.'],
+ ['请','qǐng','por favor',['讠','青'],'讠 palavra + 青, que sussurra o som qǐng.'],
+ ['洗','xǐ','lavar',['氵','先'],'氵 água + 先, que sussurra o som, que mudou pra xǐ.'],
+ ['没','méi','não ter',['氵','殳'],'氵 água + 殳: a pecinha do som não é clara hoje — som e significado juntinhos.'],
+ ['校','xiào','escola',['木','交'],'木 madeira + 交, que sussurra o som, que virou xiào.'],
+ ['他','tā','ele',['亻','也'],'亻 pessoa + 也, que ajudava no som antigamente.'],
+ ['你','nǐ','você',['亻','尔'],'亻 pessoa + 尔, que sussurra o som.'],
+ ['们','men','plural (nós, vocês, eles)',['亻','门'],'亻 pessoa + 门 porta, que sussurra o som men.'],
+ ['河','hé','rio',['氵','可'],'氵 água + 可, que sussurra o som, que virou hé.'],
+ ['海','hǎi','mar',['氵','每'],'氵 água + 每, que sussurra o som, que virou hǎi.'],
+ ['姐','jiě','irmã mais velha',['女','且'],'女 mulher + 且, que sussurra o som, que virou jiě.'],
+ ['叫','jiào','chamar / se chamar',['口','丩'],'口 boca + 丩, que sussurra o som, que virou jiào.'],
+ ['话','huà','palavra / conversa',['讠','舌'],'讠 palavra + 舌 língua: palavra feita com a língua.'],
+ ['字','zì','caractere',['宀','子'],'宀 telhado + 子 criança aprendendo em casa.'],
+ ['杯','bēi','copo',['木','不'],'木 madeira + 不, que sussurra o som, que mudou pra bēi.'],
+ ['怕','pà','ter medo',['忄','白'],'忄 coração + 白, que sussurrava o som antigamente.'],
+ ['快','kuài','rápido',['忄','夬'],'忄 coração + 夬, que sussurra o som, que virou kuài.']
+];
+var mapaModo='mapa',mapaFam=null;
+var quebraIdx=-1,quebraOpcoes=[],quebraSel=[],quebraEstado='',quebraContou=false;
+function mapaContador(){
+  try{var c=JSON.parse(localStorage.getItem('meuChinesMapa')||'{}');
+    if(c.dia!==hojeStr())c={dia:hojeStr(),montou:0};
+    return c;
+  }catch(e){return{dia:hojeStr(),montou:0}}
+}
+function mapaContar(){
+  var c=mapaContador();c.montou=(c.montou||0)+1;
+  try{localStorage.setItem('meuChinesMapa',JSON.stringify(c))}catch(e){}
+}
+function mapaModoIr(m){mapaModo=m;if(m==='quebra'&&quebraIdx<0)quebraNova();render();window.scrollTo(0,0)}
+function mapaAbrir(id){mapaFam=id;render();window.scrollTo(0,0)}
+function mapaVoltar(){mapaFam=null;render();window.scrollTo(0,0)}
+function mapaFamiliaNav(dir){
+  var i=PECINHAS.findIndex(function(f){return f.id===mapaFam});
+  var j=(i+dir+PECINHAS.length)%PECINHAS.length;
+  mapaFam=PECINHAS[j].id;render();window.scrollTo(0,0);
+}
+function quebraNova(){
+  var pool=[];
+  QUEBRA.forEach(function(q){q[3].forEach(function(p){if(pool.indexOf(p)<0)pool.push(p)})});
+  var idx=quebraIdx;
+  while(idx===quebraIdx)idx=Math.floor(Math.random()*QUEBRA.length);
+  quebraIdx=idx;
+  var certas=QUEBRA[idx][3];
+  var distratores=embaralha(pool.filter(function(p){return certas.indexOf(p)<0})).slice(0,4);
+  quebraOpcoes=embaralha(certas.concat(distratores));
+  quebraSel=[];quebraEstado='';quebraContou=false;
+}
+function quebraTocar(i){
+  if(quebraEstado==='certa'||quebraEstado==='resposta')return;
+  var pos=quebraSel.indexOf(i);
+  if(pos>-1)quebraSel.splice(pos,1);
+  else if(quebraSel.length<2)quebraSel.push(i);
+  quebraEstado='';
+  if(quebraSel.length===2){
+    var q=QUEBRA[quebraIdx];
+    var escolhidas=quebraSel.map(function(j){return quebraOpcoes[j]}).sort().join('|');
+    if(escolhidas===q[3].slice().sort().join('|')){
+      quebraEstado='certa';
+      if(!quebraContou){quebraContou=true;mapaContar()}
+    }else quebraEstado='errada';
+  }
+  render();
+}
+function quebraTentarDeNovo(){quebraSel=[];quebraEstado='';render()}
+function quebraVerResposta(){quebraEstado='resposta';render()}
+function quebraProxima(){quebraNova();render();window.scrollTo(0,0)}
+function vMapa(){
+  var h='<div class="card"><h2>🧩 Mapa das pecinhas</h2>'
+   +'<p class="mu">Cada caractere é um quebra-cabeça de pecinhas: <b>um lado conta o assunto</b> (o significado) e <b>o outro sussurra o som</b> — igual você percebeu sozinha, Fānghuá. 🌸</p></div>'
+   +'<div class="mapa-abas"><button class="'+(mapaModo==='mapa'?'':'s')+'" onclick="mapaModoIr(\'mapa\')">🗺️ Mapa</button>'
+   +'<button class="'+(mapaModo==='quebra'?'':'s')+'" onclick="mapaModoIr(\'quebra\')">🧩 Quebra-cabeça</button></div>';
+  if(mapaModo==='quebra')return h+vQuebra();
+  var fam=null;
+  PECINHAS.forEach(function(f){if(f.id===mapaFam)fam=f});
+  if(!fam){
+    h+='<div class="card"><p class="mu" style="margin-top:0">Toque numa pecinha pra ver a família inteira dela, ligadinha:</p><div class="mapa-grade">'
+     +PECINHAS.map(function(f){
+        return '<button class="familia-btn" onclick="mapaAbrir(\''+f.id+'\')"><span class="peca-grande">'+esc(f.peca)+'</span><b>'+esc(f.titulo)+'</b><small>'+f.palavras.length+' palavras</small></button>';
+      }).join('')
+     +'</div></div>';
+    return h;
+  }
+  h+='<div class="row" style="margin-bottom:10px"><button class="ghost" onclick="mapaVoltar()">← Todas as pecinhas</button></div>'
+   +'<div class="card familia-centro"><div class="peca-grande">'+esc(fam.peca)+'</div><h2 style="margin:2px 0 6px">Família do '+esc(fam.titulo)+'</h2><p class="mu" style="margin:0">'+esc(fam.intro)+'</p></div>'
+   +'<div class="familia-lista">'
+   +fam.palavras.map(function(w){
+      return '<div class="palavra-mapa"><span class="pinyin">'+tonePinyin(w[1])+'</span><span class="hanzi">'+esc(w[0])+'</span>'
+       +'<div class="significado">'+esc(w[2])+'</div>'
+       +'<p class="historinha">🧩 '+esc(w[3])+'</p>'
+       +'<div class="row"><button class="s" onclick="speak(\''+esc(w[0])+'\')">🔊 Ouvir</button>'
+       +'<button class="ghost" onclick="speak(\''+esc(w[0])+'\',true)">🐢 Devagar</button></div></div>';
+    }).join('')
+   +'</div>'
+   +'<div class="row" style="justify-content:space-between;margin-top:4px">'
+   +'<button class="ghost" onclick="mapaFamiliaNav(-1)">← Família anterior</button>'
+   +'<button class="ghost" onclick="mapaFamiliaNav(1)">Próxima família →</button></div>';
+  return h;
+}
+function vQuebra(){
+  if(quebraIdx<0)quebraNova();
+  var q=QUEBRA[quebraIdx],c=mapaContador();
+  var h='<div class="card center"><p class="mu" style="margin-top:0">Monte o caractere tocando nas <b>2 pecinhas certas</b>. Sem nota e sem cobrança: errou, a historinha ajuda e você tenta de novo. 🌸</p>'
+   +'<div class="pinyin" style="font-size:38px">'+tonePinyin(q[1])+'</div>'
+   +'<p style="font-size:19px;margin:4px 0 10px">'+esc(q[2])+'</p>'
+   +'<div class="row" style="justify-content:center"><button class="s" onclick="speak(\''+esc(q[0])+'\')">🔊 Ouvir</button>'
+   +'<button class="ghost" onclick="speak(\''+esc(q[0])+'\',true)">🐢 Devagar</button></div>'
+   +'<p class="mu" style="margin-bottom:4px">Seu quebra-cabeça (toque de novo numa pecinha pra tirar):</p>'
+   +'<div class="quebra-montada">'
+   +(quebraEstado==='certa'||quebraEstado==='resposta'
+      ? esc(q[0])
+      : (quebraSel.length?quebraSel.map(function(j){return esc(quebraOpcoes[j])}).join(' ')
+                          :'<span class="mu">toque em 2 pecinhas aqui embaixo…</span>'))
+   +'</div>'
+   +'<div class="quebra-opcoes">'
+   +quebraOpcoes.map(function(p,i){
+      var sel=quebraSel.indexOf(i)>-1;
+      return '<button class="peca-quebra'+(sel?' sel':'')+'" aria-pressed="'+sel+'" onclick="quebraTocar('+i+')">'+esc(p)+'</button>';
+    }).join('')
+   +'</div>';
+  if(quebraEstado==='certa')
+    h+='<div class="feedback">🎉 <b>Montou, Fānghuá!</b> <span class="pinyin">'+tonePinyin(q[1])+'</span> <span class="hanzi">'+esc(q[0])+'</span> = '+esc(q[2])+'<br>🧩 '+esc(q[4])+'</div>'
+      +'<button onclick="quebraProxima()">Próxima palavra →</button>';
+  else if(quebraEstado==='errada')
+    h+='<div class="feedback">🌸 Quase! Sem problema nenhum. A historinha ajuda: 🧩 '+esc(q[4])+'</div>'
+      +'<div class="row" style="justify-content:center"><button onclick="quebraTentarDeNovo()">Tentar de novo</button>'
+      +'<button class="ghost" onclick="quebraVerResposta()">Ver a resposta</button></div>';
+  else if(quebraEstado==='resposta')
+    h+='<div class="feedback">É assim, ó: <span class="pinyin">'+tonePinyin(q[1])+'</span> <span class="hanzi">'+esc(q[0])+'</span> = '+esc(q[2])+'<br>🧩 '+esc(q[4])+'<br><span class="mu">Da próxima vez você monta sozinha, sem pressa.</span></div>'
+      +'<button onclick="quebraProxima()">Próxima palavra →</button>';
+  h+='<p class="mu" style="margin-bottom:0">🧩 Você montou '+(c.montou||0)+' hoje'+((c.montou||0)?' — que bonito! 🌸':' — a primeira já já sai.')+'</p></div>';
+  return h;
+}
+
 /* ===== Melhorias 2026-12-17: lição do dia, treininho, dorama, kit, sequência ===== */
 S.days=S.days||[];S.treino=S.treino||{};S.videos=S.videos||[];
 var openDaily=null,treinoSet=null,treinoIdx=0;
 function hojeStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function markDay(){var h=hojeStr();if(S.days.indexOf(h)<0){S.days.push(h);S.days.sort();save()}}
+function markDay(){var h=hojeStr();if(window._diaOk===h)return;window._diaOk=h;if(S.days.indexOf(h)<0){S.days.push(h);S.days.sort();save()}}
 function streak(){var set={};S.days.forEach(function(d){set[d]=1});var n=0,d=new Date();if(!set[hojeStr(d)])d.setDate(d.getDate()-1);while(set[hojeStr(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function vSequencia(){
   var set={};S.days.forEach(function(d){set[d]=1});
@@ -1035,7 +1287,7 @@ function vVideos(){
   +'<button onclick="ytColar()">▶ Assistir aqui dentro</button></div>';
   h+='<div class="card"><h2>⭐ Meus vídeos</h2>'
   +(S.videos.length?S.videos.map(function(v){
-      return '<div class="viditem"><img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="">'
+      return '<div class="viditem"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="">'
       +'<div class="info"><div class="nome">'+esc(v.titulo)+'</div>'
       +'<div class="row" style="margin-top:6px"><button class="s" onclick="ytAssistir(\''+v.id+'\')">▶ Assistir aqui</button>'
       +'<button class="ghost" onclick="ytRenomear(\''+v.id+'\')">✏️</button>'
@@ -1748,7 +2000,8 @@ S.hskAbertos=S.hskAbertos||{};
 S.provinhas=S.provinhas||[];
 S.provasFinais=S.provasFinais||{};
 var celebracaoHsk=null;
-function palavrasNivel(n){return DATA.words.filter(function(w){return w.hsk===n})}
+var _palNivel={};
+function palavrasNivel(n){return _palNivel[n]||(_palNivel[n]=DATA.words.filter(function(w){return w.hsk===n}))}
 function conhecidasNivel(n){return palavrasNivel(n).filter(function(w){return S.known[w.zh]}).length}
 function metaNivel(n){return Math.ceil(palavrasNivel(n).length*0.8)}
 function notaDe(acertos,total){return Math.round(acertos/total*100)/10}
