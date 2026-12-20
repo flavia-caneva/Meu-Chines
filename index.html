@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="2.7">
+<meta name="app-version" content="2.8">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,6 +67,16 @@ a{color:var(--red);font-weight:700}
 .tomopt.errada{border-color:#dc2626;background:#fef2f2}
 .feedback{border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff7ed;border:1px solid var(--line)}
 .progress{height:10px;background:#ffedd5;border-radius:999px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--red)}
+/* deslize lateral pra trocar de tela (2.8): a tela nova entra deslizando */
+@keyframes entraDaDireita{from{transform:translateX(34px);opacity:.35}to{transform:translateX(0);opacity:1}}
+@keyframes entraDaEsquerda{from{transform:translateX(-34px);opacity:.35}to{transform:translateX(0);opacity:1}}
+#app.desliza-proxima{animation:entraDaDireita .28s ease}
+#app.desliza-anterior{animation:entraDaEsquerda .28s ease}
+.dica-deslize{text-align:center;color:var(--mu);font-size:13px;margin:2px 0 12px}
+/* três pontinhos ⋯ (2.8): outro jeito de trocar de tela, além do deslize */
+#btnPontinhos{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;width:52px;height:52px;padding:0;border-radius:50%;background:var(--red);color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+#btnPontinhos:active{background:var(--red2)}
+.menu-versao{padding:10px 16px calc(12px + env(safe-area-inset-bottom));color:var(--mu);font-size:12.5px;border-top:1px solid #ffedd5}
 .py{font-weight:800;color:var(--red2);font-size:17px}.dica li{margin:8px 0;line-height:1.45}.dica audio{width:100%;margin:10px 0 4px}.indice button{display:block;width:100%;text-align:left;margin:6px 0}
 </style>
 </head>
@@ -75,10 +85,11 @@ a{color:var(--red);font-weight:700}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Menu do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Estudar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">📺 Vídeos e busca</button><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="estudar" onclick="menuIr('estudar')">🌐 Para estudar mais</button></nav>
+<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Estudar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">📺 Vídeos e busca</button><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="estudar" onclick="menuIr('estudar')">🌐 Para estudar mais</button></nav><div class="menu-versao">Versão 2.8 · arraste pro lado ou toque nos ⋯ pra trocar de tela 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, dicionário, dicas, treininho de caracteres, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
+<button type="button" id="btnPontinhos" aria-label="Abrir menu dos três pontinhos" title="Menu" aria-expanded="false" aria-controls="menuLateral" onclick="abrirMenu(this)">⋯</button>
 <script>
 /* Biblioteca Hanzi Writer embutida para o app funcionar sem internet. */
 /**
@@ -157,14 +168,56 @@ function tonePinyin(p){
 }
 function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return DATA.words[n%DATA.words.length]}
 /* gavetinha ☰ */
-var menuAberto=false;
-function abrirMenu(){menuAberto=true;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.removeAttribute('inert');m.classList.add('aberto');f.classList.add('aberto');document.body.classList.add('menu-aberto');document.getElementById('btnMenu').setAttribute('aria-expanded','true');m.focus({preventScroll:true});document.querySelector('header').setAttribute('inert','');document.getElementById('app').setAttribute('inert','')}
-function fecharMenu(devolverFoco){if(!menuAberto)return;menuAberto=false;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.classList.remove('aberto');f.classList.remove('aberto');m.setAttribute('inert','');document.body.classList.remove('menu-aberto');document.querySelector('header').removeAttribute('inert');document.getElementById('app').removeAttribute('inert');document.getElementById('btnMenu').setAttribute('aria-expanded','false');if(devolverFoco!==false)document.getElementById('btnMenu').focus()}
+var menuAberto=false,menuAbriuPor=null;
+function abrirMenu(origem){menuAberto=true;menuAbriuPor=origem||document.getElementById('btnMenu');document.getElementById('btnPontinhos').setAttribute('aria-expanded','true');document.getElementById('btnPontinhos').setAttribute('inert','');var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.removeAttribute('inert');m.classList.add('aberto');f.classList.add('aberto');document.body.classList.add('menu-aberto');document.getElementById('btnMenu').setAttribute('aria-expanded','true');m.focus({preventScroll:true});document.querySelector('header').setAttribute('inert','');document.getElementById('app').setAttribute('inert','')}
+function fecharMenu(devolverFoco){if(!menuAberto)return;menuAberto=false;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.classList.remove('aberto');f.classList.remove('aberto');m.setAttribute('inert','');document.body.classList.remove('menu-aberto');document.querySelector('header').removeAttribute('inert');document.getElementById('app').removeAttribute('inert');document.getElementById('btnMenu').setAttribute('aria-expanded','false');var bp=document.getElementById('btnPontinhos');bp.setAttribute('aria-expanded','false');bp.removeAttribute('inert');if(devolverFoco!==false)(menuAbriuPor||document.getElementById('btnMenu')).focus()}
 function menuIr(destino){fecharMenu(false);if(destino==='provinha'){provinha=null;go('provinha')}else if(destino==='estudar'){tab='aulas';openLesson=null;render();setTimeout(function(){var e=document.getElementById('estudar');if(e)e.scrollIntoView({behavior:'smooth'})},60)}else go(destino)}
 function atualizarMenu(){document.querySelectorAll('.menu-item').forEach(function(b){var atual=b.getAttribute('data-menu')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.addEventListener('keydown',function(e){if(!menuAberto)return;if(e.key==='Escape'){fecharMenu();return}if(e.key!=='Tab')return;var focaveis=document.getElementById('menuLateral').querySelectorAll('button:not([disabled])');if(!focaveis.length)return;var primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus()}else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus()}});
 (function(){var x0=null,m=document.getElementById('menuLateral');m.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});m.addEventListener('touchend',function(e){if(x0!=null&&e.changedTouches[0].clientX-x0<-56)fecharMenu();x0=null},{passive:true})})();
 function go(t){fecharMenu(false);if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
+/* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
+   principais, na mesma ordem do menu lateral (que continua igual).
+   Só troca em gesto claramente horizontal, pra não brigar com a
+   rolagem vertical, botões, campos, vídeo/áudio nem o canvas do treininho. */
+var ORDEM_DESLIZE=['inicio','aulas','dicionario','revisao','licao','tons','montar','treino','dificeis','dicas','provinha','videos','dorama','kit'];
+(function(){
+  var x0=null,y0=null,t0=0,ignorar=false;
+  function alvoSensivel(e){
+    var el=e.target;
+    while(el&&el!==document.body){
+      var tag=(el.tagName||'').toLowerCase();
+      if(tag==='input'||tag==='textarea'||tag==='select'||tag==='button'||tag==='a'||tag==='canvas'||tag==='video'||tag==='audio'||tag==='iframe')return true;
+      if(el.isContentEditable)return true;
+      if(el.scrollWidth>el.clientWidth+8&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true;
+      el=el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    if(menuAberto||e.touches.length!==1){ignorar=true;return}
+    var t=e.touches[0];
+    x0=t.clientX;y0=t.clientY;t0=Date.now();
+    /* bordas da tela são do gesto de voltar do Android */
+    ignorar=alvoSensivel(e)||x0<24||x0>window.innerWidth-24;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(ignorar||x0==null||menuAberto)return;
+    var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    x0=null;
+    if(Date.now()-t0>800)return;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
+    var i=ORDEM_DESLIZE.indexOf(tab);if(i<0)return;
+    var j=dx<0?i+1:i-1;
+    if(j<0||j>=ORDEM_DESLIZE.length)return;
+    go(ORDEM_DESLIZE[j]);
+    var app=document.getElementById('app');
+    app.classList.remove('desliza-proxima','desliza-anterior');
+    void app.offsetWidth;
+    app.classList.add(dx<0?'desliza-proxima':'desliza-anterior');
+  },{passive:true});
+  document.addEventListener('touchcancel',function(){x0=null;ignorar=false},{passive:true});
+})();
 function render(){
   atualizarMenu();
   var el=document.getElementById('app');
@@ -187,7 +240,7 @@ function render(){
 function vInicio(){
   var done=Object.keys(S.done).filter(function(k){return S.done[k]}).length;
   var next=DATA.lessons.find(function(l){return !S.done[l.id]})||DATA.lessons[DATA.lessons.length-1];
-  return '<div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
+  return '<p class="dica-deslize">👆 Arraste o dedo pro lado — ou toque nos ⋯ — pra trocar de tela</p><div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
   +'<div class="progress"><i style="width:'+(done/DATA.lessons.length*100)+'%"></i></div><p class="mu">'+done+' de '+DATA.lessons.length+' aulas feitas</p>'
   +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>'
   +vCelebracao()

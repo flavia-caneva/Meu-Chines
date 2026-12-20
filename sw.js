@@ -1,8 +1,8 @@
-/* Meu Chinês 2.7 — offline de verdade.
+/* Meu Chinês 2.8 — offline de verdade.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho e progresso abrem
    sem internet. Busca online, vídeos e nuvem esperam a internet voltar. */
-const CACHE='meu-chines-v21';
+const CACHE='meu-chines-v22';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
