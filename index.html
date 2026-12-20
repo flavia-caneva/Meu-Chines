@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="3.0">
+<meta name="app-version" content="3.1">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,9 +71,6 @@ a{color:var(--red);font-weight:700}
    (touch-action:pan-y), sem esperar o JavaScript — leveza (2.9) */
 #app{touch-action:pan-y}
 .dica-deslize{text-align:center;color:var(--mu);font-size:13px;margin:2px 0 12px}
-/* três pontinhos ⋯ (2.8): outro jeito de trocar de tela, além do deslize */
-#btnPontinhos{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;width:52px;height:52px;padding:0;border-radius:50%;background:var(--red);color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
-#btnPontinhos:active{background:var(--red2)}
 .menu-versao{padding:10px 16px calc(12px + env(safe-area-inset-bottom));color:var(--mu);font-size:12.5px;border-top:1px solid #ffedd5}
 
 /* 🧩 Mapa das pecinhas (2.9) */
@@ -108,9 +105,8 @@ body{background:linear-gradient(180deg,#fff7ed 0,#fffbf5 220px,#fff7ed 100%);
 header{border-radius:0 0 18px 18px}
 .card{border-radius:20px;box-shadow:0 2px 10px rgba(153,27,27,.06)}
 button{border-radius:14px}
-#btnPontinhos{bottom:calc(88px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:24px}
 /* barra de baixo: os departamentos do dia a dia, sempre à mão,
-   igual ao espaço da Muse. O resto continua no ☰ e nos ⋯. */
+   igual ao espaço da Muse. O resto continua só no ☰, sem duplicar. */
 #barraBaixo{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;
   background:rgba(255,255,255,.97);border-top:1px solid var(--line);
   padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -142,7 +138,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Menu do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Estudar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="mapa" onclick="menuIr('mapa')">🧩 Mapa das pecinhas</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">📺 Vídeos e busca</button><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="estudar" onclick="menuIr('estudar')">🌐 Para estudar mais</button></nav><div class="menu-versao">Versão 3.0 · barra de baixo, deslize ou ⋯ pra trocar de tela 👆</div>
+<nav class="menu-itens" aria-label="Seções do app"><button type="button" class="menu-item" data-menu="inicio" onclick="menuIr('inicio')">🏠 Início</button><button type="button" class="menu-item" data-menu="aulas" onclick="menuIr('aulas')">📚 Aulas</button><button type="button" class="menu-item" data-menu="dicionario" onclick="menuIr('dicionario')">📖 Dicionário</button><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="mapa" onclick="menuIr('mapa')">🧩 Mapa das pecinhas</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><button type="button" class="menu-item" data-menu="dicas" onclick="menuIr('dicas')">💡 Dicas guardadas</button><p class="menu-grupo">Escola</p><button type="button" class="menu-item" data-menu="provinha" onclick="menuIr('provinha')">📅 Calendário e boletim</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button><button type="button" class="menu-item" data-menu="videos" onclick="menuIr('videos')">🌐 Estudar: vídeos e canais</button></nav><div class="menu-versao">Versão 3.1 · barra de baixo, deslize ou menu ☰ pra trocar de tela 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -155,7 +151,6 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <button type="button" data-barra="provinha" onclick="go('provinha')"><span>🎓</span>Boletim</button>
 <button type="button" data-barra="videos" onclick="go('videos')"><span>🌐</span>Estudar</button>
 </nav>
-<button type="button" id="btnPontinhos" aria-label="Abrir menu dos três pontinhos" title="Menu" aria-expanded="false" aria-controls="menuLateral" onclick="abrirMenu(this)">⋯</button>
 <script>
 /* Biblioteca Hanzi Writer embutida para o app funcionar sem internet. */
 /**
@@ -235,9 +230,9 @@ function tonePinyin(p){
 function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return DATA.words[n%DATA.words.length]}
 /* gavetinha ☰ */
 var menuAberto=false,menuAbriuPor=null;
-function abrirMenu(origem){menuAberto=true;menuAbriuPor=origem||document.getElementById('btnMenu');document.getElementById('btnPontinhos').setAttribute('aria-expanded','true');document.getElementById('btnPontinhos').setAttribute('inert','');var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.removeAttribute('inert');m.classList.add('aberto');f.classList.add('aberto');document.body.classList.add('menu-aberto');document.getElementById('btnMenu').setAttribute('aria-expanded','true');m.focus({preventScroll:true});document.querySelector('header').setAttribute('inert','');document.getElementById('app').setAttribute('inert','')}
-function fecharMenu(devolverFoco){if(!menuAberto)return;menuAberto=false;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.classList.remove('aberto');f.classList.remove('aberto');m.setAttribute('inert','');document.body.classList.remove('menu-aberto');document.querySelector('header').removeAttribute('inert');document.getElementById('app').removeAttribute('inert');document.getElementById('btnMenu').setAttribute('aria-expanded','false');var bp=document.getElementById('btnPontinhos');bp.setAttribute('aria-expanded','false');bp.removeAttribute('inert');if(devolverFoco!==false)(menuAbriuPor||document.getElementById('btnMenu')).focus()}
-function menuIr(destino){fecharMenu(false);if(destino==='provinha'){provinha=null;go('provinha')}else if(destino==='estudar'){tab='aulas';openLesson=null;render();setTimeout(function(){var e=document.getElementById('estudar');if(e)e.scrollIntoView({behavior:'smooth'})},60)}else go(destino)}
+function abrirMenu(origem){menuAberto=true;menuAbriuPor=origem||document.getElementById('btnMenu');var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.removeAttribute('inert');m.classList.add('aberto');f.classList.add('aberto');document.body.classList.add('menu-aberto');document.getElementById('btnMenu').setAttribute('aria-expanded','true');m.focus({preventScroll:true});document.querySelector('header').setAttribute('inert','');document.getElementById('app').setAttribute('inert','')}
+function fecharMenu(devolverFoco){if(!menuAberto)return;menuAberto=false;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.classList.remove('aberto');f.classList.remove('aberto');m.setAttribute('inert','');document.body.classList.remove('menu-aberto');document.querySelector('header').removeAttribute('inert');document.getElementById('app').removeAttribute('inert');document.getElementById('btnMenu').setAttribute('aria-expanded','false');if(devolverFoco!==false)(menuAbriuPor||document.getElementById('btnMenu')).focus()}
+function menuIr(destino){fecharMenu(false);if(destino==='provinha'){provinha=null;go('provinha')}else go(destino)}
 function atualizarMenu(){document.querySelectorAll('.menu-item').forEach(function(b){var atual=b.getAttribute('data-menu')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('#barraBaixo button').forEach(function(b){var atual=b.getAttribute('data-barra')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.addEventListener('keydown',function(e){if(!menuAberto)return;if(e.key==='Escape'){fecharMenu();return}if(e.key!=='Tab')return;var focaveis=document.getElementById('menuLateral').querySelectorAll('button:not([disabled])');if(!focaveis.length)return;var primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus()}else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus()}});
 (function(){var x0=null,m=document.getElementById('menuLateral');m.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});m.addEventListener('touchend',function(e){if(x0!=null&&e.changedTouches[0].clientX-x0<-56)fecharMenu();x0=null},{passive:true})})();
@@ -258,7 +253,7 @@ var ORDEM_DESLIZE=['inicio','aulas','dicionario','revisao','licao','tons','monta
     /* leveza (2.9): nada de medir estilo/layout a cada toque — isso travava
        o começo da rolagem. Um closest() nativo resolve. */
     var el=e.target;
-    return !!(el&&el.closest&&el.closest('input,textarea,select,canvas,video,audio,iframe,[contenteditable],header,#btnPontinhos,#barraBaixo'));
+    return !!(el&&el.closest&&el.closest('input,textarea,select,canvas,video,audio,iframe,[contenteditable],header,#barraBaixo'));
   }
   document.addEventListener('touchstart',function(e){
     if(menuAberto||e.touches.length!==1){ignorar=true;return}
@@ -310,7 +305,7 @@ function render(){
 function vInicio(){
   var done=Object.keys(S.done).filter(function(k){return S.done[k]}).length;
   var next=DATA.lessons.find(function(l){return !S.done[l.id]})||DATA.lessons[DATA.lessons.length-1];
-  return '<p class="dica-deslize">👆 Barra de baixo, arrastar pro lado ou ⋯ — três jeitos de trocar de tela</p><div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
+  return '<p class="dica-deslize">👆 Barra de baixo ou arrastar pro lado pra trocar de tela; o resto mora no menu ☰</p><div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
   +'<div class="progress"><i style="width:'+(done/DATA.lessons.length*100)+'%"></i></div><p class="mu">'+done+' de '+DATA.lessons.length+' aulas feitas</p>'
   +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>'
 +'<div class="card"><h2>🌸 Pra onde você quer ir?</h2><div class="atalhos-grade">'
@@ -320,11 +315,12 @@ function vInicio(){
   +'<button type="button" class="atalho" onclick="go(\'dicas\')"><span>💡</span>Dicas<small>guardadas com áudio</small></button>'
   +'<button type="button" class="atalho" onclick="go(\'provinha\')"><span>🎓</span>Boletim<small>provas e notas</small></button>'
   +'<button type="button" class="atalho" onclick="go(\'videos\')"><span>🌐</span>Estudar<small>vídeos e canais</small></button>'
-  +'</div><p class="mu" style="margin:10px 0 0">O resto continua no menu ☰ e nos três pontinhos ⋯ — revisão, treininho, dorama e kit.</p></div>'
+  +'</div><p class="mu" style="margin:10px 0 0">O resto continua no menu ☰ — revisão, treininho, dorama e kit, sem repetir a barra de baixo.</p></div>'
   +vCelebracao()
-  +vSequencia()
-  +vProvinhaCard()
+  +vProgressoFalar()
   +vRevisaoHojeCard()
+  +vOuvirRepetirCard()
+  +vProvinhaCard()
   +'<div class="card"><h2>🌅 Lição do dia</h2><p class="mu">Reveja suas lições das 19h (1 a '+DAILY.length+') com áudio e transcrição completa. Última: Lição '+DAILY[DAILY.length-1].n+' · '+esc(DAILY[DAILY.length-1].titulo)+'.</p><button onclick="go(\'licao\')">🌅 Rever as lições</button></div>'
   +vPalavraDia()
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox"></div></div>';
@@ -450,17 +446,6 @@ function vAulas(){
   }).join('');
   h+='<div class="card"><h2>✍️ Minhas palavras</h2>'+(S.custom.length?S.custom.map(function(c,i){return '<div class="word"><span class="pinyin">'+tonePinyin(c.pinyin)+'</span> <span class="hanzi">'+esc(c.hanzi)+'</span>'+(c.hanzi?' <button class="ghost" onclick="speak(S.custom['+i+'].hanzi)">🔊</button>':'')+'<div>'+esc(c.meaning)+'</div><div class="mu">'+esc(c.note||'')+'</div></div>'}).join(''):'<p class="mu">Nenhuma ainda.</p>')
   +'<input id="cwP" placeholder="pinyin (ex.: xiàwǔ hǎo)"><input id="cwH" placeholder="caracteres (ex.: 下午好)"><input id="cwM" placeholder="significado em português"><button onclick="addCustom()">Adicionar palavra</button></div>';
-  h+='<div class="card" id="estudar"><h2>🌐 Para estudar mais</h2>'
-  +'<p><b>Em português:</b></p><ul>'
-  +'<li><a href="https://guhanmandarim.com.br/mandarim-live/" target="_blank" rel="noopener">Academia Guhan de Mandarim</a> — aulas ao vivo gratuitas toda terça às 20h</li>'
-  +'<li>Clube de Chinês — aulas semanais com a professora Si Liao</li>'
-  +'<li>Irmãos Mandarim — "Mandarim na vida real"</li>'
-  +'<li>Xiao Mandarim — curso gratuito em português</li>'
-  +'<li>Mandarim com a Lin — aulas para iniciantes</li></ul>'
-  +'<p><b>Para treinar o ouvido:</b></p><ul><li>Lazy Chinese — chinês lento e claro</li><li>Mandarin Corner — chinês de verdade com legendas e pinyin</li><li>Little Fox Chinese — historinhas animadas</li></ul>'
-  +'<p><b>Sites e apps:</b></p><ul><li>HelloChinese — app com correção de tons pela voz</li><li>Yoyo Chinese — pinyin e tons muito bem explicados</li><li>Pleco — dicionário no celular</li></ul>'
-  +'<div class="row"><button onclick="go(\'videos\')">📺 Abrir Vídeos e busca</button></div>'
-  +'<p class="mu">Combinação sugerida: Guhan ou Clube de Chinês + Lazy Chinese + HelloChinese, como tempero em volta das suas lições.</p></div>';
   return h;
 }
 function vAula(id){
@@ -691,7 +676,37 @@ var PECINHAS=[
   ['家','jiā','casa / família','宀 telhado + 豕 porquinho embaixo: antigamente, casa com porco era casa com fartura. Hoje é casa e família.'],
   ['安','ān','paz / seguro','宀 telhado + 女 mulher embaixo: mulher tranquila em casa = paz e segurança.'],
   ['室','shì','sala / quarto','宀 telhado + 至 (zhì): o 至 sussurra o som, que virou shì. Sala é um cantinho da casa.'],
-  ['字','zì','caractere / palavra escrita','宀 telhado + 子 criança embaixo: criança aprendendo em casa. É o zì de Hànzì, caractere chinês.']]}
+  ['字','zì','caractere / palavra escrita','宀 telhado + 子 criança embaixo: criança aprendendo em casa. É o zì de Hànzì, caractere chinês.']]},
+ {id:'mao',peca:'扌',titulo:'mão',intro:'扌 é a mão (手 shǒu) apertadinha do lado esquerdo. Viu 扌, tem mão fazendo alguma coisa.',palavras:[
+  ['打','dǎ','bater / telefonar','扌 mão + 丁 (dīng), que sussurra o som dǎ. É o dǎ de dǎ diànhuà, telefonar.'],
+  ['找','zhǎo','procurar','扌 mão + 戈: procurar mexendo com a mão, revirando as coisas.'],
+  ['抱','bào','abraçar','扌 mão + 包 (bāo), que sussurra o som bào. Abraço é mão em volta.'],
+  ['换','huàn','trocar','扌 mão + 奂: trocar é passar de mão em mão.']]},
+ {id:'chuva',peca:'雨',titulo:'chuva / céu',intro:'雨 (yǔ) é a chuva desenhada caindo da nuvem. Palavra com 雨 em cima costuma vir do céu.',palavras:[
+  ['雪','xuě','neve','雨 chuva + 彗: chuva branquinha que cai devagar = neve.'],
+  ['雷','léi','trovão','雨 chuva + 田 campo: o barulho da chuva sobre o campo.'],
+  ['零','líng','zero','雨 chuva + 令 (lìng), que sussurra o som líng. É o zero dos números!'],
+  ['需','xū','precisar','雨 chuva + 而: a historinha diz que quem espera a chuva precisa dela.']]},
+ {id:'fogo',peca:'火',titulo:'fogo / calor',intro:'火 (huǒ) é a fogueirinha desenhada; embaixo da palavra ele vira quatro pontinhos de fogo: 灬.',palavras:[
+  ['热','rè','quente','执 em cima + 灬 fogo embaixo: o fogo esquentando = quente. É o rè que você já treina!'],
+  ['点','diǎn','ponto / hora','占 (zhàn) em cima sussurra o som, e o 灬 fogo embaixo conta o assunto. É o diǎn das horas.'],
+  ['照','zhào','iluminar / foto','昭 em cima + 灬 fogo embaixo: luz do fogo iluminando. É o zhào de zhàopiàn, foto.'],
+  ['烧','shāo','queimar / cozinhar','火 fogo + 尧 (yáo), que sussurrava o som antigamente.']]},
+ {id:'roupa',peca:'衤',titulo:'roupa',intro:'衤 é a roupa (衣 yī) apertadinha do lado esquerdo. Viu 衤, tem tecido na história.',palavras:[
+  ['衣','yī','roupa','A pecinha inteira desenhada: gola em cima e a roupa caindo.'],
+  ['裙','qún','saia','衤 roupa + 君 (jūn), que sussurra o som qún.'],
+  ['袜','wà','meia','衤 roupa + 末 (mò), que sussurrava o som antigamente. Meia também é roupa!'],
+  ['被','bèi','cobertor','衤 roupa + 皮 (pí, pele): a “roupa” que cobre a gente dormindo.']]},
+ {id:'pedra',peca:'石',titulo:'pedra',intro:'石 (shí) é a pedra debaixo do penhasco desenhado. Palavra com 石 costuma ser dura ou de pedra.',palavras:[
+  ['碗','wǎn','tigela','石 pedra + 宛 (wǎn), que sussurra o som igualzinho. Tigela antigamente era de pedra.'],
+  ['破','pò','quebrado','石 pedra + 皮 (pí): pedra rachando = quebrado.'],
+  ['硬','yìng','duro','石 pedra + 更 (gèng): duro igual pedra.'],
+  ['础','chǔ','base / fundamento','石 pedra + 出 (chū), que sussurra o som chǔ. É o chǔ de jīchǔ, base.']]},
+ {id:'pe',peca:'足',titulo:'pé',intro:'足 (zú) é o pé desenhado. Do lado esquerdo ele aperta um pouquinho, mas continua sendo pé andando.',palavras:[
+  ['跑','pǎo','correr','足 pé + 包 (bāo), que sussurra o som pǎo. Correr é pé voando!'],
+  ['跳','tiào','pular','足 pé + 兆 (zhào), que sussurrava o som antigamente.'],
+  ['路','lù','caminho / rua','足 pé + 各 (gè): caminho é onde o pé passa.'],
+  ['跟','gēn','seguir / com','足 pé + 艮 (gèn), que sussurra o som gēn. Seguir é ir atrás do pé do outro.']]}
 ];
 /* quebra-cabeça: só palavras das famílias acima, que ela já sabe falar
    (na maioria). [caractere, pinyin, significado, pecinhas, historinha] */
@@ -725,19 +740,58 @@ var QUEBRA=[
  ['字','zì','caractere',['宀','子'],'宀 telhado + 子 criança aprendendo em casa.'],
  ['杯','bēi','copo',['木','不'],'木 madeira + 不, que sussurra o som, que mudou pra bēi.'],
  ['怕','pà','ter medo',['忄','白'],'忄 coração + 白, que sussurrava o som antigamente.'],
- ['快','kuài','rápido',['忄','夬'],'忄 coração + 夬, que sussurra o som, que virou kuài.']
+ ['快','kuài','rápido',['忄','夬'],'忄 coração + 夬, que sussurra o som, que virou kuài.'],
+ ['打','dǎ','bater / telefonar',['扌','丁'],'扌 mão + 丁, que sussurra o som dǎ.'],
+ ['找','zhǎo','procurar',['扌','戈'],'扌 mão + 戈: procurar revirando com a mão.'],
+ ['抱','bào','abraçar',['扌','包'],'扌 mão + 包, que sussurra o som bào.'],
+ ['雪','xuě','neve',['雨','彗'],'雨 chuva branquinha caindo devagar = neve.'],
+ ['雷','léi','trovão',['雨','田'],'雨 chuva + 田 campo: o barulho sobre o campo.'],
+ ['热','rè','quente',['执','灬'],'执 em cima + 灬 fogo embaixo = quente.'],
+ ['点','diǎn','ponto / hora',['占','灬'],'占 sussurra o som; 灬 fogo embaixo conta o assunto.'],
+ ['裙','qún','saia',['衤','君'],'衤 roupa + 君, que sussurra o som qún.'],
+ ['袜','wà','meia',['衤','末'],'衤 roupa + 末: meia também é roupa.'],
+ ['碗','wǎn','tigela',['石','宛'],'石 pedra + 宛, que sussurra o som wǎn.'],
+ ['跑','pǎo','correr',['足','包'],'足 pé + 包, que sussurra o som pǎo.'],
+ ['路','lù','caminho / rua',['足','各'],'足 pé + 各: caminho é onde o pé passa.']
 ];
 var mapaModo='mapa',mapaFam=null;
 var quebraIdx=-1,quebraOpcoes=[],quebraSel=[],quebraEstado='',quebraContou=false;
-function mapaContador(){
+function mapaEstado(){
   try{var c=JSON.parse(localStorage.getItem('meuChinesMapa')||'{}');
-    if(c.dia!==hojeStr())c={dia:hojeStr(),montou:0};
+    if(c.dia!==hojeStr())c={dia:hojeStr(),montou:0,hist:c.hist||{}};
+    c.hist=c.hist||{};
     return c;
-  }catch(e){return{dia:hojeStr(),montou:0}}
+  }catch(e){return{dia:hojeStr(),montou:0,hist:{}}}
 }
-function mapaContar(){
-  var c=mapaContador();c.montou=(c.montou||0)+1;
-  try{localStorage.setItem('meuChinesMapa',JSON.stringify(c))}catch(e){}
+function mapaSalvar(c){try{localStorage.setItem('meuChinesMapa',JSON.stringify(c))}catch(e){}}
+function mapaContador(){return mapaEstado()}
+/* revisão espaçada: acertou, volta em 1, 3, 7, 14 dias; errou ou viu
+   a resposta, volta amanhã. Assim as pecinhas vão trocando sozinhas. */
+function mapaContar(caractere,acertou){
+  var c=mapaEstado();
+  if(acertou)c.montou=(c.montou||0)+1;
+  if(caractere){
+    var h=c.hist[caractere]||{vezes:0,intervalo:0,proxima:''};
+    h.vezes++;
+    h.intervalo=acertou?Math.min(14,h.intervalo?h.intervalo*2+1:1):1;
+    h.proxima=hojeStr(addDias(new Date(),h.intervalo));
+    c.hist[caractere]=h;
+  }
+  mapaSalvar(c);
+}
+/* rodízio da semana: 4 famílias em destaque, trocando toda segunda */
+function mapaSemanaNum(){
+  var seg=dataDeStr(semanaChave());
+  return Math.floor((seg-new Date(2024,0,1))/604800000);
+}
+function familiasDaSemana(){
+  var ini=((mapaSemanaNum()*4)%PECINHAS.length+PECINHAS.length)%PECINHAS.length,out=[];
+  for(var i=0;i<4;i++)out.push(PECINHAS[(ini+i)%PECINHAS.length]);
+  return out;
+}
+function quebraVencidas(){
+  var hist=mapaEstado().hist,hoje=hojeStr();
+  return QUEBRA.filter(function(q){return hist[q[0]]&&hist[q[0]].proxima<=hoje}).length;
 }
 function mapaModoIr(m){mapaModo=m;if(m==='quebra'&&quebraIdx<0)quebraNova();render();window.scrollTo(0,0)}
 function mapaAbrir(id){mapaFam=id;render();window.scrollTo(0,0)}
@@ -750,9 +804,19 @@ function mapaFamiliaNav(dir){
 function quebraNova(){
   var pool=[];
   QUEBRA.forEach(function(q){q[3].forEach(function(p){if(pool.indexOf(p)<0)pool.push(p)})});
+  var hist=mapaEstado().hist,hoje=hojeStr(),destaque={};
+  familiasDaSemana().forEach(function(f){f.palavras.forEach(function(w){destaque[w[0]]=1})});
+  var candidatos=QUEBRA.map(function(q,i){
+    var h=hist[q[0]],score;
+    if(h&&h.proxima<=hoje)score=0;              /* vencida: revisar hoje */
+    else if(!h&&destaque[q[0]])score=1;         /* nova da família da semana */
+    else if(!h)score=2;                         /* nova das outras famílias */
+    else score=3;                               /* já montada, volta depois */
+    return {i:i,score:score,proxima:h?h.proxima:'9999',r:Math.random()};
+  }).sort(function(a,b){return (a.score-b.score)||(a.proxima<b.proxima?-1:a.proxima>b.proxima?1:0)||(a.r-b.r)});
+  var escolhido=candidatos.find(function(c){return c.i!==quebraIdx})||candidatos[0];
+  quebraIdx=escolhido.i;
   var idx=quebraIdx;
-  while(idx===quebraIdx)idx=Math.floor(Math.random()*QUEBRA.length);
-  quebraIdx=idx;
   var certas=QUEBRA[idx][3];
   var distratores=embaralha(pool.filter(function(p){return certas.indexOf(p)<0})).slice(0,4);
   quebraOpcoes=embaralha(certas.concat(distratores));
@@ -769,26 +833,30 @@ function quebraTocar(i){
     var escolhidas=quebraSel.map(function(j){return quebraOpcoes[j]}).sort().join('|');
     if(escolhidas===q[3].slice().sort().join('|')){
       quebraEstado='certa';
-      if(!quebraContou){quebraContou=true;mapaContar()}
+      if(!quebraContou){quebraContou=true;mapaContar(q[0],true)}
     }else quebraEstado='errada';
   }
   render();
 }
 function quebraTentarDeNovo(){quebraSel=[];quebraEstado='';render()}
-function quebraVerResposta(){quebraEstado='resposta';render()}
+function quebraVerResposta(){if(!quebraContou&&quebraIdx>=0){quebraContou=true;mapaContar(QUEBRA[quebraIdx][0],false)}quebraEstado='resposta';render()}
 function quebraProxima(){quebraNova();render();window.scrollTo(0,0)}
 function vMapa(){
   var h='<div class="card"><h2>🧩 Mapa das pecinhas</h2>'
-   +'<p class="mu">Cada caractere é um quebra-cabeça de pecinhas: <b>um lado conta o assunto</b> (o significado) e <b>o outro sussurra o som</b> — igual você percebeu sozinha, Fānghuá. 🌸</p></div>'
+   +'<p class="mu">Cada caractere é um quebra-cabeça de pecinhas: <b>um lado conta o assunto</b> (o significado) e <b>o outro sussurra o som</b> — igual você percebeu sozinha, Fānghuá. 🌸</p>'
+   +'<p class="mu">🌿 <b>Rodízio desta semana:</b> '+familiasDaSemana().map(function(f){return esc(f.peca)+' '+esc(f.titulo)}).join(' · ')+'. Toda segunda as famílias em destaque trocam, e o quebra-cabeça traz de volta o que você já montou, espaçadinho — acertou, demora mais pra voltar; escapou, volta amanhã.</p></div>'
    +'<div class="mapa-abas"><button class="'+(mapaModo==='mapa'?'':'s')+'" onclick="mapaModoIr(\'mapa\')">🗺️ Mapa</button>'
    +'<button class="'+(mapaModo==='quebra'?'':'s')+'" onclick="mapaModoIr(\'quebra\')">🧩 Quebra-cabeça</button></div>';
   if(mapaModo==='quebra')return h+vQuebra();
   var fam=null;
   PECINHAS.forEach(function(f){if(f.id===mapaFam)fam=f});
   if(!fam){
-    h+='<div class="card"><p class="mu" style="margin-top:0">Toque numa pecinha pra ver a família inteira dela, ligadinha:</p><div class="mapa-grade">'
-     +PECINHAS.map(function(f){
-        return '<button class="familia-btn" onclick="mapaAbrir(\''+f.id+'\')"><span class="peca-grande">'+esc(f.peca)+'</span><b>'+esc(f.titulo)+'</b><small>'+f.palavras.length+' palavras</small></button>';
+    var semana=familiasDaSemana(),idsSemana=semana.map(function(f){return f.id});
+    var ordenadas=semana.concat(PECINHAS.filter(function(f){return idsSemana.indexOf(f.id)<0}));
+    h+='<div class="card"><p class="mu" style="margin-top:0">Toque numa pecinha pra ver a família inteira dela, ligadinha. As da semana vêm primeiro:</p><div class="mapa-grade">'
+     +ordenadas.map(function(f){
+        var daSemana=idsSemana.indexOf(f.id)>-1;
+        return '<button class="familia-btn" onclick="mapaAbrir(\''+f.id+'\')"><span class="peca-grande">'+esc(f.peca)+'</span><b>'+esc(f.titulo)+'</b><small>'+f.palavras.length+' palavras'+(daSemana?' · 🌿 desta semana':'')+'</small></button>';
       }).join('')
      +'</div></div>';
     return h;
@@ -840,7 +908,9 @@ function vQuebra(){
   else if(quebraEstado==='resposta')
     h+='<div class="feedback">É assim, ó: <span class="pinyin">'+tonePinyin(q[1])+'</span> <span class="hanzi">'+esc(q[0])+'</span> = '+esc(q[2])+'<br>🧩 '+esc(q[4])+'<br><span class="mu">Da próxima vez você monta sozinha, sem pressa.</span></div>'
       +'<button onclick="quebraProxima()">Próxima palavra →</button>';
-  h+='<p class="mu" style="margin-bottom:0">🧩 Você montou '+(c.montou||0)+' hoje'+((c.montou||0)?' — que bonito! 🌸':' — a primeira já já sai.')+'</p></div>';
+  var venc=quebraVencidas();
+  h+='<p class="mu" style="margin-bottom:0">🧩 Você montou '+(c.montou||0)+' hoje'+((c.montou||0)?' — que bonito! 🌸':' — a primeira já já sai.')
+   +(venc?' · 🔁 '+venc+' pra revisar hoje, no rodízio.':' · 🌿 Nenhuma vencida hoje: vêm palavras novas das famílias da semana.')+'</p></div>';
   return h;
 }
 
@@ -850,19 +920,6 @@ var openDaily=null,treinoSet=null,treinoIdx=0;
 function hojeStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function markDay(){var h=hojeStr();if(window._diaOk===h)return;window._diaOk=h;if(S.days.indexOf(h)<0){S.days.push(h);S.days.sort();save()}}
 function streak(){var set={};S.days.forEach(function(d){set[d]=1});var n=0,d=new Date();if(!set[hojeStr(d)])d.setDate(d.getDate()-1);while(set[hojeStr(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function vSequencia(){
-  var set={};S.days.forEach(function(d){set[d]=1});
-  var hoje=new Date(),seg=new Date(hoje);seg.setDate(hoje.getDate()-((hoje.getDay()+6)%7));
-  var nomes=['seg','ter','qua','qui','sex','sáb','dom'],dots='';
-  for(var i=0;i<7;i++){var d=new Date(seg);d.setDate(seg.getDate()+i);var k=hojeStr(d);
-    dots+='<div class="daydot'+(set[k]?' done':'')+(k===hojeStr(hoje)?' today':'')+'"><span>'+nomes[i]+'</span><b>'+(set[k]?'🌸':'·')+'</b></div>';}
-  var n=streak(),msg;
-  if(n>=2)msg='🔥 '+n+' dias seguidos estudando. Que orgulho, Fānghuá!';
-  else if(n===1)msg='🌸 Você estudou hoje. Um pouquinho por dia é o caminho.';
-  else msg='🌱 Hoje é um ótimo dia para recomeçar, sem pressa e sem cobrança.';
-  return '<div class="card"><h2>🌸 Sua sequência</h2><p>'+msg+'</p><div class="weekrow">'+dots+'</div>'
-  +'<p class="mu">Falhou um dia? Sem problema: a florzinha volta no dia seguinte. O que conta é continuar.</p></div>';
-}
 var DAILY=[
 {n:1,titulo:'Saudações',data:'07/12',frases:[['nǐ hǎo','你好','oi / olá'],['xièxie','谢谢','obrigada'],['zǎo ān','早安','bom dia'],['wǎn ān','晚安','boa noite'],['zàijiàn','再见','tchau'],['wǒ xiǎng nǐ','我想你','estou com saudade de você']]},
 {n:2,titulo:'Números de 1 a 10',data:'07/12',frases:[['yī','一','um'],['èr','二','dois'],['sān','三','três'],['sì','四','quatro'],['wǔ','五','cinco'],['liù','六','seis'],['qī','七','sete'],['bā','八','oito'],['jiǔ','九','nove'],['shí','十','dez']]},
@@ -1363,6 +1420,9 @@ function vVideos(){
       +'</div></div></div>';
     }).join('')
   +'</div>';
+  h+='<div class="card"><h2>🌐 Para estudar mais: sites e apps</h2>'
+  +'<ul><li>HelloChinese — app com correção de tons pela voz</li><li>Yoyo Chinese — pinyin e tons muito bem explicados</li><li>Pleco — dicionário no celular</li></ul>'
+  +'<p class="mu">Combinação sugerida: Guhan ou Clube de Chinês + Lazy Chinese + HelloChinese, como tempero em volta das suas lições. Tudo de estudar fora do app mora aqui neste departamento, sem repetir em outro lugar. 🌸</p></div>';
   return h;
 }
 
@@ -1757,6 +1817,41 @@ function srsRestantes(){
   var h=ensureSrsHoje();
   return h.fila.filter(function(k){return !h.feitas[k]});
 }
+/* progresso visível: palavrinhas das aulas que ela já sabe falar,
+   crescendo lição a lição. Sem ranking, selinho nem sequência. */
+function progressoFalar(){
+  var todas={},sabidas={};
+  DATA.lessons.forEach(function(l){
+    l.palavras.forEach(function(p){
+      todas[p[1]]=1;
+      if(S.done[l.id]||S.known[p[1]])sabidas[p[1]]=1;
+    });
+  });
+  var total=Object.keys(todas).length,feitas=Object.keys(sabidas).length;
+  var prox=DATA.lessons.find(function(l){return !S.done[l.id]});
+  var novas=0;
+  if(prox){var vistas={};prox.palavras.forEach(function(p){if(!sabidas[p[1]]&&!vistas[p[1]]){vistas[p[1]]=1;novas++}})}
+  return {total:total,feitas:feitas,prox:prox,novas:novas};
+}
+function vProgressoFalar(){
+  var pr=progressoFalar(),pct=pr.total?Math.round(pr.feitas/pr.total*100):0;
+  return '<div class="card"><h2>🌱 Palavrinhas que você já sabe falar</h2>'
+  +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
+  +'<p style="font-size:19px;margin:6px 0"><b>'+pr.feitas+' de '+pr.total+'</b> palavrinhas das aulas</p>'
+  +'<p class="mu">'+(pr.prox?'A barrinha cresce lição a lição: a próxima, “'+esc(pr.prox.titulo)+'”, traz '+pr.novas+' palavrinha'+(pr.novas===1?'':'s')+' nova'+(pr.novas===1?'':'s')+'. Sem pressa e sem cobrança. 🌸':'Você já passou por todas as aulas daqui — que bonito, Fānghuá! 🌸')+'</p></div>';
+}
+/* ouvir e repetir na inicial: frase do dia, modelo x voz dela,
+   lado a lado, sem nota. Gravação só neste aparelho. */
+function vOuvirRepetirCard(){
+  var frases=[];
+  DAILY.forEach(function(l){l.frases.forEach(function(p){frases.push(p)})});
+  if(!frases.length)return '';
+  var dia=Math.floor(soData(new Date())/86400000);
+  var p=frases[((dia%frases.length)+frases.length)%frases.length];
+  return '<div class="card"><h2>🎙️ Ouvir e repetir</h2>'
+  +'<p class="mu">Ouça o modelo, grave sua voz e ouça as duas lado a lado. Sem nota e sem cobrança — é só o ouvido comparando. A gravação fica só neste celular.</p>'
+  +fraseItem(p)+'</div>';
+}
 function vRevisaoHojeCard(){
   var h=ensureSrsHoje(),restam=srsRestantes().length,total=h.fila.length;
   var msg;
@@ -1764,7 +1859,14 @@ function vRevisaoHojeCard(){
   else if(!restam)msg='Revisão de hoje feita! '+total+' cartõezinho'+(total>1?'s':'')+' — que orgulho. 🎉';
   else msg='Revisão de hoje: <b>'+restam+' cartõezinho'+(restam>1?'s':'')+'</b>. Pouquinho por dia, sem pressa'
     +(srsDevidos().length>total?' — o resto espera amanhã, sem acumular cobrança.':'') ;
-  return '<div class="card"><h2>🔁 Revisão espaçada</h2><p>'+msg+'</p>'
+  var pool=srsPool(),restantes=srsRestantes();
+  var lista=restantes.slice(0,5).map(function(k){
+    var it=pool.find(function(x){return x.key===k});if(!it)return '';
+    return '<div class="word"><span class="pinyin">'+tonePinyin(it.pinyin)+'</span> <span class="hanzi">'+esc(it.zh)+'</span><div>'+esc(it.pt)+'</div>'
+    +'<div class="row" style="margin-top:6px"><button class="s" onclick="speak(\''+esc(it.zh)+'\')">🔊 Ouvir</button></div></div>';
+  }).join('');
+  return '<div class="card"><h2>🔁 Revisão do dia</h2><p>'+msg+'</p>'
+  +(lista?'<p class="mu" style="margin-bottom:4px">Na hora de rever hoje:</p>'+lista+(restantes.length>5?'<p class="mu">…e mais '+(restantes.length-5)+' no cartãozinho, pouquinho por dia.</p>':''):'')
   +'<p class="mu">O app traz cada palavra de volta na hora certa: amanhã, em 3 dias, 7 dias, 30 dias. É assim que ela gruda na memória.</p>'
   +(restam?'<button onclick="go(\'srs\')">🔁 Fazer a revisão de hoje</button>'
           :'<button class="s" onclick="go(\'srs\')">🔁 Abrir a revisão</button>')
@@ -2059,6 +2161,80 @@ function metaNivel(n){return Math.ceil(palavrasNivel(n).length*0.8)}
 function notaDe(acertos,total){return Math.round(acertos/total*100)/10}
 function notaTxt(acertos,total){return notaDe(acertos,total).toFixed(1).replace('.',',')}
 function finalAprovada(nivel){var f=S.provasFinais[nivel];return !!(f&&f.nota>=7)}
+/* ===== 🎓 Regra da escola (3.1), pedida pela Flávia =====
+   Nota 7,0 pra passar. Passou: prova encerrada, sem refazer.
+   Não passou: só mais uma vez, a recuperação. Não passou na
+   recuperação: aquela prova encerra. Na final do nível, reprovar
+   nas duas = repete o "ano letivo" (novo ciclo do mesmo HSK, sem
+   apagar palavras nem progresso) e tenta de novo depois de 7 dias
+   de estudo, até aprender. Registros antigos contam. */
+function provaIdAtual(tipo,nivel){
+  if(tipo==='final')return 'final-'+nivel;
+  if(tipo==='mensal'){
+    var hoje=soData(new Date()),ult=ultimoDomingoMes(hoje.getFullYear(),hoje.getMonth());
+    if(hoje>ult)ult=ultimoDomingoMes(hoje.getFullYear(),hoje.getMonth()+1);
+    return 'mensal-'+hojeStr(ult).slice(0,7);
+  }
+  return 'semanal-'+hojeStr(proximoDomingo(new Date()));
+}
+function provaIdRegistro(p){
+  if(p.provaId)return p.provaId;
+  if(p.tipo==='final')return 'final-'+p.nivel;
+  if(p.tipo==='mensal')return 'mensal-'+(p.mes||String(p.data).slice(0,7));
+  return 'semanal-'+hojeStr(proximoDomingo(dataDeStr(p.data)));
+}
+function infoProvaId(id){
+  var regs=S.provinhas.filter(function(p){return provaIdRegistro(p)===id});
+  var passou=regs.some(function(p){return (p.nota!=null?p.nota:notaDe(p.acertos,p.total))>=7});
+  return {id:id,regs:regs,tentativas:regs.length,passou:passou,
+    pode:!passou&&regs.length<2,recuperacao:!passou&&regs.length===1,
+    encerrada:passou||regs.length>=2,
+    ultima:regs[regs.length-1]||null};
+}
+function infoFinal(nivel){
+  var regs=S.provinhas.filter(function(p){return p.tipo==='final'&&p.nivel===nivel});
+  var ciclo=1,tentCiclo=0,repeticoes=0,passou=finalAprovada(nivel),liberaEm=null;
+  regs.forEach(function(p){
+    if(passou)return;
+    tentCiclo++;
+    var nota=p.nota!=null?p.nota:notaDe(p.acertos,p.total);
+    if(nota>=7){passou=true;liberaEm=null}
+    else if(tentCiclo>=2){repeticoes++;ciclo++;tentCiclo=0;liberaEm=hojeStr(addDias(dataDeStr(p.data),7))}
+  });
+  if(passou)liberaEm=null;
+  var esperando=!!(liberaEm&&hojeStr()<liberaEm);
+  return {nivel:nivel,regs:regs,ciclo:ciclo,tentCiclo:tentCiclo,repeticoes:repeticoes,
+    passou:passou,liberaEm:liberaEm,esperando:esperando,
+    recuperacao:!passou&&tentCiclo===1,
+    pode:!passou&&tentCiclo<2&&!esperando};
+}
+function podeFazerProva(tipo,nivel){
+  if(tipo==='final')return conhecidasNivel(nivel)>=metaNivel(nivel)&&infoFinal(nivel).pode;
+  return infoProvaId(provaIdAtual(tipo)).pode;
+}
+function rotuloProva(tipo,nivel,base){
+  if(tipo==='final'){
+    var f=infoFinal(nivel);
+    if(f.passou)return '✅ Final do HSK '+nivel+' aprovada';
+    if(f.esperando)return '🌿 Repetindo o ano do HSK '+nivel+' — nova final a partir de '+f.liberaEm.split('-').reverse().join('/');
+    if(f.recuperacao)return '🔁 Recuperação da final do HSK '+nivel+' (última chance deste ano)';
+    return base;
+  }
+  var info=infoProvaId(provaIdAtual(tipo));
+  if(info.passou)return '✅ '+(tipo==='mensal'?'Prova do mês':'Provinha da semana')+' aprovada';
+  if(info.encerrada)return '🔒 '+(tipo==='mensal'?'Prova do mês':'Provinha da semana')+' encerrada';
+  if(info.recuperacao)return '🔁 Recuperação '+(tipo==='mensal'?'da prova do mês':'da provinha da semana')+' (última chance)';
+  return base;
+}
+function botaoProva(tipo,nivel,base,cls){
+  var rotulo=rotuloProva(tipo,nivel,base);
+  if(!podeFazerProva(tipo,nivel))return '<button type="button" class="'+(cls||'')+'" disabled>'+rotulo+'</button>';
+  var acao=tipo==='final'?'provinhaFinalNova('+nivel+')':'provinhaNova(\''+tipo+'\')';
+  return '<button type="button" class="'+(cls||'')+'" onclick="'+acao+'">'+rotulo+'</button>';
+}
+function vRegraEscola(){
+  return '<p class="mu">🎓 <b>Regra da escola, do seu jeitinho:</b> nota <b>7,0</b> pra passar. Passou, a prova encerra. Não passou, você tem <b>só mais uma vez</b>: a recuperação. Se não passar na recuperação, aquela prova encerra — e na <b>final do nível</b> você <b>repete o ano letivo</b>: continua no mesmo HSK, sem perder palavrinha nenhuma, estuda mais uma semaninha e tenta de novo, até aprender. 🌸</p>';
+}
 function podeAbrir(n){return conhecidasNivel(n-1)>=metaNivel(n-1)&&finalAprovada(n-1)}
 function hskAberto(n){
   if(n<=3)return true;
@@ -2090,7 +2266,7 @@ function vTravaNivel(n){
   +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
   +'<p class="mu">'+(faltam>0?'Você já sabe <b>'+conh+'</b> — faltam <b>'+faltam+'</b> palavrinhas do HSK '+ant+'.':'✅ Palavrinhas do HSK '+ant+': meta batida!')+' Sem pressa: uma de cada vez. 🌸</p>'
   +'<p class="mu">🎓 Pra passar de nível são duas coisinhas: <b>1)</b> 80% das palavras do HSK '+ant+' marcadas “já sei” '+(faltam>0?'(faltam '+faltam+')':'✅')+' e <b>2)</b> a provinha final do HSK '+ant+' com nota <b>7,0</b> ou mais '+(finalAprovada(ant)?'✅ (sua nota: '+String(S.provasFinais[ant].nota).replace('.',',')+')':'')+'.</p>'
-  +(faltam<=0&&!finalAprovada(ant)?'<div class="row"><button onclick="provinhaFinalNova('+ant+')">🎓 Fazer a provinha final do HSK '+ant+'</button></div><p class="mu">Pode refazer quantas vezes quiser, sem punição — vale a melhor nota.</p>':'')
+  +(faltam<=0&&!finalAprovada(ant)?'<div class="row">'+botaoProva('final',ant,'🎓 Fazer a provinha final do HSK '+ant)+'</div><p class="mu">Pela regra da escola: 7,0 pra passar; não passou, só mais uma vez (recuperação); não passou de novo, repete o ano do nível, sem perder progresso.</p>':'')
   +(ex?'<p class="mu">👀 Espiadinha do que vem aí: <span class="py">'+tonePinyin(ex.pinyin)+'</span> '+esc(ex.zh)+' = '+esc(ex.pt)+'</p>':'')
   +'</div>';
 }
@@ -2119,6 +2295,7 @@ function provinhaPool(){
 }
 function embaralha(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function provinhaNova(tipo){
+  if(!podeFazerProva(tipo)){alert(rotuloProva(tipo,null,'')+' — pela regra da escola, essa prova já encerrou. A próxima vem no calendário. 🌸');provinha=null;tab='provinha';render();return false}
   var total=tipo==='mensal'?20:10,pool=embaralha(provinhaPool());
   var qs=[];
   for(var i=0;i<Math.min(total,pool.length);i++){
@@ -2129,10 +2306,11 @@ function provinhaNova(tipo){
     else opcoes=embaralha([w].concat(erradas)).map(function(x){return{txt:x.pt,zh:x.zh,certa:x.zh===w.zh}});
     qs.push({w:w,tipoQ:tipoQ,opcoes:opcoes,resp:null});
   }
-  provinha={tipo:tipo,qs:qs,idx:0,acertos:0,feita:false};
+  provinha={tipo:tipo,qs:qs,idx:0,acertos:0,feita:false,provaId:provaIdAtual(tipo),tentativa:infoProvaId(provaIdAtual(tipo)).tentativas+1};
   tab='provinha';render();window.scrollTo(0,0);
 }
 function provinhaFinalNova(nivel){
+  if(!podeFazerProva('final',nivel)){alert(rotuloProva('final',nivel,'')+' — pela regra da escola. 🌸');provinha=null;tab='provinha';render();return false}
   var pool=embaralha(palavrasNivel(nivel).map(function(w){return{pinyin:w.pinyin,zh:w.zh,pt:w.pt}}));
   var escolhidas=pool.slice(0,20),qs=[];
   escolhidas.forEach(function(w,i){
@@ -2141,7 +2319,7 @@ function provinhaFinalNova(nivel){
     else opcoes=embaralha([w].concat(erradas)).map(function(x){return{txt:x.pt,zh:x.zh,certa:x.zh===w.zh}});
     qs.push({w:w,tipoQ:tipoQ,opcoes:opcoes,resp:null});
   });
-  provinha={tipo:'final',nivel:nivel,qs:qs,idx:0,acertos:0,feita:false};
+  var infoF=infoFinal(nivel);provinha={tipo:'final',nivel:nivel,qs:qs,idx:0,acertos:0,feita:false,provaId:provaIdAtual('final',nivel),tentativa:infoF.tentCiclo+1,ciclo:infoF.ciclo};
   tab='provinha';render();window.scrollTo(0,0);
 }
 function provinhaResponder(i){
@@ -2156,7 +2334,7 @@ function provinhaProxima(){
   if(provinha.idx<provinha.qs.length-1){provinha.idx++;render();window.scrollTo(0,0);return}
   provinha.feita=true;
   var nota=notaDe(provinha.acertos,provinha.qs.length);
-  S.provinhas.push({data:hojeStr(),semana:semanaChave(),mes:hojeStr().slice(0,7),tipo:provinha.tipo,acertos:provinha.acertos,total:provinha.qs.length,nota:nota,nivel:provinha.tipo==='final'?provinha.nivel:nivelAtual()});
+  S.provinhas.push({data:hojeStr(),semana:semanaChave(),mes:hojeStr().slice(0,7),tipo:provinha.tipo,acertos:provinha.acertos,total:provinha.qs.length,nota:nota,nivel:provinha.tipo==='final'?provinha.nivel:nivelAtual(),provaId:provinha.provaId,tentativa:provinha.tentativa||1,ciclo:provinha.ciclo||null,resultado:nota>=7?'aprovada':((provinha.tentativa||1)>=2?'encerrada':'recuperacao')});
   if(provinha.tipo==='final'){
     var f=S.provasFinais[provinha.nivel]||{nota:0,tentativas:0};
     f.tentativas++;if(nota>f.nota){f.nota=nota;f.data=hojeStr()}
@@ -2197,7 +2375,7 @@ function feitaMensal(ultimoDom){
   return achados[achados.length-1]||null;
 }
 function finalPendente(){
-  for(var n=1;n<=5;n++){if(hskAberto(n)&&conhecidasNivel(n)>=metaNivel(n)&&!finalAprovada(n))return n}
+  for(var n=1;n<=5;n++){if(hskAberto(n)&&conhecidasNivel(n)>=metaNivel(n)&&infoFinal(n).pode)return n}
   return null;
 }
 function finalAguardando(){
@@ -2215,8 +2393,10 @@ function proximasProvas(){
   var hoje=soData(new Date()),lista=[],cand=proximoDomingo(hoje),cont=0,i;
   for(i=0;i<16&&cont<7;i++){
     var ehUltimo=hojeStr(cand)===hojeStr(ultimoDomingoMes(cand.getFullYear(),cand.getMonth()));
-    if(ehUltimo&&!feitaMensal(cand)){lista.push({tipo:'mensal',data:cand});cont++}
-    else if(!feitaSemanal(cand)){lista.push({tipo:'semanal',data:cand});cont++}
+    var infoM=infoProvaId('mensal-'+hojeStr(cand).slice(0,7));
+    var infoS=infoProvaId('semanal-'+hojeStr(cand));
+    if(ehUltimo&&infoM.pode){lista.push({tipo:'mensal',data:cand,recuperacao:infoM.recuperacao});cont++}
+    else if(infoS.pode&&!(ehUltimo&&infoM.tentativas>0)){lista.push({tipo:'semanal',data:cand,recuperacao:infoS.recuperacao});cont++}
     cand=addDias(cand,7);
   }
   var fin=finalPendente();
@@ -2227,8 +2407,8 @@ function proximasProvas(){
 }
 function tituloProva(e){
   if(e.tipo==='final')return '🎓 Provinha final do HSK '+e.nivel+' (20 perguntinhas)';
-  if(e.tipo==='mensal')return '🌙 Prova do mês (20 perguntinhas)';
-  return '📝 Provinha da semana (10 perguntinhas)';
+  if(e.tipo==='mensal')return '🌙 Prova do mês (20 perguntinhas)'+(e.recuperacao?' · 🔁 recuperação':'');
+  return '📝 Provinha da semana (10 perguntinhas)'+(e.recuperacao?' · 🔁 recuperação':'');
 }
 function lembreteProva(e){
   var n=diasAte(e.data);
@@ -2259,25 +2439,25 @@ function vProvinhaCard(){
     if(prox.tipo==='final')h+='<p class="mu">Você já bateu 80% das palavrinhas do HSK '+prox.nivel+' — essa data é só uma sugestão, pode fazer antes ou depois, sem cobrança.</p>';
   }
   h+='<div class="row">'
-  +(fin?'<button onclick="provinhaFinalNova('+fin+')">🎓 Fazer a final do HSK '+fin+'</button>':'')
-  +'<button class="'+(fin?'s':'')+'" onclick="provinhaNova(\'semanal\')">'+(feitas.semana?'🔁 Refazer a da semana':'📝 Fazer a provinha da semana')+'</button>'
-  +(feitas.mes?'':'<button class="s" onclick="provinhaNova(\'mensal\')">🌙 Prova do mês (20)</button>')
+  +(fin?botaoProva('final',fin,'🎓 Fazer a final do HSK '+fin):'')
+  +botaoProva('semanal',null,'📝 Fazer a provinha da semana',fin?'s':'')
+  +botaoProva('mensal',null,'🌙 Prova do mês (20)','s')
   +'<button class="ghost" onclick="provinha=null;go(\'provinha\')">📅 Calendário e boletim</button>'
-  +'</div>';
+  +'</div>'+vRegraEscola();
   if(feitas.mes)h+='<p class="mu">✅ Prova do mês já feita em '+dataExtenso(dataDeStr(feitas.mes.data))+' · nota <b>'+notaRegistro(feitas.mes)+'</b>.</p>';
   return h+'</div>';
 }
 function vCalendarioProvas(){
   var lista=proximasProvas(),feitas=feitasDoPeriodo(),fin=finalPendente();
   var h='<div class="card"><h2>📅 Calendário de provas</h2>'
-  +'<p class="mu">Tipo escola, mas sem bronca: <b>provinha da semana todo domingo</b> e <b>prova do mês no último domingo do mês</b> (nesse domingo ela vale pelas duas). Se um domingo passar, a gente só olha pra próxima data. 🌸</p>';
+  +'<p class="mu">Tipo escola, mas sem bronca: <b>provinha da semana todo domingo</b> e <b>prova do mês no último domingo do mês</b> (nesse domingo ela vale pelas duas). Se um domingo passar, a gente só olha pra próxima data. 🌸</p>'+vRegraEscola();
   if(feitas.semana)h+='<p>✅ <b>Provinha desta semana feita</b> em '+dataExtenso(dataDeStr(feitas.semana.data))+' · nota <b>'+notaRegistro(feitas.semana)+'</b></p>';
   if(feitas.mes)h+='<p>✅ <b>Prova do mês feita</b> em '+dataExtenso(dataDeStr(feitas.mes.data))+' · nota <b>'+notaRegistro(feitas.mes)+'</b></p>';
   h+=lista.map(function(e){
     return '<div class="word"><b>'+tituloProva(e)+'</b>'+(e.sugerida?' <span class="chip">data sugerida</span>':'')
     +'<br>'+dataExtenso(e.data)+' <span class="chip">'+contagemTxt(e.data)+'</span>'
     +(e.tipo==='mensal'?'<br><span class="mu">Vale também como a provinha da semana desse domingo.</span>':'')
-    +(e.tipo==='final'?'<br><span class="mu">Você já bateu 80% das palavrinhas do HSK '+e.nivel+'; pode fazer antes ou depois dessa data — refazer é livre e vale a melhor nota.</span>':'')
+    +(e.tipo==='final'?'<br><span class="mu">Você já bateu 80% das palavrinhas do HSK '+e.nivel+'; pode fazer antes ou depois dessa data — não passou, só mais uma vez na recuperação; depois, repete o ano.</span>':'')
     +'</div>';
   }).join('');
   var aguard=finalAguardando();
@@ -2287,29 +2467,32 @@ function vCalendarioProvas(){
     +'<br><span class="mu">Data a marcar quando você bater 80% das palavrinhas do HSK '+aguard+' (faltam '+faltam+') — aí a sugestão é o domingo seguinte, sem pressa.</span></div>';
   }
   h+='<div class="row" style="margin-top:10px">'
-  +(fin?'<button onclick="provinhaFinalNova('+fin+')">🎓 Fazer a final do HSK '+fin+'</button>':'')
-  +'<button class="'+(fin?'s':'')+'" onclick="provinhaNova(\'semanal\')">📝 Provinha da semana</button>'
-  +'<button class="s" onclick="provinhaNova(\'mensal\')">🌙 Prova do mês</button></div>'
-  +'<p class="mu">Pode fazer antes da data se quiser — fica marcada como feita no boletim, com data e nota.</p></div>';
+  +(fin?botaoProva('final',fin,'🎓 Fazer a final do HSK '+fin):'')
+  +botaoProva('semanal',null,'📝 Provinha da semana',fin?'s':'')
+  +botaoProva('mensal',null,'🌙 Prova do mês','s')+'</div>'
+  +'<p class="mu">Pode fazer antes da data se quiser — fica marcada no boletim, com data, nota e tentativa, valendo pra aquela prova do calendário.</p></div>';
   return h;
 }
 function vProvinha(){
   if(!provinha)return ''+vCalendarioProvas()+vBoletim();
   if(provinha.feita){
     var ant=ultimaProvinha(provinha.tipo,true);
-    var comp=ant?('<p>Na provinha '+(provinha.tipo==='mensal'?'do mês passado':'da semana passada')+' foram <b>'+ant.acertos+' de '+ant.total+'</b> — '
+    var mesmaProva=ant&&provaIdRegistro(ant)===provinha.provaId;
+    var comp=ant?('<p>'+(mesmaProva?'Na primeira tentativa':('Na provinha '+(provinha.tipo==='mensal'?'do mês passado':'da semana passada')))+' foram <b>'+ant.acertos+' de '+ant.total+'</b> — '
       +(provinha.acertos>ant.acertos?'olha você subindo! 📈':provinha.acertos===ant.acertos?'firme e forte, mantendo o ritmo. 🌿':'faz parte, tem dia e dia. O importante é que você apareceu. 🌸')+'</p>')
       :'<p>Primeira provinha guardada — daqui pra frente dá pra ver sua evolução semana a semana. 🌱</p>';
     return '<div class="card center"><p style="font-size:30px;margin:6px 0">🌸🎉</p><h2>Provinha feita, Fānghuá!</h2>'
     +'<p style="font-size:20px">Você acertou <b>'+provinha.acertos+' de '+provinha.qs.length+'</b></p>'
     +'<p style="font-size:30px;margin:4px 0">Nota <b>'+notaTxt(provinha.acertos,provinha.qs.length)+'</b> <span class="mu" style="font-size:15px">de 10</span></p>'
-    +(provinha.tipo==='final'?(notaDe(provinha.acertos,provinha.qs.length)>=7
-      ?'<p>🎓 <b>Provinha final do HSK '+provinha.nivel+' aprovada!</b> '+(celebracaoHsk?'E olha só: o HSK '+celebracaoHsk+' abriu pra você! 🔓🎉':'Falta só bater as palavrinhas pra abrir o próximo nível.')+'</p>'
-      :'<p>💛 Ainda não foi 7,0 — e tudo bem. Pode refazer quantas vezes quiser, sem punição; vale a melhor nota. Cada tentativa é treino de verdade.</p>'):'')
+    +(notaDe(provinha.acertos,provinha.qs.length)>=7
+      ?'<p>🎓 <b>Aprovada, Fānghuá!</b> '+(provinha.tipo==='final'?(celebracaoHsk?'E olha só: o HSK '+celebracaoHsk+' abriu pra você! 🔓🎉':'Falta só bater as palavrinhas pra abrir o próximo nível.'):'Prova encerrada com nota boa, igual escola.')+'</p>'
+      :((provinha.tentativa||1)<2
+        ?'<p>💛 Ainda não foi 7,0 — e tudo bem. Pela regra da escola, você tem <b>mais uma vez</b>: a recuperação, quando quiser.</p>'
+        :'<p>🌿 Não foi dessa vez nas duas tentativas, então esta prova encerra. '+(provinha.tipo==='final'?'Você <b>repete o ano do HSK '+provinha.nivel+'</b>: continua no mesmo nível, sem perder palavrinha nenhuma, estuda mais uma semaninha e tenta a final de novo, até aprender.':'A próxima prova vem no calendário — é assim que se aprende, um passo de cada vez.')+'</p>'))
     +comp
     +'<p class="mu">As que escaparam entraram nas suas palavras difíceis, pra voltarem com carinho na revisão. Sem bronca, sempre.</p>'
     +'<div class="row" style="justify-content:center"><button onclick="provinha=null;go(\'inicio\')">🏠 Voltar ao início</button>'
-    +'<button class="ghost" onclick="'+(provinha.tipo==='final'?'provinhaFinalNova('+provinha.nivel+')':'provinhaNova(\''+provinha.tipo+'\')')+'">🔁 Refazer</button>'
+    +(notaDe(provinha.acertos,provinha.qs.length)<7&&(provinha.tentativa||1)<2?'<button class="ghost" onclick="'+(provinha.tipo==='final'?'provinhaFinalNova('+provinha.nivel+')':'provinhaNova(\''+provinha.tipo+'\')')+'">🔁 Fazer a recuperação (mais uma vez)</button>':'')
     +'<button class="ghost" onclick="provinha=null;go(\'provinha\')">📅 Calendário e boletim</button></div></div>';
   }
   var q=provinha.qs[provinha.idx],w=q.w;
@@ -2350,17 +2533,18 @@ function vBoletim(){
   var media=notas.length?(Math.round(notas.reduce(function(a,b){return a+b},0)/notas.length*10)/10):null;
   var h='<div class="card"><h2>🎓 Meu boletim</h2>'
   +'<p class="mu">Curso de chinês da Fānghuá 芳华 · ano letivo em andamento, no seu ritmo. '
-  +'Você está estudando o <b>HSK '+([1,2,3,4,5,6].find(function(n){return hskAberto(n)&&(conhecidasNivel(n)<metaNivel(n)||!finalAprovada(n))})||6)+'</b>. Passar de nível = 80% das palavrinhas marcadas “já sei” + provinha final com nota 7,0 ou mais (refazer é livre, vale a melhor nota).</p>';
+  +'Você está estudando o <b>HSK '+([1,2,3,4,5,6].find(function(n){return hskAberto(n)&&(conhecidasNivel(n)<metaNivel(n)||!finalAprovada(n))})||6)+'</b>. Passar de nível = 80% das palavrinhas marcadas “já sei” + provinha final com nota 7,0 ou mais.</p>'+vRegraEscola();
   [1,2,3,4,5,6].forEach(function(n){
     var total=palavrasNivel(n).length,conh=conhecidasNivel(n),aberto=hskAberto(n);
     var f=S.provasFinais[n];
     h+='<div class="word"><b>'+(aberto?'📖':'🔒')+' HSK '+n+'</b> '
     +(S.hskAbertos[n]?'<span class="chip">aberto em '+S.hskAbertos[n].split('-').reverse().join('/')+'</span>':'')
-    +(f?'<span class="chip">🎓 final: nota '+String(f.nota).replace('.',',')+(f.nota>=7?' ✅':'')+'</span>':'')
+    +(f?'<span class="chip">🎓 final: melhor nota '+String(f.nota).replace('.',',')+(f.nota>=7?' ✅':'')+'</span>':'')
+    +(function(){var inf=infoFinal(n);return inf.repeticoes?'<span class="chip">🌿 ano '+inf.ciclo+' do HSK '+n+' (repetiu '+inf.repeticoes+'x, sem perder progresso)</span>':(inf.recuperacao?'<span class="chip">🔁 recuperação da final disponível</span>':'')})()
     +'<div class="progress"><i style="width:'+(total?Math.round(conh/total*100):0)+'%"></i></div>'
     +'<span class="mu">'+conh+' de '+total+' palavrinhas “já sei” ('+(total?Math.round(conh/total*100):0)+'%)'
     +(aberto&&n<6&&!finalAprovada(n)?' · provinha final do HSK '+n+' ainda por fazer':'')+'</span>'
-    +(aberto&&n<6&&conh>=metaNivel(n)&&!finalAprovada(n)?'<div class="row" style="margin-top:6px"><button class="s" onclick="provinhaFinalNova('+n+')">🎓 Fazer a provinha final do HSK '+n+'</button></div>':'')
+    +(aberto&&n<6&&conh>=metaNivel(n)&&!finalAprovada(n)?'<div class="row" style="margin-top:6px">'+botaoProva('final',n,'🎓 Fazer a provinha final do HSK '+n,'s')+'</div>':'')
     +'</div>';
   });
   h+='<p style="margin-top:10px">📝 Provinhas feitas: <b>'+S.provinhas.length+'</b>'
@@ -2368,7 +2552,7 @@ function vBoletim(){
   if(S.provinhas.length){
     h+='<ul class="mu" style="margin-top:2px">'+S.provinhas.slice(-10).reverse().map(function(p){
       return '<li>✅ '+p.data.split('-').reverse().join('/')+' · '+(p.tipo==='final'?'🎓 final do HSK '+p.nivel:p.tipo==='mensal'?'prova do mês':'provinha da semana')
-      +' · '+p.acertos+' de '+p.total+' · nota <b>'+notaRegistro(p)+'</b></li>';
+      +' · '+p.acertos+' de '+p.total+' · nota <b>'+notaRegistro(p)+'</b>'+(p.tentativa?' · tentativa '+p.tentativa:'')+(p.resultado==='aprovada'?' ✅':p.resultado==='recuperacao'?' · recuperação disponível':p.resultado==='encerrada'?' · encerrada':'')+'</li>';
     }).join('')+'</ul>';
   }else h+='<p class="mu">Nenhuma provinha ainda — a primeira vira a primeira linha do seu boletim. 🌱</p>';
   h+=vEscritaBoletim();
