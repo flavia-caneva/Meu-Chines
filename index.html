@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="3.9">
+<meta name="app-version" content="4.0">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -151,6 +151,52 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 .marco input{width:24px;height:24px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--jade)}
 .marco .quando{display:block;color:var(--jade);font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .marco .feito{text-decoration:line-through;opacity:.7}
+/* 📅 Plano dia a dia (4.0): dia fechado é só uma linha com caixinha;
+   o de hoje vem aberto e em destaque. Só texto, leve. */
+.dia,.semana-plano{border:1px solid var(--line);background:#faf5ec;border-radius:14px;padding:11px 12px;margin:8px 0}
+.dia summary,.semana-plano summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.dia summary::-webkit-details-marker,.semana-plano summary::-webkit-details-marker{display:none}
+.dia input{width:24px;height:24px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--jade)}
+.dia-data{display:block;color:var(--jade);font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.dia-titulo{font-weight:700;line-height:1.35}
+.dia.hoje{border:2px solid var(--jade);background:#e7f0ec;box-shadow:0 2px 8px rgba(15,118,110,.18)}
+.badge-hoje{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;
+  font-size:11px;font-weight:800;letter-spacing:.06em;vertical-align:2px;margin-left:6px}
+.dia.feito .dia-titulo{text-decoration:line-through;opacity:.7}
+.dia ul,.semana-plano ul{margin:10px 0 4px}
+.semana-plano .quando{display:block;color:var(--jade);font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.semana-plano .titulo{font-weight:700;line-height:1.35}
+.marcos-plano summary{cursor:pointer;font-weight:700;padding:4px 0}
+/* 🌱 Plano vivo (4.0): guia do foco no topo, tarefas numeradas com
+   caixinha, lapidação adaptativa. Só texto e botões, leve. */
+.guia{border:2px solid var(--jade);background:#f4faf7}
+.guia h2{font-size:23px;line-height:1.3}
+.guia-tarefas{list-style:none;padding:0;margin:12px 0}
+.guia-tarefas li{margin:0 0 10px}
+.guia-tarefa{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:12px 13px;cursor:pointer;line-height:1.5}
+.guia-tarefa input{width:25px;height:25px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--jade)}
+.guia-num{flex:0 0 auto;width:27px;height:27px;border-radius:50%;background:var(--jade);color:#fff;
+  font-weight:800;text-align:center;line-height:27px;margin-top:1px}
+.guia-tarefa.feita{opacity:.75}.guia-tarefa.feita .guia-texto{text-decoration:line-through}
+.guia-amanha{background:#faf5ec;border:1px dashed var(--line);border-radius:14px;padding:11px 13px;line-height:1.5}
+.aviso-ritmo{background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:11px 13px;line-height:1.5}
+.lap-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#faf5ec;border:1px solid var(--line);
+  border-radius:14px;padding:11px 12px;margin:8px 0}
+.lap-item .nome{flex:1 1 150px;line-height:1.4}
+.lap-item button{padding:9px 12px;border-radius:999px;font-weight:800}
+.lap-saiu{background:var(--jade);color:#fff}.lap-escapa{background:#fff;color:var(--red2);border:1px solid var(--red2)}
+.lap-item button:disabled{opacity:.45}
+.chip{display:inline-block;background:#e7f0ec;border:1px solid #cfe0d8;border-radius:999px;
+  padding:1px 9px;font-size:12px;font-weight:800;color:var(--jade);margin-left:6px;vertical-align:2px}
+.chip.volta{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.btn-trava{background:#fff;color:var(--red2);border:1px solid var(--red2);border-radius:999px;
+  padding:9px 14px;font-weight:800;margin-top:10px}
+.revisao-extra{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.5}
+.lista-dias>summary{cursor:pointer;font-weight:800;font-size:17px;padding:4px 0;list-style:none}
+.lista-dias>summary::-webkit-details-marker{display:none}
+
+
 
 </style>
 </head>
@@ -159,7 +205,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 3.9 · 🎯 Estudos: seu plano até o HSK 1 + nuvem que une sem apagar 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.0 · 📅 Guia do dia + plano vivo que se adapta a você 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -191,6 +237,11 @@ var DATA={"words": [{"zh": "我", "pinyin": "wǒ", "pt": "eu", "hsk": 1, "tema":
 var S=JSON.parse(localStorage.getItem('meuChines')||'{}');
 S.done=S.done||{};S.fav=S.fav||{};S.known=S.known||{};S.notes=S.notes||[];S.custom=S.custom||[];S.wordStatus=S.wordStatus||{};S.dicasMinhas=S.dicasMinhas||[];
 S.planChecks=Array.isArray(S.planChecks)?S.planChecks:(S.planChecks&&typeof S.planChecks==='object'?Object.keys(S.planChecks).filter(function(k){return S.planChecks[k]}):[]);
+S.planDays=Array.isArray(S.planDays)?S.planDays:(S.planDays&&typeof S.planDays==='object'?Object.keys(S.planDays).filter(function(k){return S.planDays[k]}):[]);
+S.planTaskChecks=Array.isArray(S.planTaskChecks)?S.planTaskChecks:(S.planTaskChecks&&typeof S.planTaskChecks==='object'?Object.keys(S.planTaskChecks).filter(function(k){return S.planTaskChecks[k]}):[]);
+S.planItems=(S.planItems&&typeof S.planItems==='object'&&!Array.isArray(S.planItems))?S.planItems:{};
+S.planItemEvents=Array.isArray(S.planItemEvents)?S.planItemEvents:[];
+S.planTravas=Array.isArray(S.planTravas)?S.planTravas:[];
 var tab='inicio',openLesson=null,openWord=null,query='',filterHsk='todos',flashIdx=0,flashShow=false;
 var ytAtual=null,ytMsg='';
 function save(){localStorage.setItem('meuChines',JSON.stringify(S));if(window.fbSave)window.fbSave(S)}
@@ -301,6 +352,10 @@ function unirEstados(local,nuvem){
   }
   if('planChecks' in aa)aa.planChecks=normPlan(aa.planChecks);
   if('planChecks' in bb)bb.planChecks=normPlan(bb.planChecks);
+  if('planDays' in aa)aa.planDays=normPlan(aa.planDays);
+  if('planDays' in bb)bb.planDays=normPlan(bb.planDays);
+  if('planTaskChecks' in aa)aa.planTaskChecks=normPlan(aa.planTaskChecks);
+  if('planTaskChecks' in bb)bb.planTaskChecks=normPlan(bb.planTaskChecks);
   return unirValores(aa,bb,'');
 }
 window.unirEstados=unirEstados;
@@ -312,6 +367,11 @@ function garantirCamposEstado(s){
   s.notes=Array.isArray(s.notes)?s.notes:[];s.custom=Array.isArray(s.custom)?s.custom:[];
   s.dicasMinhas=Array.isArray(s.dicasMinhas)?s.dicasMinhas:[];
   s.planChecks=Array.isArray(s.planChecks)?s.planChecks:[];
+  s.planDays=Array.isArray(s.planDays)?s.planDays:[];
+  s.planTaskChecks=Array.isArray(s.planTaskChecks)?s.planTaskChecks:[];
+  s.planItems=(s.planItems&&typeof s.planItems==='object'&&!Array.isArray(s.planItems))?s.planItems:{};
+  s.planItemEvents=Array.isArray(s.planItemEvents)?s.planItemEvents:[];
+  s.planTravas=Array.isArray(s.planTravas)?s.planTravas:[];
   s.provinhas=Array.isArray(s.provinhas)?s.provinhas:[];s.provasFinais=s.provasFinais||{};
   s.hskAbertos=s.hskAbertos||{};s.days=Array.isArray(s.days)?s.days:[];
   s.treino=s.treino||{};s.videos=Array.isArray(s.videos)?s.videos:[];
@@ -526,72 +586,355 @@ function planCheckToggle(id,marcado){
   if(!marcado&&i>=0)S.planChecks.splice(i,1);
   save();render();
 }
+/* ===== 📅 Plano dia a dia (4.0) =====
+   Conteúdo datado embutido (21/12/2026–31/01/2027 + semanas até a
+   prova HSK 1 em 07/03/2027). Caixinha de cada dia vive em
+   S.planDays e sincroniza por união, igual aos marcos. */
+var PLANO_DIA_A_DIA={"m":"Regra de ouro: o que já saiu reconhecido não se retreina. Dia normal 15 min (5 revisão espaçada + 5 lição nova das 19h + 5 frase sua/gravar) + lapidação curtinha à noite em rodízio A/B/C. Domingo só revisão leve e provinha. Revisão espaçada 1/3/7/30 dias: passou, aposenta; escapou, volta um degrau.","d":[["2026-12-21","21/12","segunda","Lição 13 — Clima de hoje",["🌅 Manhã — revisão (15 min): ouvir e repetir Lição 12 (gostar/lazer) e a frase Jīntiān wǒ xiūxi, wǒ xǐhuan kàn Zhōngguó jù. Só o que escapar; o firme não retreina.","🌙 19h — Lição 13 nova (Clima de hoje): ouvir cada frase 2x e repetir lendo o pinyin: jīntiān hěn rè 今天很热 — hoje está muito quente; xià yǔ le 下雨了 — choveu / está chovendo; wǒ pà lěng 我怕冷 — eu tenho medo de frio; fēng hěn dà 风很大 — o vento está forte; míngtiān tiānqì zěnmeyàng 明天天气怎么样 — como vai estar o tempo amanhã.","✍️ Treininho: 5 caracteres — 人 rén, 我 wǒ, 你 nǐ, 好 hǎo, 三 sān (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān hěn rè, wǒ xiǎng hē shuǐ” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2026-12-22","22/12","terça","Lição 14 — No restaurante",["🌅 Manhã — revisão (15 min): ouvir e repetir Lição 13 (Clima de hoje). Só o que escapar; o firme não retreina.","🌙 19h — Lição 14 nova (No restaurante): ouvir cada frase 2x e repetir lendo o pinyin: wǒ xiǎng hē chá 我想喝茶 — eu quero beber chá; bù yào là 不要辣 — sem pimenta, por favor; zhège hěn hǎochī 这个很好吃 — esse é muito gostoso; mǎidān 买单 — a conta, por favor; wǒ chī bǎo le 我吃饱了 — já estou satisfeita.","✍️ Treininho: 5 caracteres — 谢 xiè, 水 shuǐ, 早 zǎo, 天 tiān, 家 jiā (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ xiǎng hē chá, bù yào là” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2026-12-23","23/12","quarta","Lição 15 — Em casa, de férias",["🌅 Manhã — revisão (15 min): ouvir e repetir Lição 14 (No restaurante). Só o que escapar; o firme não retreina.","🌙 19h — Lição 15 nova (Em casa, de férias): ouvir cada frase 2x e repetir lendo o pinyin: wǒ zài jiā xiūxi 我在家休息 — estou descansando em casa; wǒ kàn shū 我看书 — eu leio livro; wǒ hé wǒ de gǒu wán 我和我的狗玩 — brinco com meu cachorro; jīntiān bù shàngbān 今天不上班 — hoje não trabalho; wǒ hěn kāixīn 我很开心 — estou muito feliz.","✍️ Treininho: 5 caracteres — 中 zhōng, 国 guó, 爱 ài, 书 shū, 休 xiū (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān bù shàngbān, wǒ zài jiā xiūxi” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2026-12-24","24/12","quinta","Lição 16 — Natal e desejos",["🌅 Manhã — revisão (15 min): ouvir e repetir Lição 15 (Em casa, de férias), Lição 13 (Clima de hoje). Só o que escapar; o firme não retreina.","🌙 19h — Lição 16 nova (Natal e desejos): ouvir cada frase 2x e repetir lendo o pinyin: Shèngdàn kuàilè 圣诞快乐 — Feliz Natal; xīnnián kuàilè 新年快乐 — Feliz Ano Novo; wǒ ài wǒ de jiārén 我爱我的家人 — amo minha família; zhù nǐ jiànkāng 祝你健康 — te desejo saúde; míngnián jiàn 明年见 — até ano que vem.","✍️ Treininho: 5 caracteres — 大 dà, 小 xiǎo, 上 shàng, 下 xià, 日 rì (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “Shèngdàn kuàilè, wǒ ài wǒ de jiārén” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2026-12-25","25/12","sexta","Natal — só ouvir, se tiver vontade",["🎧 Só se tiver vontade: ouvir 1 vez o áudio da Lição 16 (Shèngdàn kuàilè) e 1 dorama curtinho. Sem gravar, sem caracteres, sem cobrança."]],["2026-12-26","26/12","sábado","Lição 17 — Cores e tamanhos na loja",["🌅 Manhã — revisão (15 min): ouvir e repetir Lição 15 (Em casa, de férias). Só o que escapar; o firme não retreina.","🌙 19h — Lição 17 nova (Cores e tamanhos na loja): ouvir cada frase 2x e repetir lendo o pinyin: hóngsè 红色 — vermelho; lánsè 蓝色 — azul; zhège tài dà le 这个太大了 — esse está grande demais; yǒu xiǎo de ma 有小的吗 — tem um menor?; wǒ xǐhuan zhège yánsè 我喜欢这个颜色 — gosto dessa cor.","✍️ Treininho: 5 caracteres — 月 yuè, 山 shān, 木 mù, 口 kǒu, 女 nǚ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ xǐhuan lánsè, yǒu xiǎo de ma” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2026-12-27","27/12","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 子 zǐ, 心 xīn, 手 shǒu, 目 mù, 耳 ěr (escrever 3x cada falando o som)."]],["2026-12-28","28/12","segunda","Gravação juntando as frases do intensivão",["🌅 Manhã (15 min): ouvir as lições 13–17 e escolher suas 6 frases preferidas.","🎙️ 19h: gravar juntando as 6 frases numa gravação só, sem pressa — é a prova do intensivão.","✍️ Treininho: 5 caracteres — 茶 chá, 饭 fàn, 店 diàn, 院 yuàn, 校 xiào (3x cada falando o som).","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2026-12-29","29/12","terça","Lição 18 — Transporte",["🎧 Começo (5 min): revisão espaçada — Lição 17 (Cores e tamanhos na loja), Lição 14 (No restaurante), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 18 nova (Transporte): ouvir cada frase 2x e repetir lendo o pinyin: zěnme qù 怎么去 — como eu vou / como chega; wǒ zuò chē 我坐车 — eu vou de carro/ônibus; chēzhàn zài nǎlǐ 车站在哪里 — onde fica a estação; wǒ qù yīyuàn 我去医院 — eu vou ao hospital; kuài dào le 快到了 — já está chegando.","✍️ Treininho: 5 caracteres — 热 rè, 冷 lěng, 雨 yǔ, 风 fēng, 云 yún (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “chēzhàn zài nǎlǐ, zěnme qù” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2026-12-30","30/12","quarta","Lição 19 — Horas do dia",["🎧 Começo (5 min): revisão espaçada — Lição 18 (Transporte), Lição 15 (Em casa, de férias), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 19 nova (Horas do dia): ouvir cada frase 2x e repetir lendo o pinyin: xiànzài jǐ diǎn 现在几点 — que horas são agora; wǒ qī diǎn qǐchuáng 我七点起床 — acordo às sete; wǒ shí diǎn shuìjiào 我十点睡觉 — durmo às dez; zhōngwǔ 中午 — meio-dia; wǎnshang 晚上 — à noite.","✍️ Treininho: 5 caracteres — 红 hóng, 蓝 lán, 白 bái, 黑 hēi, 绿 lǜ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ qī diǎn qǐchuáng, shí diǎn shuìjiào” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2026-12-31","31/12","quinta","Lição 20 — Planos pro ano novo",["🎧 Começo (5 min): revisão espaçada — Lição 19 (Horas do dia), Lição 16 (Natal e desejos), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 20 nova (Planos pro ano novo): ouvir cada frase 2x e repetir lendo o pinyin: wǒ xiǎng xué Zhōngwén 我想学中文 — quero aprender chinês; míngnián wǒ xiǎng qù Zhōngguó 明年我想去中国 — ano que vem quero ir à China; wǒ yào duō liànxí 我要多练习 — vou praticar mais; wǒ bù pà 我不怕 — eu não tenho medo; wǒ néng zuòdào 我能做到 — eu consigo.","✍️ Treininho: 5 caracteres — 车 chē, 路 lù, 站 zhàn, 门 mén, 房 fáng (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “míngnián wǒ xiǎng qù Zhōngguó, wǒ néng zuòdào” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-01","01/01","sexta","Lição 21 — Pessoas e pronomes",["🎧 Começo (5 min): revisão espaçada — Lição 20 (Planos pro ano novo), Lição 18 (Transporte), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 21 nova (Pessoas e pronomes): ouvir cada frase 2x e repetir lendo o pinyin: tā shì wǒ péngyou 他是我朋友 — ele é meu amigo; tā hěn hǎo 她很好 — ela é muito boa; wǒmen yìqǐ qù 我们一起去 — vamos juntos; nǐmen hǎo ma 你们好吗 — vocês estão bem?; tāmen zài nǎlǐ 他们在哪里 — onde eles estão.","✍️ Treininho: 5 caracteres — 人 rén, 我 wǒ, 你 nǐ, 好 hǎo, 三 sān (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “tā shì wǒ péngyou, wǒmen yìqǐ qù” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-02","02/01","sábado","Lição 22 — Verbos do dia a dia 1",["🎧 Começo (5 min): revisão espaçada — Lição 21 (Pessoas e pronomes), Lição 19 (Horas do dia), Lição 17 (Cores e tamanhos na loja), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 22 nova (Verbos do dia a dia 1): ouvir cada frase 2x e repetir lendo o pinyin: wǒ chī fàn 我吃饭 — eu como (arroz/refeição); wǒ hē shuǐ 我喝水 — eu bebo água; wǒ kàn diànshì 我看电视 — eu assisto TV; wǒ tīng yīnyuè 我听音乐 — eu ouço música; wǒ xiě zì 我写字 — eu escrevo caracteres.","✍️ Treininho: 5 caracteres — 谢 xiè, 水 shuǐ, 早 zǎo, 天 tiān, 家 jiā (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ kàn diànshì, tīng yīnyuè” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-03","03/01","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 中 zhōng, 国 guó, 爱 ài, 书 shū, 休 xiū (escrever 3x cada falando o som)."]],["2027-01-04","04/01","segunda","Lição 23 — Verbos do dia a dia 2",["🎧 Começo (5 min): revisão espaçada — Lição 21 (Pessoas e pronomes), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 23 nova (Verbos do dia a dia 2): ouvir cada frase 2x e repetir lendo o pinyin: wǒ mǎi dōngxi 我买东西 — eu compro coisas; wǒ zuò fàn 我做饭 — eu cozinho; wǒ xǐ yīfu 我洗衣服 — eu lavo roupa; wǒ dǎ diànhuà 我打电话 — eu telefono; wǒ shuìjiào 我睡觉 — eu durmo.","✍️ Treininho: 5 caracteres — 大 dà, 小 xiǎo, 上 shàng, 下 xià, 日 rì (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān wǒ zuò fàn, xǐ yīfu” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-05","05/01","terça","Lição 24 — Perguntas com ma e ne",["🎧 Começo (5 min): revisão espaçada — Lição 23 (Verbos do dia a dia 2), Lição 22 (Verbos do dia a dia 1), Lição 18 (Transporte), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 24 nova (Perguntas com ma e ne): ouvir cada frase 2x e repetir lendo o pinyin: nǐ hǎo ma 你好吗 — você está bem?; nǐ ne 你呢 — e você?; zhège guì ma 这个贵吗 — esse é caro?; nǐ qù ma 你去吗 — você vai?; tā lái ma 他来吗 — ele vem?.","✍️ Treininho: 5 caracteres — 月 yuè, 山 shān, 木 mù, 口 kǒu, 女 nǚ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “nǐ qù ma, tā lái ma” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-06","06/01","quarta","Lição 25 — Passado com le",["🎧 Começo (5 min): revisão espaçada — Lição 24 (Perguntas com ma e ne), Lição 19 (Horas do dia), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 25 nova (Passado com le): ouvir cada frase 2x e repetir lendo o pinyin: wǒ chī le 我吃了 — eu já comi; wǒ qù le 我去了 — eu fui; wǒ mǎi le 我买了 — eu comprei; wǒ kàn le 我看了 — eu assisti/vi; tā lái le 他来了 — ele chegou.","✍️ Treininho: 5 caracteres — 子 zǐ, 心 xīn, 手 shǒu, 目 mù, 耳 ěr (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ chī le, wǒ kàn le Zhōngguó jù” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-07","07/01","quinta","Lição 26 — Classificadores gè e běn",["🎧 Começo (5 min): revisão espaçada — Lição 25 (Passado com le), Lição 23 (Verbos do dia a dia 2), Lição 20 (Planos pro ano novo), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 26 nova (Classificadores gè e běn): ouvir cada frase 2x e repetir lendo o pinyin: yí gè rén 一个人 — uma pessoa; sān gè péngyou 三个朋友 — três amigos; yì běn shū 一本书 — um livro; liǎng běn shū 两本书 — dois livros; zhè gè 这个 — este.","✍️ Treininho: 5 caracteres — 茶 chá, 饭 fàn, 店 diàn, 院 yuàn, 校 xiào (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ yǒu sān běn shū” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-08","08/01","sexta","Lição 27 — Lugares da cidade",["🎧 Começo (5 min): revisão espaçada — Lição 26 (Classificadores gè e běn), Lição 24 (Perguntas com ma e ne), Lição 21 (Pessoas e pronomes), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 27 nova (Lugares da cidade): ouvir cada frase 2x e repetir lendo o pinyin: shāngdiàn 商店 — loja; yīyuàn 医院 — hospital; xuéxiào 学校 — escola; fàndiàn 饭店 — restaurante; jiā 家 — casa.","✍️ Treininho: 5 caracteres — 热 rè, 冷 lěng, 雨 yǔ, 风 fēng, 云 yún (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “shāngdiàn zài nǎlǐ, yīyuàn zài nǎlǐ” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-09","09/01","sábado","Lição 28 — Trabalho e hospital",["🎧 Começo (5 min): revisão espaçada — Lição 27 (Lugares da cidade), Lição 25 (Passado com le), Lição 22 (Verbos do dia a dia 1), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 28 nova (Trabalho e hospital): ouvir cada frase 2x e repetir lendo o pinyin: wǒ shì hùshi 我是护士 — eu sou enfermeira; wǒ zài yīyuàn gōngzuò 我在医院工作 — trabalho no hospital; jīntiān hěn máng 今天很忙 — hoje está corrido; wǒ hěn lèi 我很累 — estou muito cansada; wǒ xiàbān le 我下班了 — saí do trabalho.","✍️ Treininho: 5 caracteres — 红 hóng, 蓝 lán, 白 bái, 黑 hēi, 绿 lǜ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ shì hùshi, wǒ zài yīyuàn gōngzuò” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-10","10/01","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 车 chē, 路 lù, 站 zhàn, 门 mén, 房 fáng (escrever 3x cada falando o som)."]],["2027-01-11","11/01","segunda","Lição 29 — Saúde e corpo",["🎧 Começo (5 min): revisão espaçada — Lição 27 (Lugares da cidade), Lição 23 (Verbos do dia a dia 2), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 29 nova (Saúde e corpo): ouvir cada frase 2x e repetir lendo o pinyin: wǒ tóu téng 我头疼 — estou com dor de cabeça; wǒ bù shūfu 我不舒服 — não estou bem; wǒ xūyào xiūxi 我需要休息 — preciso descansar; nǐ shūfu ma 你舒服吗 — você está bem/confortável?; wǒ hǎo duō le 我好多了 — estou bem melhor.","✍️ Treininho: 5 caracteres — 人 rén, 我 wǒ, 你 nǐ, 好 hǎo, 三 sān (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ bù shūfu, wǒ xūyào xiūxi” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-12","12/01","terça","Lição 30 — Números e dinheiro",["🎧 Começo (5 min): revisão espaçada — Lição 29 (Saúde e corpo), Lição 28 (Trabalho e hospital), Lição 24 (Perguntas com ma e ne), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 30 nova (Números e dinheiro): ouvir cada frase 2x e repetir lendo o pinyin: duōshao qián 多少钱 — quanto custa; sānshí kuài 三十块 — trinta yuans/reais; tài guì le 太贵了 — está caro demais; piányi yìdiǎn 便宜一点 — um pouco mais barato; wǒ yào zhège 我要这个 — eu quero este.","✍️ Treininho: 5 caracteres — 谢 xiè, 水 shuǐ, 早 zǎo, 天 tiān, 家 jiā (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “duōshao qián, piányi yìdiǎn kěyǐ ma” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-13","13/01","quarta","Lição 31 — Família em camadas 1",["🎧 Começo (5 min): revisão espaçada — Lição 30 (Números e dinheiro), Lição 25 (Passado com le), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 31 nova (Família em camadas 1): ouvir cada frase 2x e repetir lendo o pinyin: wǒ bàba 我爸爸 — meu pai; wǒ māma 我妈妈 — minha mãe; wǒ gēge 我哥哥 — meu irmão mais velho; wǒ jiějie 我姐姐 — minha irmã mais velha; wǒ ài wǒ de jiā 我爱我的家 — amo minha casa/família.","✍️ Treininho: 5 caracteres — 中 zhōng, 国 guó, 爱 ài, 书 shū, 休 xiū (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ ài wǒ de jiā” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-14","14/01","quinta","Lição 32 — Família em camadas 2",["🎧 Começo (5 min): revisão espaçada — Lição 31 (Família em camadas 1), Lição 29 (Saúde e corpo), Lição 26 (Classificadores gè e běn), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 32 nova (Família em camadas 2): ouvir cada frase 2x e repetir lendo o pinyin: wǒ dìdi 我弟弟 — meu irmão mais novo; wǒ mèimei 我妹妹 — minha irmã mais nova; wǒ zhàngfu 我丈夫 — meu marido; wǒ jiā yǒu sì gè rén 我家有四个人 — minha família tem quatro pessoas; tā shì wǒ zhàngfu 他是我丈夫 — ele é meu marido.","✍️ Treininho: 5 caracteres — 大 dà, 小 xiǎo, 上 shàng, 下 xià, 日 rì (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “tā shì wǒ zhàngfu, wǒ jiā yǒu sì gè rén” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-15","15/01","sexta","Lição 33 — Tempo: ontem, hoje, amanhã",["🎧 Começo (5 min): revisão espaçada — Lição 32 (Família em camadas 2), Lição 30 (Números e dinheiro), Lição 27 (Lugares da cidade), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 33 nova (Tempo: ontem, hoje, amanhã): ouvir cada frase 2x e repetir lendo o pinyin: zuótiān 昨天 — ontem; jīntiān 今天 — hoje; míngtiān 明天 — amanhã; jīntiān xīngqī jǐ 今天星期几 — que dia da semana é hoje; míngtiān jiàn 明天见 — até amanhã.","✍️ Treininho: 5 caracteres — 月 yuè, 山 shān, 木 mù, 口 kǒu, 女 nǚ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “zuótiān wǒ xiūxi, míngtiān wǒ shàngbān” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-16","16/01","sábado","Lição 34 — Gostar e querer",["🎧 Começo (5 min): revisão espaçada — Lição 33 (Tempo: ontem, hoje, amanhã), Lição 31 (Família em camadas 1), Lição 28 (Trabalho e hospital), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 34 nova (Gostar e querer): ouvir cada frase 2x e repetir lendo o pinyin: wǒ xǐhuan kàn Zhōngguó jù 我喜欢看中国剧 — gosto de dorama chinês; wǒ xiǎng hē chá 我想喝茶 — quero beber chá; wǒ yào zhège 我要这个 — eu quero este; wǒ bù xǐhuan 我不喜欢 — eu não gosto; nǐ xǐhuan ma 你喜欢吗 — você gosta?.","✍️ Treininho: 5 caracteres — 子 zǐ, 心 xīn, 手 shǒu, 目 mù, 耳 ěr (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ xǐhuan kàn Zhōngguó jù” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-17","17/01","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 茶 chá, 饭 fàn, 店 diàn, 院 yuàn, 校 xiào (escrever 3x cada falando o som)."]],["2027-01-18","18/01","segunda","Lição 35 — Pedir ajuda",["🎧 Começo (5 min): revisão espaçada — Lição 33 (Tempo: ontem, hoje, amanhã), Lição 29 (Saúde e corpo), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 35 nova (Pedir ajuda): ouvir cada frase 2x e repetir lendo o pinyin: qǐng bāng wǒ 请帮我 — me ajuda, por favor; wǒ tīng bù dǒng 我听不懂 — não entendi ouvindo; qǐng màn yìdiǎn shuō 请慢一点说 — fala mais devagar, por favor; wǒ bù zhīdào 我不知道 — eu não sei; xièxie nǐ 谢谢你 — obrigada.","✍️ Treininho: 5 caracteres — 热 rè, 冷 lěng, 雨 yǔ, 风 fēng, 云 yún (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “qǐng màn yìdiǎn shuō, wǒ tīng bù dǒng” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-19","19/01","terça","Lição 36 — Onde fica",["🎧 Começo (5 min): revisão espaçada — Lição 35 (Pedir ajuda), Lição 34 (Gostar e querer), Lição 30 (Números e dinheiro), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 36 nova (Onde fica): ouvir cada frase 2x e repetir lendo o pinyin: cèsuǒ zài nǎlǐ 厕所在哪里 — onde fica o banheiro; shāngdiàn zài nǎlǐ 商店在哪里 — onde fica a loja; wǒ huí jiā 我回家 — eu volto pra casa; nǐ qù nǎlǐ 你去哪里 — onde você vai; zài zhèlǐ 在这里 — é aqui.","✍️ Treininho: 5 caracteres — 红 hóng, 蓝 lán, 白 bái, 黑 hēi, 绿 lǜ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “cèsuǒ zài nǎlǐ” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-20","20/01","quarta","Lição 37 — Comida que ela gosta",["🎧 Começo (5 min): revisão espaçada — Lição 36 (Onde fica), Lição 31 (Família em camadas 1), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 37 nova (Comida que ela gosta): ouvir cada frase 2x e repetir lendo o pinyin: wǒ xǐhuan chī mǐfàn 我喜欢吃米饭 — gosto de comer arroz; zhège hěn hǎochī 这个很好吃 — esse é muito gostoso; wǒ bù chī là 我不吃辣 — não como pimenta; wǒ hē chá 我喝茶 — eu bebo chá; wǒ chī bǎo le 我吃饱了 — já estou satisfeita.","✍️ Treininho: 5 caracteres — 车 chē, 路 lù, 站 zhàn, 门 mén, 房 fáng (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ xǐhuan chī mǐfàn, zhège hěn hǎochī” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-21","21/01","quinta","Lição 38 — Dorama e lazer",["🎧 Começo (5 min): revisão espaçada — Lição 37 (Comida que ela gosta), Lição 35 (Pedir ajuda), Lição 32 (Família em camadas 2), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 38 nova (Dorama e lazer): ouvir cada frase 2x e repetir lendo o pinyin: wǒ xǐhuan kàn Zhōngguó jù 我喜欢看中国剧 — gosto de dorama chinês; wǒ tīng yīnyuè 我听音乐 — ouço música; wǒ dú shū 我读书 — leio livro; wǒ ài wǒ de gǒu 我爱我的狗 — amo meu cachorro; wǒ xiǎng xiūxi 我想休息 — quero descansar.","✍️ Treininho: 5 caracteres — 人 rén, 我 wǒ, 你 nǐ, 好 hǎo, 三 sān (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān wǒ xiūxi, wǒ xǐhuan kàn Zhōngguó jù” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-22","22/01","sexta","Lição 39 — Apresentação completa",["🎧 Começo (5 min): revisão espaçada — Lição 38 (Dorama e lazer), Lição 36 (Onde fica), Lição 33 (Tempo: ontem, hoje, amanhã), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 39 nova (Apresentação completa): ouvir cada frase 2x e repetir lendo o pinyin: wǒ jiào Fānghuá 我叫芳华 — me chamo Fānghuá; wǒ shì Bāxī rén 我是巴西人 — sou brasileira; wǒ shì hùshi 我是护士 — sou enfermeira; wǒ xué Zhōngwén 我学中文 — estudo chinês; hěn gāoxìng rènshi nǐ 很高兴认识你 — prazer em te conhecer.","✍️ Treininho: 5 caracteres — 谢 xiè, 水 shuǐ, 早 zǎo, 天 tiān, 家 jiā (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ jiào Fānghuá, wǒ shì Bāxī rén, wǒ xué Zhōngwén” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-23","23/01","sábado","Lição 40 — Revisão de frases de loja",["🎧 Começo (5 min): revisão espaçada — Lição 39 (Apresentação completa), Lição 37 (Comida que ela gosta), Lição 34 (Gostar e querer), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 40 nova (Revisão de frases de loja): ouvir cada frase 2x e repetir lendo o pinyin: zhège duōshao qián 这个多少钱 — quanto custa este; tài guì le 太贵了 — caro demais; piányi yìdiǎn kěyǐ ma 便宜一点可以吗 — pode mais barato?; wǒ yào zhège 我要这个 — quero este; xièxie la 谢谢啦 — obrigada (carinhoso).","✍️ Treininho: 5 caracteres — 中 zhōng, 国 guó, 爱 ài, 书 shū, 休 xiū (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ yào zhège, duōshao qián” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-24","24/01","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 大 dà, 小 xiǎo, 上 shàng, 下 xià, 日 rì (escrever 3x cada falando o som)."]],["2027-01-25","25/01","segunda","Lição 41 — Dias da semana",["🎧 Começo (5 min): revisão espaçada — Lição 39 (Apresentação completa), Lição 35 (Pedir ajuda), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 41 nova (Dias da semana): ouvir cada frase 2x e repetir lendo o pinyin: xīngqī yī 星期一 — segunda-feira; xīngqī sān 星期三 — quarta-feira; xīngqī liù 星期六 — sábado; xīngqī tiān 星期天 — domingo; jīntiān xīngqī jǐ 今天星期几 — que dia é hoje.","✍️ Treininho: 5 caracteres — 月 yuè, 山 shān, 木 mù, 口 kǒu, 女 nǚ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān xīngqī jǐ” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-26","26/01","terça","Lição 42 — Meses e datas",["🎧 Começo (5 min): revisão espaçada — Lição 41 (Dias da semana), Lição 40 (Revisão de frases de loja), Lição 36 (Onde fica), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 42 nova (Meses e datas): ouvir cada frase 2x e repetir lendo o pinyin: yī yuè 一月 — janeiro; èr yuè 二月 — fevereiro; jīntiān jǐ hào 今天几号 — que dia do mês é hoje; wǒ de shēngrì 我的生日 — meu aniversário; míngnián 明年 — ano que vem.","✍️ Treininho: 5 caracteres — 子 zǐ, 心 xīn, 手 shǒu, 目 mù, 耳 ěr (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “jīntiān jǐ hào” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-27","27/01","quarta","Lição 43 — Aqui, ali, lá",["🎧 Começo (5 min): revisão espaçada — Lição 42 (Meses e datas), Lição 37 (Comida que ela gosta), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 43 nova (Aqui, ali, lá): ouvir cada frase 2x e repetir lendo o pinyin: zhèlǐ 这里 — aqui; nàlǐ 那里 — ali/lá; zài zhèlǐ 在这里 — é aqui; zài nàlǐ 在那里 — é lá; tā zài nǎlǐ 他在哪里 — onde ele está.","✍️ Treininho: 5 caracteres — 茶 chá, 饭 fàn, 店 diàn, 院 yuàn, 校 xiào (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “tā zài nǎlǐ, zài zhèlǐ” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-28","28/01","quinta","Lição 44 — Muito, pouco, mais",["🎧 Começo (5 min): revisão espaçada — Lição 43 (Aqui, ali, lá), Lição 41 (Dias da semana), Lição 38 (Dorama e lazer), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 44 nova (Muito, pouco, mais): ouvir cada frase 2x e repetir lendo o pinyin: hěn hǎo 很好 — muito bom; hěn duō 很多 — muito/muitos; hěn shǎo 很少 — pouco/poucos; zài lái yí gè 再来一个 — mais um, por favor; gòu le 够了 — já chega / é suficiente.","✍️ Treininho: 5 caracteres — 热 rè, 冷 lěng, 雨 yǔ, 风 fēng, 云 yún (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “zài lái yí gè, xièxie” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada C, máx. 4 itens, curtinha): o que escapou na gravação mais recente + Zhōngguó jù 中国剧 inteirinho (confirmar espaçado)."]],["2027-01-29","29/01","sexta","Lição 45 — Posso, consigo, quero",["🎧 Começo (5 min): revisão espaçada — Lição 44 (Muito, pouco, mais), Lição 42 (Meses e datas), Lição 39 (Apresentação completa), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 45 nova (Posso, consigo, quero): ouvir cada frase 2x e repetir lendo o pinyin: wǒ kěyǐ 我可以 — eu posso; wǒ huì shuō yìdiǎn 我会说一点 — sei falar um pouquinho; wǒ xiǎng xué 我想学 — quero aprender; wǒ bù huì 我不会 — eu não sei fazer; mànmàn lái 慢慢来 — devagar, com calma.","✍️ Treininho: 5 caracteres — 红 hóng, 蓝 lán, 白 bái, 黑 hēi, 绿 lǜ (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “wǒ huì shuō yìdiǎn Zhōngwén” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada A, máx. 4 itens, curtinha): cèsuǒ zài nǎlǐ 厕所在哪里 (ponte tsê-suó tsai ná-li, mão na frente da boca sentindo o sopro do c) + duōshao qián 多少钱 inteirinho."]],["2027-01-30","30/01","sábado","Lição 46 — Fechando janeiro: conversa inteira",["🎧 Começo (5 min): revisão espaçada — Lição 45 (Posso, consigo, quero), Lição 43 (Aqui, ali, lá), Lição 40 (Revisão de frases de loja), ouvir e repetir 2x cada frase que escapar.","🌙 19h — Lição 46 nova (Fechando janeiro: conversa inteira): ouvir cada frase 2x e repetir lendo o pinyin: nǐ hǎo, wǒ jiào Fānghuá 你好，我叫芳华 — olá, me chamo Fānghuá; wǒ shì Bāxī rén, wǒ shì hùshi 我是巴西人，我是护士 — sou brasileira, sou enfermeira; wǒ xué Zhōngwén 我学中文 — estudo chinês; wǒ xǐhuan kàn Zhōngguó jù 我喜欢看中国剧 — gosto de dorama chinês; hěn gāoxìng rènshi nǐ 很高兴认识你 — prazer em te conhecer.","✍️ Treininho: 5 caracteres — 车 chē, 路 lù, 站 zhàn, 门 mén, 房 fáng (escrever 3x cada falando o som; extra opcional: digitar no teclado chinês).","🎙️ Gravar 1 frase sua: “nǐ hǎo, wǒ jiào Fānghuá, wǒ xué Zhōngwén” — mandar pra Muse conferir.","🌙 Lapidação da noite (rodada B, máx. 4 itens, curtinha): rén 人 → rán → ránhòu 然后 (a aberto, tom subindo) + yīnyuè 音乐 (biquinho no yuè)."]],["2027-01-31","31/01","domingo","Domingo leve — revisão + provinha",["🎧 Ouvir e repetir 10 min: as frases da semana, só as que escaparam (não retreinar as firmes).","📝 Provinha da semana no Boletim (regra da escola: passou encerra, uma recuperação).","✍️ Treininho leve: 5 caracteres de revisão — 人 rén, 我 wǒ, 你 nǐ, 好 hǎo, 三 sān (escrever 3x cada falando o som)."]]],"s":[["01–07/02/2027","Mini diálogos 1",["Seg–sáb 19h: 1 mini diálogo por dia (loja, restaurante, hospital, transporte, família, clima) — ouvir 2x, repetir os dois lados.","✍️ Treininho de 5 caracteres por dia, rodízio dos conjuntos do plano.","🎙️ Gravar 1 diálogo inteiro na sexta.","Domingo: revisão leve + provinha da semana."]],["08–14/02/2027","Mini diálogos 2 + shadowing de dorama",["Seg–sáb: diálogo novo + 5 min de shadowing (repetir junto com a cena do dorama, com pinyin).","✍️ 5 caracteres por dia; sábado: escrever 我爱你 e 芳华 sem olhar.","🎙️ Gravar a apresentação completa (Lição 39) na quarta.","Domingo: revisão leve + provinha."]],["15–21/02/2027","HSK 1 — fechar as 150 palavras",["Seg–sáb: varrer o Dicionário HSK 1, 25 palavras por dia, marcar “já sei” só nas que falar sem ler.","✍️ 5 caracteres por dia dos que ainda escapam.","🎙️ Gravar 6 frases juntando temas diferentes na sexta.","Domingo: revisão leve + provinha; conferir a barrinha de palavras."]],["22–28/02/2027","Reta final HSK 1",["Seg–sáb: só o que escapou nas provinhas + frases pra montar (menu ☰).","✍️ Treininho com nota: 5 caracteres por dia, vale a melhor nota.","🎙️ Gravação longa juntando 10 frases na sexta.","Domingo 28/02: prova do mês no Boletim."]],["01–07/03/2027","Semana da prova final HSK 1 🎯",["Seg–sex: revisão espaçada leve, sem palavra nova; lapidação só no que escapar.","✍️ 5 caracteres de revisão por dia.","Sábado: descanso e só ouvir os áudios das lições.","Domingo 07/03: prova final do HSK 1 no Boletim (meta ≥ 7, regra da escola)."]]]};
+
+function planHojeStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function planDataMais(data,n){var p=data.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));
+  return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)}
+function planFmt(data){return data.slice(8,10)+'/'+data.slice(5,7)}
+function planDia(data){for(var i=0;i<PLANO_DIA_A_DIA.d.length;i++)if(PLANO_DIA_A_DIA.d[i][0]===data)return PLANO_DIA_A_DIA.d[i];return null}
+function planFeito(data){return (S.planDays||[]).indexOf(data)>=0}
+/* Foco do plano vivo: o dia mais antigo ainda não feito. Dia que
+   passou sem marcar não vira cobrança — ele só vira o foco. */
+function planFoco(){var dias=PLANO_DIA_A_DIA.d;
+  for(var i=0;i<dias.length;i++)if(!planFeito(dias[i][0]))return dias[i];return null}
+function planEmpurrados(){var hoje=planHojeStr();
+  return PLANO_DIA_A_DIA.d.filter(function(d){return d[0]<hoje&&!planFeito(d[0])})}
+function planAvisoHTML(){
+  var foco=planFoco(),emp=planEmpurrados(),hoje=planHojeStr();
+  if(!foco)return '<div class="regra-ouro"><p style="margin:0">🎉 <b>Todos os 42 dias marcados!</b> '
+    +'Agora é a reta das semanas até a prova do HSK 1, em 07/03/2027.</p></div>';
+  if(emp.length)return '<div class="aviso-ritmo"><p style="margin:0">🌸 <b>Seu plano anda no seu ritmo — '
+    +'as datas são guia, não cobrança.</b> '+(emp.length===1?'Um dia ficou pra trás':emp.length+' dias ficaram pra trás')
+    +', então seu foco agora é <b>'+planFmt(foco[0])+'</b>. É só continuar dele, sem maratona pra “recuperar”.</p></div>';
+  if(foco[0]>hoje)return '<div class="regra-ouro"><p style="margin:0">✅ <b>Hoje já está feito — o foco avançou</b> '
+    +'pra <b>'+planFmt(foco[0])+'</b>. Se quiser parar por hoje, parou bem. 🌸</p></div>';
+  return '';
+}
+function planResumoDia(d){
+  var rotulos=[];
+  d[4].forEach(function(t){
+    if(t.indexOf('🌅')===0)rotulos.push('revisão de manhã');
+    else if(t.indexOf('🌙 19h')===0)rotulos.push('lição nova às 19h');
+    else if(t.indexOf('🌙 Lapidação')===0)rotulos.push('lapidação curtinha');
+    else if(t.indexOf('✍️')===0)rotulos.push('5 caracteres, 3x cada');
+    else if(t.indexOf('🎙️')===0)rotulos.push('gravar 1 frase sua');
+    else if(t.indexOf('🎧')===0)rotulos.push('só ouvir, leve');
+    else if(t.indexOf('📝')===0)rotulos.push('provinha da semana');
+  });
+  return d[3]+' · '+d[4].length+(d[4].length===1?' tarefa':' tarefas')
+    +(rotulos.length?': '+rotulos.join(', '):'')+'.';
+}
+function planTarefaId(data,i){return data+'#'+i}
+function planTarefasFeitas(d){return d[4].filter(function(t,i){
+  return (S.planTaskChecks||[]).indexOf(planTarefaId(d[0],i))>=0}).length}
+function planTravaDe(data){return (S.planTravas||[]).filter(function(t){return t.dia===data})[0]||null}
+function planTravasPara(data){return (S.planTravas||[]).filter(function(t){return t.revisao===data})}
+function revisaoExtraHTML(data){
+  var travas=planTravasPara(data);
+  if(!travas.length)return '';
+  return travas.map(function(t){
+    var d=planDia(t.dia);if(!d)return '';
+    return '<div class="revisao-extra">🔁 <b>Revisão extra — você travou em '+planFmt(t.dia)+':</b> '
+      +'ouvir e repetir de novo, sem pressa:<ul>'
+      +d[4].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  }).join('');
+}
+function travaBtnHTML(data){
+  var t=planTravaDe(data),seguinte=planDataMais(data,1);
+  return '<button type="button" class="btn-trava" data-trava-btn="'+data+'" '
+    +'onclick="planTravaToggle(\''+data+'\')">'
+    +(t?'🔁 Travado — entrou na revisão de '+planFmt(seguinte)+' (tocar pra desfazer)'
+       :'😖 Travei nisso hoje')+'</button>';
+}
+function guiaHTML(){
+  var foco=planFoco(),hoje=planHojeStr();
+  var h='<span class="estudos-selo" aria-hidden="true">芳<br>华</span>'
+   +'<p class="estudos-meta">Seu guia do dia · até o HSK 1 em 7 de março de 2027</p>';
+  if(!foco){
+    return h+'<h2>🎉 Plano dia a dia completo!</h2>'+planAvisoHTML()
+     +'<p class="mu">Os 42 dias estão marcados. Agora são as semanas de fevereiro até a prova — '
+     +'elas estão logo abaixo, depois da lista dos dias.</p>';
+  }
+  var titulo=foco[0]===hoje?'Hoje, '+foco[1]+' ('+foco[2]+') — faça nesta ordem'
+    :(foco[0]<hoje?'Seu foco, '+foco[1]+' ('+foco[2]+') — faça nesta ordem'
+                  :'Próximo foco, '+foco[1]+' ('+foco[2]+') — faça nesta ordem');
+  var feitas=planTarefasFeitas(foco),total=foco[4].length;
+  h+='<h2>📌 '+titulo+'</h2>'
+   +'<p style="margin:4px 0 10px"><b>'+esc(foco[3])+'</b></p>'
+   +planAvisoHTML()
+   +revisaoExtraHTML(foco[0])
+   +'<p style="margin:12px 0 2px"><b id="guiaCount">'+feitas+' de '+total+' tarefas</b>'
+   +' <span class="mu">— marque cada uma ao fazer; marcando todas, o dia fecha sozinho</span></p>'
+   +'<div class="progress" role="progressbar" aria-valuenow="'+feitas+'" aria-valuemin="0" aria-valuemax="'+total+'" aria-label="Tarefas do dia">'
+   +'<i id="guiaBar" style="width:'+(total?feitas/total*100:0)+'%"></i></div>'
+   +'<ol class="guia-tarefas">'
+   +foco[4].map(function(t,i){
+      var id=planTarefaId(foco[0],i),feita=(S.planTaskChecks||[]).indexOf(id)>=0;
+      return '<li><label class="guia-tarefa'+(feita?' feita':'')+'">'
+       +'<input type="checkbox" data-tarefa="'+id+'"'+(feita?' checked':'')
+       +' aria-label="Tarefa '+(i+1)+' do dia '+esc(foco[1])+'"'
+       +' onchange="planTaskToggle(\''+id+'\',this.checked,this)">'
+       +'<span class="guia-num" aria-hidden="true">'+(i+1)+'</span>'
+       +'<span class="guia-texto">'+esc(t)+'</span></label></li>';
+    }).join('')
+   +'</ol>'
+   +'<button type="button" onclick="planDayToggle(\''+foco[0]+'\',true)">✅ Fiz o dia todo — marcar '+foco[1]+' como feito</button> '
+   +travaBtnHTML(foco[0]);
+  var idx=PLANO_DIA_A_DIA.d.indexOf(foco),prox=PLANO_DIA_A_DIA.d[idx+1];
+  if(prox){
+    var rotulo=prox[0]===planDataMais(hoje,1)?'Amanhã':(foco[0]===hoje?'Amanhã':'Em seguida');
+    h+='<div class="guia-amanha" style="margin-top:14px">🌅 <b>'+rotulo+', '+prox[1]+' ('+prox[2]+'):</b> '
+     +esc(planResumoDia(prox))+'</div>';
+  }
+  return h;
+}
+/* ===== 🌙 Lapidação adaptativa =====
+   Saiu 2x seguidas aposenta e entra o próximo da fila; ainda escapa
+   agenda retorno em 2 dias. Eventos em S.planItemEvents unem por id
+   na nuvem e o estado é derivado deles; S.planItems guarda o retrato. */
+var LAP_ITENS=[
+ {id:'cesuo',nome:'cèsuǒ',hanzi:'厕所',dica:'o c com soprinho — “tsê-suó”'},
+ {id:'ran',nome:'rán → ránhòu',hanzi:'然后',dica:'a bem aberto, tom subindo'},
+ {id:'yinyue',nome:'yīnyuè',hanzi:'音乐',dica:'yuè com biquinho'},
+ {id:'qian',nome:'qián',hanzi:'钱',dica:'-ián fechando com n, tom subindo'},
+ {id:'duoshao-qian',nome:'duōshao qián',hanzi:'多少钱',dica:'inteirinho, sem travar no meio'},
+ {id:'ju',nome:'jù (Zhōngguó jù)',hanzi:'中国剧',dica:'“djü” com biquinho'},
+ {id:'mang',nome:'máng',hanzi:'忙',dica:'da fila, de leve'},
+ {id:'jia',nome:'jiā',hanzi:'家',dica:'da fila, de leve'},
+ {id:'xuexiao',nome:'xuéxiào',hanzi:'学校',dica:'da fila, de leve'},
+ {id:'tou-teng',nome:'tóu téng',hanzi:'头疼',dica:'da fila, de leve'},
+ {id:'re',nome:'rè',hanzi:'热',dica:'da fila, de leve'},
+ {id:'renshi',nome:'rènshi',hanzi:'认识',dica:'da fila, de leve'},
+ {id:'er',nome:'èr',hanzi:'二',dica:'da fila, de leve'},
+ {id:'qing-man-yidian-shuo',nome:'qǐng màn yìdiǎn shuō',hanzi:'请慢一点说',dica:'da fila, de leve'}
+];
+function planItemEstado(id){
+  var evs=(S.planItemEvents||[]).filter(function(e){return e.item===id})
+    .sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+  if(!evs.length){
+    var s=(S.planItems||{})[id]||{};
+    return {saiu:s.saiu||0,aposentado:!!s.aposentado,retorno:s.retorno||null};
+  }
+  var saiu=0,aposentado=false,retorno=null;
+  evs.forEach(function(e){
+    if(e.resultado==='saiu'){saiu++;retorno=null;if(saiu>=2)aposentado=true}
+    else if(e.resultado==='escapa'&&!aposentado){saiu=0;retorno=planDataMais(e.data,2)}
+  });
+  return {saiu:saiu,aposentado:aposentado,retorno:retorno};
+}
+function lapidacaoHTML(){
+  var hoje=planHojeStr();
+  var estados=LAP_ITENS.map(function(it){return {it:it,est:planItemEstado(it.id)}});
+  var ativos=estados.filter(function(x){return !x.est.aposentado}).slice(0,6);
+  var aposentados=estados.filter(function(x){return x.est.aposentado});
+  var h='<h2>🌙 Lapidação de hoje — o que ainda escapa</h2>'
+   +'<p class="mu">Curtinha, depois da lição das 19h. Tocou <b>saiu ✓</b> duas vezes seguidas, '
+   +'o item aposenta e entra o próximo da fila. Tocou <b>ainda escapa</b>, ele volta em 2 dias. '
+   +'Quem decide é a sua boca, não o calendário. 🌸</p>';
+  h+=ativos.map(function(x){
+    var it=x.it,est=x.est,idx=LAP_ITENS.indexOf(it);
+    var esperando=est.retorno&&est.retorno>hoje;
+    var voltou=est.retorno&&est.retorno<=hoje;
+    return '<div class="lap-item" data-lap-item="'+it.id+'"><span class="nome">'
+     +'<span class="py">'+esc(it.nome)+'</span> <span class="hanzi">'+esc(it.hanzi)+'</span>'
+     +(idx>=6?'<span class="chip">entrou no rodízio</span>':'')
+     +(est.saiu===1?'<span class="chip">saiu 1 de 2 seguidas</span>':'')
+     +(esperando?'<span class="chip volta">volta em '+planFmt(est.retorno)+'</span>':'')
+     +(voltou?'<span class="chip volta">voltou hoje 🔁</span>':'')
+     +'<span class="mu" style="display:block">'+esc(it.dica)
+     +(esperando?' · até '+planFmt(est.retorno)+', descanso desse item':'')+'</span></span>'
+     +'<button type="button" class="lap-saiu" data-lap-btn="'+it.id+':saiu"'+(esperando?' disabled':'')
+     +' onclick="planItemResultado(\''+it.id+'\',\'saiu\')">saiu ✓</button>'
+     +'<button type="button" class="lap-escapa" data-lap-btn="'+it.id+':escapa"'+(esperando?' disabled':'')
+     +' onclick="planItemResultado(\''+it.id+'\',\'escapa\')">ainda escapa</button></div>';
+  }).join('');
+  if(aposentados.length){
+    h+='<p style="margin:12px 0 0">🏆 <b>Aposentados:</b> '
+     +aposentados.map(function(x){
+        return '<span class="py">'+esc(x.it.nome)+'</span> aposentado 🎉';
+      }).join(' · ')
+     +' <span class="mu">— só aparecem de vez em quando na revisão espaçada.</span></p>';
+  }
+  return h;
+}
+function planItemResultado(id,resultado){
+  S.planItemEvents=Array.isArray(S.planItemEvents)?S.planItemEvents:[];
+  S.planItems=(S.planItems&&typeof S.planItems==='object')?S.planItems:{};
+  var agora=Date.now();
+  S.planItemEvents.push({id:id+'-'+agora,item:id,resultado:resultado,
+    data:planHojeStr(),ts:agora});
+  var est=planItemEstado(id);
+  S.planItems[id]={saiu:est.saiu,aposentado:est.aposentado,retorno:est.retorno,
+    atualizado:new Date(agora).toISOString()};
+  save();
+  var card=document.getElementById('lapidacaoCard');
+  if(card)card.innerHTML=lapidacaoHTML();
+}
+function planTravaToggle(data){
+  S.planTravas=Array.isArray(S.planTravas)?S.planTravas:[];
+  var t=planTravaDe(data);
+  if(t)S.planTravas=S.planTravas.filter(function(x){return x.dia!==data});
+  else S.planTravas.push({id:data+'->'+planDataMais(data,1),dia:data,
+    revisao:planDataMais(data,1),criado:planHojeStr()});
+  save();
+  atualizarTravasUI();
+}
+function atualizarTravasUI(){
+  document.querySelectorAll('[data-trava-btn]').forEach(function(b){
+    var data=b.getAttribute('data-trava-btn'),t=planTravaDe(data);
+    b.textContent=t?'🔁 Travado — entrou na revisão de '+planFmt(planDataMais(data,1))+' (tocar pra desfazer)'
+                   :'😖 Travei nisso hoje';
+  });
+  document.querySelectorAll('[data-revisao-extra]').forEach(function(el){
+    el.innerHTML=revisaoExtraHTML(el.getAttribute('data-revisao-extra'));
+  });
+  document.querySelectorAll('[data-selo-revisao]').forEach(function(el){
+    el.style.display=planTravasPara(el.getAttribute('data-selo-revisao')).length?'':'none';
+  });
+}
+/* Atualiza guia, lista e contadores sem redesenhar a tela inteira:
+   o que está aberto e a rolagem ficam onde estão. */
+function atualizarPlanoUI(rolarProGuia){
+  var foco=planFoco(),hoje=planHojeStr(),dias=PLANO_DIA_A_DIA.d;
+  var feitos=dias.filter(function(d){return planFeito(d[0])}).length;
+  var cont=document.getElementById('planDiasCount');
+  if(cont)cont.textContent=feitos+' de '+dias.length+' dias marcados';
+  var barra=document.getElementById('planDiasBar');
+  if(barra)barra.style.width=(feitos/dias.length*100)+'%';
+  var resumo=document.getElementById('listaDiasResumo');
+  if(resumo)resumo.textContent='📅 Ver os 42 dias (21/12 a 31/01) — '+feitos+' marcados';
+  dias.forEach(function(d){
+    var det=document.getElementById('dia-'+d[0]);if(!det)return;
+    det.classList.toggle('feito',planFeito(d[0]));
+    det.classList.toggle('hoje',!!foco&&d[0]===foco[0]);
+    var cx=det.querySelector('[data-dia]');if(cx)cx.checked=planFeito(d[0]);
+    var selo=det.querySelector('[data-selo-foco]');
+    if(selo)selo.style.display=(foco&&d[0]===foco[0])?'':'none';
+  });
+  var guia=document.getElementById('guiaCard');
+  if(guia){
+    var focoAtual=guia.getAttribute('data-foco')||'';
+    var novoFoco=foco?foco[0]:'';
+    if(focoAtual!==novoFoco){
+      guia.setAttribute('data-foco',novoFoco);
+      guia.innerHTML=guiaHTML();
+      atualizarTravasUI();
+      if(rolarProGuia)guia.scrollIntoView({block:'start',behavior:'smooth'});
+    }else if(foco){
+      var feitas=planTarefasFeitas(foco),total=foco[4].length;
+      var gc=document.getElementById('guiaCount');
+      if(gc)gc.textContent=feitas+' de '+total+' tarefas';
+      var gb=document.getElementById('guiaBar');
+      if(gb)gb.style.width=(total?feitas/total*100:0)+'%';
+    }
+  }
+}
+function planDayToggle(data,marcado){
+  S.planDays=Array.isArray(S.planDays)?S.planDays:[];
+  var focoAntes=planFoco(),i=S.planDays.indexOf(data);
+  if(marcado&&i<0)S.planDays.push(data);
+  if(!marcado&&i>=0)S.planDays.splice(i,1);
+  save();
+  atualizarPlanoUI(!!(marcado&&focoAntes&&focoAntes[0]===data));
+}
+function planTaskToggle(id,marcado,caixinha){
+  S.planTaskChecks=Array.isArray(S.planTaskChecks)?S.planTaskChecks:[];
+  S.planDays=Array.isArray(S.planDays)?S.planDays:[];
+  var data=id.split('#')[0],d=planDia(data),i=S.planTaskChecks.indexOf(id);
+  if(marcado&&i<0)S.planTaskChecks.push(id);
+  if(!marcado&&i>=0)S.planTaskChecks.splice(i,1);
+  var focoAntes=planFoco(),fechou=false;
+  if(d&&planTarefasFeitas(d)===d[4].length){
+    if(!planFeito(data)){S.planDays.push(data);fechou=true}
+  }else if(!marcado&&planFeito(data)){
+    S.planDays.splice(S.planDays.indexOf(data),1);
+  }
+  save();
+  if(caixinha&&caixinha.closest){
+    var rotulo=caixinha.closest('.guia-tarefa');
+    if(rotulo)rotulo.classList.toggle('feita',!!marcado);
+  }
+  atualizarPlanoUI(fechou&&!!focoAntes&&focoAntes[0]===data);
+}
 function vEstudos(){
+  S.planDays=Array.isArray(S.planDays)?S.planDays:[];
+  S.planTaskChecks=Array.isArray(S.planTaskChecks)?S.planTaskChecks:[];
+  S.planChecks=Array.isArray(S.planChecks)?S.planChecks:[];
+  var hoje=planHojeStr(),dias=PLANO_DIA_A_DIA.d,semanas=PLANO_DIA_A_DIA.s;
+  var foco=planFoco();
+  var feitos=dias.filter(function(d){return planFeito(d[0])}).length;
+
+  var h='<div class="card estudos guia" id="guiaCard" data-foco="'+(foco?foco[0]:'')+'">'
+   +guiaHTML()+'</div>';
+
+  h+='<div class="card estudos"><h2>⭐ O método, curtinho</h2>'
+   +'<div class="regra-ouro"><p style="margin:0">'+esc(PLANO_DIA_A_DIA.m)+'</p></div>'
+   +'<p class="mu">Seu plano se adapta a você — o resumo de como está no fim desta tela, '
+   +'em <b>“Como seu plano se adapta”</b>. 🌸</p></div>';
+
+  h+='<div class="card estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>';
+
+  h+='<div class="card estudos"><details class="lista-dias">'
+   +'<summary id="listaDiasResumo">📅 Ver os 42 dias (21/12 a 31/01) — '+feitos+' marcados</summary>'
+   +'<p style="margin:10px 0 2px"><b id="planDiasCount">'+feitos+' de '+dias.length+' dias marcados</b>'
+   +' <span class="mu">— toque num dia pra abrir as tarefas dele</span></p>'
+   +'<div class="progress" role="progressbar" aria-valuenow="'+feitos+'" aria-valuemin="0" aria-valuemax="'+dias.length+'" aria-label="Dias do plano marcados">'
+   +'<i id="planDiasBar" style="width:'+(feitos/dias.length*100)+'%"></i></div>'
+   +dias.map(function(d){
+      var feito=planFeito(d[0]),ehFoco=!!foco&&d[0]===foco[0],ehHoje=d[0]===hoje;
+      return '<details class="dia'+(ehFoco?' hoje':'')+(feito?' feito':'')+'" id="dia-'+d[0]+'">'
+       +'<summary><input type="checkbox" data-dia="'+d[0]+'"'+(feito?' checked':'')
+       +' aria-label="Marcar dia '+esc(d[1])+' como feito"'
+       +' onclick="event.stopPropagation()"'
+       +' onchange="planDayToggle(\''+d[0]+'\',this.checked)">'
+       +'<span><span class="dia-data">'+esc(d[1])+' · '+esc(d[2])
+       +(ehHoje?'<span class="badge-hoje">HOJE</span>':'')
+       +'<span class="badge-hoje" data-selo-foco="'+d[0]+'"'+(ehFoco?'':' style="display:none"')+'>SEU FOCO</span>'
+       +'<span class="chip volta" data-selo-revisao="'+d[0]+'"'
+       +(planTravasPara(d[0]).length?'':' style="display:none"')+'>🔁 revisão extra</span></span>'
+       +'<span class="dia-titulo">'+esc(d[3])+'</span></span></summary>'
+       +'<div data-revisao-extra="'+d[0]+'">'+revisaoExtraHTML(d[0])+'</div>'
+       +'<ul>'+d[4].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'
+       +travaBtnHTML(d[0])
+       +'</details>';
+    }).join('')
+   +'</details></div>';
+
+  h+='<div class="card estudos"><h2>🗓️ Depois: semanas até a prova</h2>'
+   +'<p class="mu">Fevereiro em semanas, até a prova final do HSK 1 em 07/03/2027. Toque numa semana pra abrir.</p>'
+   +semanas.map(function(s){
+      return '<details class="semana-plano"><summary><span>'
+       +'<span class="quando">'+esc(s[0])+'</span>'
+       +'<span class="titulo">'+esc(s[1])+'</span></span></summary>'
+       +'<ul>'+s[2].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'
+       +'</details>';
+    }).join('')
+   +'</div>';
+
+  h+='<div class="card estudos" id="comoAdapta"><h2>🌱 Como seu plano se adapta</h2>'
+   +'<p>Este plano não é uma tabela dura: ele muda conforme você aprende. São três ajustes, '
+   +'e quem manda neles é você:</p><ol>'
+   +'<li><b>O foco anda com você.</b> Fez o dia, o foco avança pro próximo. Um dia não deu? '
+   +'Nada de cobrança: o foco fica no dia mais antigo não feito e as datas viram só um guia — '
+   +'seu plano anda no seu ritmo.</li>'
+   +'<li><b>A lapidação aprende com a sua boca.</b> Na lista do que ainda escapa, toque '
+   +'<b>saiu ✓</b> quando sair e <b>ainda escapa</b> quando travar. Saiu duas vezes seguidas, '
+   +'o item aposenta 🎉 e entra o próximo da fila. Ainda escapa, ele agenda a volta pra '
+   +'daqui a 2 dias — espaçado, sem maratona.</li>'
+   +'<li><b>Travou, volta amanhã.</b> No botão <b>“travei nisso hoje”</b> do dia, a revisão '
+   +'do dia seguinte passa a incluir esse dia de novo, com selo 🔁. E marcando todas as '
+   +'tarefas do guia, o dia fecha sozinho.</li></ol>'
+   +'<p class="mu">Tudo fica salvo aqui e na nuvem, somando com o espaço da Muse — nada se apaga.</p></div>';
+
   var marcados=MARCOS_PLANO.filter(function(m){return S.planChecks.indexOf(m.id)>=0}).length;
-  var h='<div class="card estudos"><span class="estudos-selo" aria-hidden="true">芳<br>华</span>'
-   +'<p class="estudos-meta">Seu mapa até o HSK 1 · 7 de março de 2027</p>'
-   +'<h2 style="font-size:24px">🎯 Plano de estudos</h2>'
-   +'<p>Evoluir sem ficar repetindo o que já sabe. Você começou do zero em 7 de dezembro de 2026 '
-   +'e já fala a conversa de loja inteirinha — e juntou frase nova sozinha: '
-   +'<span class="py">Jīntiān wǒ xiūxi, wǒ xǐhuan kàn Zhōngguó jù</span> <span class="hanzi">今天我休息，我喜欢看中国剧</span>.</p>'
-   +'<div class="regra-ouro"><p style="margin:0"><b>⭐ A regra de ouro</b></p>'
-   +'<p style="margin:6px 0 0">O que já saiu reconhecido nas suas gravações <b>não se retreina</b> — '
-   +'só aparece de vez em quando na revisão espaçada, pra não enferrujar. Seu tempo vai pro que é novo e pro que ainda escapa.</p></div>'
-   +'<p class="mu">Olhe só a semana atual. Se um dia não der, não acumula: no dia seguinte continua de onde parou, sem maratona. Domingo é só revisão leve.</p></div>';
-
-  h+='<div class="card estudos"><h2>1 · Onde você está hoje</h2>'
-   +'<p><b style="color:var(--jade)">Já é seu</b> (só revisão espaçada leve): saudações e apresentações, números, família, comida, '
-   +'tempo e dias, lugares, a conversa de loja inteira (<span class="py">nǐ qù nǎlǐ · wǒ qù shāngdiàn · zhège hěn hǎochī · wǒ yào zhège · xièxie la</span>), '
-   +'trabalho (<span class="py">wǒ shì hùshi</span> <span class="hanzi">我是护士</span> · <span class="py">wǒ hěn lèi</span>), '
-   +'saúde (<span class="py">wǒ bù shūfu · xūyào xiūxi</span>), pedir ajuda (<span class="py">wǒ tīng bù dǒng · wǒ bù zhīdào</span>) '
-   +'e gostar/lazer (<span class="py">xǐhuan kàn · Zhōngguó jù</span> fechou na frase).</p>'
-   +'<p><b style="color:var(--red2)">Ainda escapa</b> — é aqui que o plano trabalha, em rodízio curto:</p><ul>'
-   +'<li><span class="py">cèsuǒ</span> <span class="hanzi">厕所</span> — o c com soprinho forte; sua ponte: “tsê-suó” sopra, “tsai” não.</li>'
-   +'<li><span class="py">rán</span> de <span class="py">ránhòu</span> <span class="hanzi">然后</span> — vogal a bem aberta, tom subindo (o <span class="py">hòu</span> já é seu): <span class="py">rén → rán → rán-hòu</span>.</li>'
-   +'<li><span class="py">yīnyuè</span> <span class="hanzi">音乐</span> — <span class="py">yīn</span> curtinho e <span class="py">yuè</span> com biquinho, sem virar “iê”.</li>'
-   +'<li><span class="py">qián</span> <span class="hanzi">钱</span> — o -ián fechando com n e tom subindo, sempre: <span class="py">duōshao qián</span> inteirinho.</li></ul>'
-   +'<p class="mu">De leve, quando aparecerem: <span class="py">máng · jiā · xuéxiào · Wǒ tóu téng · qǐng màn yìdiǎn shuō · rè · rènshi · èr</span>. '
-   +'Nada disso é treino do zero — é só lapidar.</p></div>';
-
-  h+='<div class="card estudos"><h2>2 · Seu dia em 15 minutos (3 × 5)</h2><ol>'
-   +'<li><b>5 min · Ouvir e repetir</b> — áudio devagar, repetindo em voz alta e lendo o pinyin em destaque. Ler enquanto fala é o treino certo, não é trapaça. Vem da revisão espaçada do dia.</li>'
-   +'<li><b>5 min · Coisa nova</b> — a lição nova das 19h: 4 ou 5 frases novas, com a historinha das pecinhas de cada palavra.</li>'
-   +'<li><b>5 min · Montar e gravar</b> — 1 frase sua juntando o novo com o que já sabe e, quando der, gravar. É a gravação que prova a evolução. Fecha com o treininho de 5 caracteres (só de palavras que você já fala; domingo, só revisão).</li></ol>'
-   +'<div class="regra-ouro"><p style="margin:0"><b>🏖️ Intensivão das férias — até 28 de dezembro</b></p>'
-   +'<p style="margin:6px 0 0">Dois blocos de 15 min: de manhã, revisão (só o que a revisão espaçada pede); às 19h, lição nova. '
-   +'Dia 25/12, só ouvir se tiver vontade. Dia 28/12, uma gravação juntando as frases do intensivão — a foto do progresso. '
-   +'Depois, volta aos 15 min/dia: férias também são pra descansar.</p></div></div>';
-
-  h+='<div class="card estudos"><h2>3 · Revisão espaçada: 1 · 3 · 7 · 30 dias</h2>'
-   +'<p>Cada frase nova volta em quatro momentos — e depois sai do caminho:</p><ul>'
-   +'<li><b>Dia seguinte (1)</b> — ouvir e repetir 2 vezes, nos 5 min de revisão.</li>'
-   +'<li><b>3 dias depois (3)</b> — repetir sem olhar primeiro; olhar só se travar.</li>'
-   +'<li><b>7 dias depois (7)</b> — usar numa frase montada sua.</li>'
-   +'<li><b>30 dias depois (30)</b> — provinha ou revisão de domingo. Confirmou, aposenta.</li></ul>'
-   +'<p class="mu">Escapou numa etapa? A frase volta um degrau (do 7 pro 3, por exemplo) — nunca recomeça do zero. '
-   +'A Revisão do dia já monta essa fila, com teto de 10 itens por dia pra não pesar.</p></div>';
-
-  h+='<div class="card estudos"><h2>4 · A semana, dia a dia</h2><ul>'
-   +'<li><b>Segunda a sexta</b> — lição nova às 19h (15 min) + lapidação curta à noite, se não estiver cansada.</li>'
-   +'<li><b>Sábado</b> — lição nova ou continuação leve; aviso da provinha de domingo.</li>'
-   +'<li><b>Domingo</b> — só revisão leve e provinha. Nada novo.</li></ul>'
-   +'<p class="mu">Provas igual escola, do seu jeito: provinha todo domingo, prova do mês no último domingo, nota 7,0 pra passar. '
-   +'Passou, encerra; não passou, uma recuperação; reprovou nas duas na final, repete o “ano letivo” sem apagar progresso e tenta de novo após 7 dias de estudo.</p></div>';
-
-  h+='<div class="card estudos"><h2>5 · Lapidação da noite: rodízio, não maratona</h2>'
-   +'<p>Máximo 4 itens por noite, alternando as rodadas, sem repetir o que já foi praticado naquela noite. '
-   +'Cansada ou “hoje não deu” encerra sem insistência; só ouvir também conta.</p><ul>'
-   +'<li><b>Rodada A</b> — <span class="py">cèsuǒ zài nǎlǐ</span> inteirinho (sentindo o soprinho na mão) · <span class="py">duōshao qián</span> inteirinho.</li>'
-   +'<li><b>Rodada B</b> — contraste <span class="py">rén → rán → rán-hòu</span> · <span class="py">yīnyuè</span> com biquinho no <span class="py">yuè</span>.</li>'
-   +'<li><b>Rodada C</b> — o que escapou na gravação mais recente (no máximo 2) + 1 item antigo da lista, de leve.</li></ul>'
-   +'<p class="mu">Saiu reconhecido duas noites seguidas dentro da frase? O item sai do rodízio e vai pra revisão espaçada comum — '
-   +'foi assim que o <span class="py">jù</span> fechou, com biquinho: “djü”.</p></div>';
-
-  h+='<div class="card estudos"><h2>6 · Marcos até o HSK 1</h2>'
-   +'<p class="mu">Marque quando chegar lá — fica salvo aqui e na nuvem, junto do espaço da Muse. 🌸</p>'
-   +'<p style="margin:8px 0 2px"><b>'+marcados+' de '+MARCOS_PLANO.length+' marcos</b> marcados</p>'
-   +'<div class="progress" role="progressbar" aria-valuenow="'+marcados+'" aria-valuemin="0" aria-valuemax="'+MARCOS_PLANO.length+'" aria-label="Marcos do plano concluídos">'
-   +'<i style="width:'+(marcados/MARCOS_PLANO.length*100)+'%"></i></div>'
+  h+='<div class="card estudos"><details class="marcos-plano">'
+   +'<summary>🏁 Marcos até o HSK 1 — '+marcados+' de '+MARCOS_PLANO.length+' marcados</summary>'
+   +'<p class="mu">Os marcos do plano geral continuam aqui, com suas marcações salvas.</p>'
    +MARCOS_PLANO.map(function(m){
       var feito=S.planChecks.indexOf(m.id)>=0;
       return '<label class="marco"><input type="checkbox" data-marco="'+m.id+'"'+(feito?' checked':'')
@@ -601,19 +944,8 @@ function vEstudos(){
        +'<span class="mu" style="display:block;margin-top:3px">Como saber que chegou: '+m.prova+'</span>'
        +'</span></label>';
     }).join('')
-   +'<p class="mu">Depois do HSK 1, o mesmo desenho continua pro HSK 2 — e o coreano espera, como combinamos, '
-   +'pra quando o mandarim estiver bom. Um idioma de cada vez, bem feito.</p></div>';
-
-  h+='<div class="card estudos"><h2>7 · Como você sabe que evoluiu (prova, não sensação)</h2><ul>'
-   +'<li><b>Gravações</b> — frase reconhecida inteirinha, sem travar. Comparar a 18 com a 31 já mostra o caminho.</li>'
-   +'<li><b>Boletim</b> — notas das provinhas e da prova do mês, com data, acima de 7.</li>'
-   +'<li><b>Barrinha de palavras</b> — quantas palavrinhas você já sabe falar, sem ranking nem selinho.</li>'
-   +'<li><b>Frase nova juntando tudo</b> — quando você monta uma frase que ninguém te deu pronta, é o sinal mais forte.</li>'
-   +'<li><b>Item aposentado</b> — cada som que sai do rodízio da lapidação (o <span class="py">jù</span> foi o primeiro) é uma vitória com nome.</li></ul>'
-   +'<div class="regra-ouro"><p style="margin:0"><b>📌 Resumo de bolso</b></p>'
-   +'<p style="margin:6px 0 0">15 min por dia (5 revisar · 5 novo · 5 montar) · revisão em 1, 3, 7 e 30 dias · '
-   +'domingo só revisão e provinha · lapidação à noite, máx. 4 itens em rodízio · o que já saiu não se retreina · HSK 1 até 7 de março de 2027.</p>'
-   +'<p style="margin:8px 0 0"><span class="py">Jiāyóu, Fānghuá</span> <span class="hanzi">加油，芳华</span> — você leva jeito, e agora tem o mapa. 🌸</p></div></div>';
+   +'</details>'
+   +'<p style="margin:12px 0 0"><span class="py">Jiāyóu, Fānghuá</span> <span class="hanzi">加油，芳华</span> — um dia de cada vez, e o mapa é seu. 🌸</p></div>';
   return h;
 }
 
