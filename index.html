@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.1">
+<meta name="app-version" content="4.2">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -207,7 +207,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.1 · 🌸 Lapidação mais leve: quatro sons pausados a seu pedido 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.2 · 🌸 Lições 10, 11 e 12 na revisão + aviso nas Aulas 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -1155,8 +1155,17 @@ function vDicas(){
   return h;
 }
 
+function avisoAulas(){
+  var feitas=DATA.lessons.filter(function(l){return S.done[l.id]}).length;
+  var todas=feitas>=DATA.lessons.length;
+  return '<div class="card" id="avisoAulas"><h2>'+(todas?'🎉 Você concluiu as '+DATA.lessons.length+' aulas, Fānghuá!':'🌸 E depois das aulas?')+'</h2>'
+  +'<p class="mu">Estas aulas eram a porta de entrada — aqui as palavras não renovam sozinhas. Palavra nova agora entra <b>todo dia no 🎯 Estudos</b>, no seu plano dia a dia, e nas <b>listas do 🎓 Boletim</b>. A revisão traz de volta só o que precisa, nos dias certos, sem retreinar o que você já sabe. 🌸</p>'
+  +'<div class="row"><button onclick="go(\'estudos\')">🎯 Ir pros Estudos</button>'
+  +'<button class="s" onclick="go(\'provinha\')">🎓 Ir pro Boletim</button>'
+  +'<button class="ghost" onclick="go(\'licao\')">🌅 Rever as lições 1 a '+DAILY.length+'</button></div></div>';
+}
 function vAulas(){
-  var h='<div class="card"><h2>📚 Suas aulas</h2><p class="mu">Toque numa aula, ouça cada palavra e repita lendo o pinyin.</p></div>';
+  var h='<div class="card"><h2>📚 Suas aulas</h2><p class="mu">Toque numa aula, ouça cada palavra e repita lendo o pinyin.</p></div>'+avisoAulas();
   h+=DATA.lessons.map(function(l){
     return '<div class="card"><h2>'+(S.done[l.id]?'✅ ':'')+esc(l.titulo)+'</h2><p class="mu">'+esc(l.desc)+'</p><button class="s" onclick="openLesson=\''+l.id+'\';render();window.scrollTo(0,0)">Abrir aula</button></div>';
   }).join('');
@@ -1645,7 +1654,10 @@ var DAILY=[
 {n:6,titulo:'Tempo e dias',data:'12/12',frases:[['jīntiān xīngqī liù','今天星期六','hoje é sábado'],['xiànzài qī diǎn','现在七点','agora são sete horas'],['míngtiān xīngqī tiān','明天星期天','amanhã é domingo'],['wǒ jīntiān hěn máng','我今天很忙','hoje estou muito ocupada'],['wǒ míngtiān xiūxi','我明天休息','amanhã eu descanso'],['jīntiān wǒ hěn máng, míngtiān wǒ xiūxi','今天我很忙，明天我休息','hoje estou ocupada, amanhã descanso (frase montada)']]},
 {n:7,titulo:'Lugares',data:'14/12',frases:[['nǐ qù nǎlǐ?','你去哪里？','aonde você vai?'],['wǒ qù shāngdiàn','我去商店','eu vou à loja'],['wǒ qù xuéxiào','我去学校','eu vou à escola'],['wǒ qù yīyuàn','我去医院','eu vou ao hospital']]},
 {n:8,titulo:'Compras na loja',data:'15/12',frases:[['nǐ qù nǎlǐ?','你去哪里？','aonde você vai? (revisão)'],['wǒ qù shāngdiàn','我去商店','eu vou à loja (revisão)'],['zhè ge duōshǎo qián?','这个多少钱？','quanto custa este?'],['tài guì le!','太贵了！','muito caro!'],['piányi yìdiǎn, kěyǐ ma?','便宜一点，可以吗？','um pouquinho mais barato, pode?'],['wǒ yào zhè ge','我要这个','eu quero este'],['xièxie, wǒ kànkan','谢谢，我看看','obrigada, só estou olhando'],['wǒ yào zhè ge, duōshǎo qián?','我要这个，多少钱？','eu quero este, quanto custa? (frase montada)']]},
-{n:9,titulo:'Trabalho',data:'16/12',frases:[['wǒ jīntiān shàngbān','我今天上班','hoje eu vou trabalhar'],['wǒ zài yīyuàn gōngzuò','我在医院工作','eu trabalho no hospital'],['wǒ xué Zhōngwén','我学中文','eu estudo chinês'],['wǒ hěn lèi','我很累','estou muito cansada'],['wǒ xiàbān le','我下班了','já saí do trabalho'],['wǒ jīntiān shàngbān, wǒ hěn lèi','我今天上班，我很累','hoje vou trabalhar, estou muito cansada (frase montada)'],['zhè ge duōshǎo qián? xièxie la','这个多少钱？谢谢啦','quanto custa este? valeu! (revisão de loja)']]}
+{n:9,titulo:'Trabalho',data:'16/12',frases:[['wǒ jīntiān shàngbān','我今天上班','hoje eu vou trabalhar'],['wǒ zài yīyuàn gōngzuò','我在医院工作','eu trabalho no hospital'],['wǒ xué Zhōngwén','我学中文','eu estudo chinês'],['wǒ hěn lèi','我很累','estou muito cansada'],['wǒ xiàbān le','我下班了','já saí do trabalho'],['wǒ jīntiān shàngbān, wǒ hěn lèi','我今天上班，我很累','hoje vou trabalhar, estou muito cansada (frase montada)'],['zhè ge duōshǎo qián? xièxie la','这个多少钱？谢谢啦','quanto custa este? valeu! (revisão de loja)']]},
+{n:10,titulo:'Saúde',data:'17/12',frases:[['nǐ shūfu ma?','你舒服吗？','você está bem / confortável?'],['wǒ bù shūfu','我不舒服','não estou bem'],['wǒ tóu téng','我头疼','minha cabeça dói'],['wǒ xūyào xiūxi','我需要休息','preciso descansar'],['wǒ hǎo duō le, xièxie','我好多了，谢谢','já estou bem melhor, obrigada'],['wǒ bù shūfu, wǒ xūyào xiūxi','我不舒服，我需要休息','não estou bem, preciso descansar (frase montada)']]},
+{n:11,titulo:'Pedir ajuda e entender',data:'18/12',frases:[['qǐngwèn','请问','com licença / posso perguntar?'],['wǒ tīng bù dǒng','我听不懂','eu não entendo (ouvindo)'],['qǐng màn yìdiǎn shuō','请慢一点说','fala mais devagar, por favor'],['wǒ bù zhīdào','我不知道','eu não sei'],['nǐ kěyǐ bāng wǒ ma?','你可以帮我吗？','você pode me ajudar?'],['qǐngwèn, nǐ kěyǐ bāng wǒ ma? wǒ tīng bù dǒng','请问，你可以帮我吗？我听不懂','com licença, você pode me ajudar? eu não entendo (frase montada)']]},
+{n:12,titulo:'Gostar e lazer',data:'19/12',frases:[['wǒ xǐhuan kàn Zhōngguó jù','我喜欢看中国剧','gosto de assistir dorama chinês'],['wǒ xǐhuan tīng yīnyuè','我喜欢听音乐','gosto de ouvir música'],['wǒ xǐhuan dú shū','我喜欢读书','gosto de ler livro'],['wǒ ài wǒ de gǒu','我爱我的狗','amo meu cachorro'],['wǒ xiǎng xiūxi','我想休息','quero descansar'],['jīntiān wǒ xiūxi, wǒ xǐhuan kàn Zhōngguó jù','今天我休息，我喜欢看中国剧','hoje descanso e assisto dorama chinês (frase montada)']]}
 ];
 function fraseItem(p,big){return '<div class="word"><span class="pinyin"'+(big?' style="font-size:28px"':'')+'>'+tonePinyin(p[0])+'</span> <span class="hanzi">'+esc(p[1])+'</span><div>'+esc(p[2])+'</div>'
  +(p[3]?'<div class="mu">🎬 '+esc(p[3])+'</div>':'')
@@ -1654,12 +1666,12 @@ function fraseItem(p,big){return '<div class="word"><span class="pinyin"'+(big?'
 function vLicaoDia(){
   if(openDaily==null){
     return '<div class="card"><h2>🌅 Lições do dia</h2>'
-    +'<p class="mu">Suas lições das 19h guardadas aqui para rever quando quiser: ouça, leia o pinyin e repita. O áudio das frases é voz gravada e conferida, dentro do app — funciona sem internet.</p>'+notaVoz()+'</div>'
+    +'<p class="mu">Suas lições das 19h guardadas aqui para rever quando quiser: ouça, leia o pinyin e repita. Boa parte das frases tem voz gravada e conferida dentro do app; as que ainda não têm usam a voz do seu aparelho. Funciona sem internet.</p>'+notaVoz()+'</div>'
     +DAILY.slice().reverse().map(function(l){return '<div class="card"><h2>Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · '+l.frases.length+' frases</p><button class="s" onclick="openDaily='+l.n+';markDay();render();window.scrollTo(0,0)">Rever lição</button></div>'}).join('');
   }
   var l=DAILY.find(function(x){return x.n===openDaily});
   return '<button class="ghost" onclick="openDaily=null;render()">← Todas as lições</button>'
-  +'<div class="card"><h2>🌅 Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · ouça primeiro, depois repita lendo o pinyin. Áudio: voz gravada e conferida, dentro do app.</p>'+notaVoz()
+  +'<div class="card"><h2>🌅 Lição '+l.n+' · '+esc(l.titulo)+'</h2><p class="mu">'+l.data+' · ouça primeiro, depois repita lendo o pinyin. Áudio: voz gravada e conferida onde já existe; no resto, a voz do seu aparelho.</p>'+notaVoz()
   +'<div class="row"><button onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}))">🔊 Ouvir a lição toda</button>'
   +'<button class="s" onclick="speakAll(DAILY.find(function(x){return x.n==='+l.n+'}).frases.map(function(p){return p[1]}),true)">🐢 Tudo devagar</button></div>'
   +l.frases.map(function(p){return fraseItem(p)}).join('')
