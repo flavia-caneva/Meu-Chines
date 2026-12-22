@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.9">
+<meta name="app-version" content="4.10">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,11 +54,11 @@ a{color:var(--red);font-weight:700}
 .weekrow{display:flex;gap:6px;justify-content:space-between}.daydot{flex:1;text-align:center;background:#fff7ed;border:1px solid var(--line);border-radius:12px;padding:8px 2px}.daydot span{display:block;font-size:12px;color:var(--mu)}.daydot b{font-size:18px;color:#d6d3d1}.daydot.done{background:#ffedd5}.daydot.done b{color:var(--red)}.daydot.today{outline:2px solid var(--gold)}
 .ttwrap{position:relative;width:min(100%,340px);aspect-ratio:9/16;max-height:600px;background:#000;border-radius:12px;overflow:hidden;margin:8px auto}
 .ttwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vidtt{width:96px;height:54px;flex:0 0 96px;display:flex;align-items:center;justify-content:center;background:#111;color:#fff;border-radius:8px;font-size:26px}
+.vidtt{width:56px;height:36px;flex:0 0 56px;display:flex;align-items:center;justify-content:center;background:#111;color:#fff;border-radius:6px;font-size:17px}
 .vidtipo{font-size:12.5px;color:var(--mu);font-weight:700}
 .ytwrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;margin:8px 0}.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .canal{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #ffedd5;padding:12px 0}.canal:first-of-type{border-top:0}.canal .info{flex:1;min-width:0}.canal .nome{font-weight:800;font-size:17px}
-.viditem{display:flex;gap:10px;align-items:center;border-top:1px solid #ffedd5;padding:10px 0}.viditem:first-of-type{border-top:0}.viditem img{width:96px;height:54px;object-fit:cover;border-radius:8px;background:#000}.viditem .info{flex:1;min-width:0}.viditem .nome{font-weight:700;word-break:break-word}
+.viditem{display:flex;gap:8px;align-items:center;border-top:1px solid #ffedd5;padding:7px 0}.viditem .nome{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.viditem button{min-height:38px;padding:7px 10px;flex:0 0 auto;border-radius:9px;font-size:14px}.ytmsg{font-weight:800;background:#fff7ed;border:1px solid #ffedd5;border-radius:10px;padding:9px 11px;margin:10px 0 0}.viditem:first-of-type{border-top:0}.viditem img{width:56px;height:36px;flex:0 0 56px;object-fit:cover;border-radius:6px;background:#000}.viditem .info{flex:1;min-width:0}.viditem .nome{font-weight:700;word-break:break-word}
 .recbox{margin-top:8px;background:#fff7ed;border:1px dashed var(--line);border-radius:12px;padding:10px}.recdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:6px;animation:recpulse 1s infinite}@keyframes recpulse{0%,100%{opacity:1}50%{opacity:.25}}button.gravando{background:#dc2626;color:#fff}.progress{height:10px;background:#ffedd5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}
 
 .peca{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:#ffedd5;color:var(--red2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px;font-weight:800}
@@ -252,7 +252,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.9 · 🌸 Historinha diz o significado da pecinha do som 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.10 · 🌸 Guardar vídeos: vários seguidos, lista compacta 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -297,7 +297,7 @@ S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
   var id=(x&&typeof x==='object')?x.id:x;if(id!=null)ap[String(id)]=1});
   S.videos=S.videos.filter(function(v){return !(v&&ap[String(v.id)])})})();
 var tab='inicio',openLesson=null,openWord=null,query='',filterHsk='todos',flashIdx=0,flashShow=false;
-var ytAtual=null,ytMsg='',ytPersistiu=true;
+var ytAtual=null,ytMsg='',ytPersistiu=true,ytLinkTexto='',ytTituloTexto='';
 function save(){
   var gravou=true;
   try{localStorage.setItem('meuChines',JSON.stringify(S))}catch(e){gravou=false}
@@ -2625,26 +2625,48 @@ var CANAIS=[
 function ytIdDe(link){
   var t=String(link||'').trim();if(!t)return null;
   if(/^[A-Za-z0-9_-]{11}$/.test(t))return t;
-  var m=t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  var m=t.match(/(?:^|[^\w.-])(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/|v\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i)
+       ||t.match(/(?:^|[^\w.-])youtu\.be\/([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i);
   return m?m[1]:null;
 }
-/* TikTok (4.5): link completo traz o número do vídeo e toca embutido;
-   link curto (vm/vt.tiktok.com) não traz o número — guarda igual e
-   abre no TikTok. Aceita colar o texto inteiro do Compartilhar. */
+/* Guardar vídeos (4.10): só domínios oficiais (faketiktok.com não
+   entra), aceita o texto inteiro do Compartilhar. Link completo do
+   TikTok toca embutido; curto/perfil/live/página oficial guarda igual
+   e abre fora. A url guardada é sempre montada aqui, nunca colada. */
+function videoHash(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function videoGenerico(tipo,caminho){
+  var limpo=String(caminho||'').replace(/[^A-Za-z0-9@._~\/=?&-]/g,'').replace(/\/{2,}/g,'/');
+  if(limpo.length<2)return null;
+  var slug=limpo.replace(/^\/+|\/+$/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,36);
+  if(!slug)return null;
+  return {id:(tipo==='tiktok'?'ttlink:':'ytlink:')+slug+'-'+videoHash(limpo),tipo:tipo,
+    url:'https://www.'+(tipo==='tiktok'?'tiktok.com':'youtube.com')+limpo,generico:true};
+}
 function videoDeLink(texto){
   var t=String(texto||'').trim();if(!t)return null;
-  var m=t.match(/tiktok\.com\/(@[\w.\-]+)\/(video|photo)\/(\d{6,})/i);
+  t=t.replace(/%40/g,'@');
+  var m=t.match(/(?:^|[^\w.-])(?:www\.|m\.)?tiktok\.com\/(@[\w.-]+)\/(video|photo)\/(\d{6,})/i);
   if(m)return {id:'tt:'+m[3],tipo:'tiktok',
     url:'https://www.tiktok.com/'+m[1]+'/'+m[2].toLowerCase()+'/'+m[3]};
-  m=t.match(/tiktok\.com\/(?:embed\/v2\/|player\/v1\/|v\/|video\/)(\d{6,})/i);
+  m=t.match(/(?:^|[^\w.-])(?:www\.|m\.)?tiktok\.com\/(?:embed\/(?:v2\/)?|player\/v1\/|share\/video\/|v\/|video\/)(\d{6,})/i);
   if(m)return {id:'tt:'+m[1],tipo:'tiktok',url:'https://www.tiktok.com/video/'+m[1]};
-  m=t.match(/(vm|vt)\.tiktok\.com\/([A-Za-z0-9]+)/i);
-  if(m)return {id:'ttlink:'+m[2],tipo:'tiktok',
-    url:'https://'+m[1].toLowerCase()+'.tiktok.com/'+m[2]+'/'};
-  m=t.match(/tiktok\.com\/t\/([A-Za-z0-9]+)/i);
-  if(m)return {id:'ttlink:'+m[1],tipo:'tiktok',url:'https://www.tiktok.com/t/'+m[1]};
+  m=t.match(/(?:^|[^\w.-])(vm|vt)\.tiktok\.com\/([A-Za-z0-9][A-Za-z0-9_-]{3,})/i);
+  if(m){var cod=m[2].replace(/[-_]+$/,'');
+    return {id:'ttlink:'+cod,tipo:'tiktok',
+      url:'https://'+m[1].toLowerCase()+'.tiktok.com/'+cod+'/'}}
+  m=t.match(/(?:^|[^\w.-])(?:www\.|m\.)?tiktok\.com\/t\/([A-Za-z0-9][A-Za-z0-9_-]{3,})/i);
+  if(m){var cod2=m[1].replace(/[-_]+$/,'');
+    return {id:'ttlink:'+cod2,tipo:'tiktok',url:'https://www.tiktok.com/t/'+cod2}}
   var yt=ytIdDe(t);
   if(yt)return {id:yt,tipo:'youtube',url:'https://www.youtube.com/watch?v='+yt};
+  m=t.match(/(?:^|[^\w.-])(?:www\.|m\.)?tiktok\.com(\/[^\s"'<>]+)/i);
+  if(m)return videoGenerico('tiktok',m[1].split(/[?#]/)[0]);
+  m=t.match(/(?:^|[^\w.-])(?:www\.|m\.|music\.)?youtube\.com(\/[^\s"'<>]+)/i);
+  if(m){var caminho=m[1].split('#')[0];
+    if(caminho.indexOf('/playlist')===0){
+      var lm=caminho.match(/[?&]list=([A-Za-z0-9_-]+)/);
+      if(lm)return videoGenerico('youtube','/playlist?list='+lm[1])}
+    return videoGenerico('youtube',caminho.split('?')[0])}
   return null;
 }
 function videoTipo(v){
@@ -2654,12 +2676,15 @@ function videoTipo(v){
 }
 function videoUrlFora(v){
   var u=String((v&&v.url)||'');
-  if(/^https:\/\/([\w-]+\.)?(tiktok\.com|youtube\.com|youtu\.be)\//i.test(u))return u;
+  if(!/['"<>\s]/.test(u)&&(/^https:\/\/(www\.|m\.|vm\.|vt\.)?tiktok\.com\//i.test(u)
+      ||/^https:\/\/(www\.|m\.|music\.)?youtube\.com\//i.test(u)
+      ||/^https:\/\/youtu\.be\//i.test(u)))return u;
   if(videoTipo(v)==='tiktok'){
     var num=String(v.id||'').replace(/^tt:/,'');
     return /^\d+$/.test(num)?'https://www.tiktok.com/video/'+num:'https://www.tiktok.com/';
   }
-  return 'https://www.youtube.com/watch?v='+encodeURIComponent(v.id||'');
+  return /^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))
+    ?'https://www.youtube.com/watch?v='+v.id:'https://www.youtube.com/';
 }
 function videoIdSeguro(id){return String(id||'').replace(/[^A-Za-z0-9:_-]/g,'')}
 function ytAbrirFora(url){window.open(url,'_blank','noopener')}
@@ -2682,7 +2707,7 @@ var YT_ERRO_GRAVAR='Não consegui guardar neste aparelho agora (pode ser a memó
 function videoGuardar(item,tituloExplicito){
   S.videos=Array.isArray(S.videos)?S.videos:[];
   S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
-  var existente=S.videos.find(function(v){return v.id===item.id});
+  var existente=S.videos.find(function(v){return v&&v.id===item.id});
   if(existente){
     if(tituloExplicito&&item.titulo&&existente.titulo!==item.titulo)
       existente.titulo=item.titulo;
@@ -2696,41 +2721,52 @@ function videoGuardar(item,tituloExplicito){
   espelhoVideosGravar();
   return save();
 }
+function ytFormGuardar(){
+  var l=document.getElementById('ytLink'),t=document.getElementById('ytTitulo');
+  if(l)ytLinkTexto=l.value;if(t)ytTituloTexto=t.value;
+}
+function ytMsgMostrar(){
+  var el=document.getElementById('ytMsgForm');
+  if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+}
 function ytColar(){
-  var link=document.getElementById('ytLink').value;
-  var v=videoDeLink(link);
-  if(!v){ytMsg='Não consegui reconhecer esse link. Cole o link do vídeo do YouTube (youtube.com ou youtu.be) ou do TikTok (tiktok.com, vm.tiktok.com ou vt.tiktok.com) — pode colar o texto inteiro do Compartilhar.';render();return}
-  var tituloDigitado=document.getElementById('ytTitulo').value.trim();
+  ytFormGuardar();
+  if(!String(ytLinkTexto||'').trim()){
+    ytMsg='Cole um link primeiro. 🌸';render();ytMsgMostrar();return}
+  var v=videoDeLink(ytLinkTexto);
+  if(!v){ytMsg='Não reconheci esse link. O que você colou continua aqui — confira e tente de novo. 🌸';
+    render();ytMsgMostrar();return}
+  var tituloDigitado=ytTituloTexto.trim();
   var titulo=tituloDigitado||(v.tipo==='tiktok'?'Vídeo do TikTok':'Vídeo do YouTube');
   ytAtual={id:v.id,tipo:v.tipo,url:v.url,titulo:titulo};
-  /* 4.6: colar já guarda — sair do app logo depois não perde o link. */
-  var jaTinha=(S.videos||[]).some(function(x){return x.id===v.id});
+  /* colar já guarda — sair do app logo depois não perde o link. */
+  var jaTinha=(S.videos||[]).some(function(x){return x&&x.id===v.id});
   ytPersistiu=videoGuardar(ytAtual,!!tituloDigitado);
   ytMsg=!ytPersistiu?YT_ERRO_GRAVAR
-    :jaTinha?'Esse vídeo já está guardado em Meus vídeos. 🌸'
-    :'Guardado em Meus vídeos! 🌸 Pode sair do app que ele fica aqui.';
-  render();window.scrollTo(0,0);
+    :jaTinha?'Esse já está guardado em Meus vídeos. 🌸'
+    :'Guardado em Meus vídeos! 🌸 Pode colar o próximo.';
+  ytLinkTexto='';ytTituloTexto='';
+  render();ytMsgMostrar();
 }
 function ytSalvar(){
   if(!ytAtual)return;
   ytPersistiu=videoGuardar(ytAtual,false);
-  ytMsg=ytPersistiu?'Guardado em Meus vídeos! 🌸 Pode sair do app que ele fica aqui.'
-    :YT_ERRO_GRAVAR;
-  render();
+  ytMsg=ytPersistiu?'Guardado em Meus vídeos! 🌸':YT_ERRO_GRAVAR;
+  render();ytMsgMostrar();
 }
 function ytAssistir(id){
-  var v=(S.videos||[]).find(function(x){return x.id===id});
+  var v=(S.videos||[]).find(function(x){return x&&x.id===id});
   ytAtual=v?{id:v.id,tipo:videoTipo(v),url:videoUrlFora(v),titulo:v.titulo}
     :{id:id,titulo:'Vídeo do YouTube'};
   ytMsg='';ytPersistiu=true;render();window.scrollTo(0,0);
 }
 function ytRenomear(id){
-  var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
+  var v=(S.videos||[]).find(function(x){return x&&x.id===id});if(!v)return;
   var novo=prompt('Nome do vídeo:',v.titulo);
   if(novo&&novo.trim()){v.titulo=novo.trim();save();render()}
 }
 function ytApagar(id){
-  var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
+  var v=(S.videos||[]).find(function(x){return x&&x.id===id});if(!v)return;
   if(!confirm('Apagar "'+v.titulo+'" de Meus vídeos?'))return;
   S.videos=S.videos.filter(function(x){return x.id!==id});
   /* tombstone igual ao do espaço: apagar aqui não ressuscita lá */
@@ -2741,19 +2777,18 @@ function ytApagar(id){
   if(ytAtual&&ytAtual.id===id)ytAtual=null;
   espelhoVideosGravar();
   ytMsg=save()?'Apagado de Meus vídeos.':YT_ERRO_GRAVAR;
-  render();
+  render();ytMsgMostrar();
 }
 function vVideos(){
   S.videos=Array.isArray(S.videos)?S.videos:[];
   S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
   var apagados={};S.videosApagados.forEach(function(x){
     var id=(x&&typeof x==='object')?x.id:x;if(id!=null)apagados[String(id)]=1});
-  var lista=S.videos.filter(function(v){return !(v&&apagados[String(v.id)])});
+  var lista=S.videos.filter(function(v){return !!(v&&v.id&&!apagados[String(v.id)])});
   var h='';
   if(!navigator.onLine)h+='<div class="card"><p>📴 <b>Sem internet agora:</b> os vídeos precisam dela para tocar. Sua lista de vídeos guardados continua aqui, e quando a internet voltar eles tocam de novo. Enquanto isso, aulas e dicionário funcionam sem internet. 🌸</p></div>';
   h+='<div class="card"><h2>📺 Vídeos e busca</h2>'
-  +'<p class="mu">Aqui você guarda vídeos do <b>YouTube</b> e do <b>TikTok</b> e assiste <b>dentro do app</b>. Uma coisa honesta: a página inteira do YouTube, do TikTok e do Google não abre dentro de nenhum app, é regra deles. Então, para entrar num canal ou pesquisar, o botão abre fora — e você volta pelo botão voltar do celular. Achou um vídeo que gostou? Cole o link aqui embaixo e ele <b>já fica guardado</b> em Meus vídeos, mesmo se você sair do app logo depois. 🌸</p>'
-  +(ytMsg?'<p><b>'+esc(ytMsg)+'</b></p>':'')+'</div>';
+  +'<p class="mu">Guarde vídeos do <b>YouTube</b> e do <b>TikTok</b> aqui: cole o link abaixo e ele já fica em Meus vídeos. 🌸</p></div>';
   if(ytAtual){
     var tipoAtual=videoTipo(ytAtual),numTT=String(ytAtual.id||'').replace(/^tt:/,'');
     var jaGuardado=ytPersistiu&&(S.videos||[]).some(function(v){return v.id===ytAtual.id});
@@ -2761,36 +2796,34 @@ function vVideos(){
     if(tipoAtual==='tiktok'&&/^\d+$/.test(numTT)){
       h+='<div class="ttwrap"><iframe src="https://www.tiktok.com/embed/v2/'+numTT+'" title="Vídeo do TikTok" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
       +'<p class="mu">Toque no ▶ para assistir aqui dentro. Se o TikTok não deixar tocar aqui, abra nele:</p>';
-    }else if(tipoAtual==='tiktok'){
-      h+='<p class="mu">🎵 Esse é um <b>link curto do TikTok</b>: ele guarda igualzinho em Meus vídeos, mas esse tipo de link não deixa tocar aqui dentro — o botão abaixo abre o vídeo no TikTok. 🌸</p>';
-    }else{
+    }else if(tipoAtual==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(String(ytAtual.id||''))){
       h+='<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+videoIdSeguro(ytAtual.id)+'?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
-      +'<p class="mu">Toque no ▶ para assistir aqui dentro. Se o vídeo não tocar aqui (alguns canais bloqueiam), abra no YouTube:</p>';
+      +'<p class="mu">Toque no ▶ para assistir aqui dentro. Se não tocar, abra no YouTube:</p>';
+    }else{
+      h+='<p class="mu">Guardado aqui 🌸 Esse link só toca no '+(tipoAtual==='tiktok'?'TikTok':'YouTube')+' — toque no botão abaixo.</p>';
     }
     h+='<div class="row"><button class="s" onclick="ytSalvar()">'+(jaGuardado?'✅ Guardado em Meus vídeos':'💾 Guardar em Meus vídeos')+'</button>'
     +'<button class="ghost" onclick="ytAbrirFora(\''+videoUrlFora(ytAtual)+'\')">Abrir no '+(tipoAtual==='tiktok'?'TikTok':'YouTube')+' (fora)</button>'
     +'<button class="ghost" onclick="ytAtual=null;render()">Fechar vídeo</button></div></div>';
   }
   h+='<div class="card"><h2>🔗 Colar link de um vídeo</h2>'
-  +'<p class="mu">No YouTube ou no TikTok, toque em Compartilhar → Copiar link. Depois cole aqui — pode colar o texto inteiro que o TikTok copia, eu acho o link no meio. Ao tocar em <b>Guardar e ver</b>, ele já entra em Meus vídeos: não precisa tocar em mais nada. 🌸</p>'
-  +'<input id="ytLink" placeholder="Cole o link do YouTube ou do TikTok">'
-  +'<input id="ytTitulo" placeholder="Nome para guardar (ex.: Aula 1 da Guhan)">'
-  +'<button onclick="ytColar()">💾 Guardar e ver</button></div>';
+  +'<p class="mu">No TikTok ou YouTube: Compartilhar → Copiar link, depois cole aqui. Pode colar o texto inteiro. 🌸</p>'
+  +'<input id="ytLink" placeholder="Cole o link do YouTube ou do TikTok" value="'+esc(ytLinkTexto)+'" oninput="ytFormGuardar()">'
+  +'<input id="ytTitulo" placeholder="Nome para guardar (opcional)" value="'+esc(ytTituloTexto)+'" oninput="ytFormGuardar()">'
+  +'<button onclick="ytColar()">💾 Guardar e ver</button>'
+  +(ytMsg?'<p class="ytmsg" id="ytMsgForm" role="status">'+esc(ytMsg)+'</p>':'')
+  +'</div>';
   h+='<div class="card"><h2>⭐ Meus vídeos</h2>'
   +(lista.length?lista.map(function(v){
       var tipo=videoTipo(v),idSeguro=videoIdSeguro(v.id);
-      var capa=tipo==='tiktok'
-        ?'<div class="vidtt" aria-hidden="true">🎵</div>'
-        :'<img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+idSeguro+'/hqdefault.jpg" alt="">';
-      var rotulo=tipo==='tiktok'
-        ?(/^ttlink:/.test(String(v.id||''))?'▶ Abrir no TikTok':'▶ Assistir aqui')
-        :'▶ Assistir aqui';
-      return '<div class="viditem">'+capa
-      +'<div class="info"><div class="nome">'+esc(v.titulo)+'</div>'
-      +'<div class="vidtipo">'+(tipo==='tiktok'?'🎵 TikTok':'▶ YouTube')+'</div>'
-      +'<div class="row" style="margin-top:6px"><button class="s" onclick="ytAssistir(\''+idSeguro+'\')">'+rotulo+'</button>'
-      +'<button class="ghost" onclick="ytRenomear(\''+idSeguro+'\')">✏️</button>'
-      +'<button class="ghost" onclick="ytApagar(\''+idSeguro+'\')">🗑️</button></div></div></div>';
+      var tocaAqui=tipo==='tiktok'?/^tt:\d+$/.test(String(v.id||''))
+        :/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''));
+      return '<div class="viditem">'
+      +'<div class="info"><div class="nome">'+esc(v.titulo||'Vídeo')+'</div>'
+      +'<div class="vidtipo">'+(tipo==='tiktok'?'🎵 TikTok':'▶ YouTube')+'</div></div>'
+      +'<button class="s" onclick="ytAssistir(\''+idSeguro+'\')">'+(tocaAqui?'▶ Assistir':'▶ Abrir')+'</button>'
+      +'<button class="ghost" aria-label="Renomear" onclick="ytRenomear(\''+idSeguro+'\')">✏️</button>'
+      +'<button class="ghost" aria-label="Apagar" onclick="ytApagar(\''+idSeguro+'\')">🗑️</button></div>';
     }).join('')
     :'<p class="mu">Nenhum vídeo guardado ainda. Cole um link aqui em cima e toque em "Guardar e ver" — ele já fica guardado aqui.</p>')
   +'</div>';
