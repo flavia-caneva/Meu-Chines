@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.11">
+<meta name="app-version" content="4.12">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -100,7 +100,7 @@ button.peca-quebra{background:#ffedd5;color:var(--red2);border:2px solid var(--l
 button.peca-quebra.sel{background:var(--red);color:#fff;border-color:var(--red)}
 .quebra-montada{min-height:82px;border:2px dashed var(--line);border-radius:14px;padding:10px;background:#fff7ed;text-align:center;font-size:44px;line-height:1.2}
 .quebra-montada .mu{font-size:15px}
-.py{font-weight:800;color:var(--red2);font-size:17px}.tracos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.traco-passo{position:relative;width:58px;height:58px;border:1px solid var(--line);border-radius:10px;background:#fffdf7}.traco-passo b{position:absolute;top:1px;left:5px;font-size:12px;color:var(--red2)}.traco-passo svg{width:100%;height:100%}.dica li{margin:8px 0;line-height:1.45}.dica audio{width:100%;margin:10px 0 4px}.indice button{display:block;width:100%;text-align:left;margin:6px 0}
+.py{font-weight:800;color:var(--red2);font-size:17px}.tracos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.traco-passo{position:relative;width:58px;height:58px;border:1px solid var(--line);border-radius:10px;background:#fffdf7}.traco-passo b{position:absolute;top:1px;left:5px;font-size:12px;color:var(--red2)}.traco-passo svg{width:100%;height:100%}.dica li{margin:8px 0;line-height:1.45}.dica audio{width:100%;margin:10px 0 4px}button.anexar{width:100%;background:#fff;color:var(--ink);border:1.5px dashed var(--red);margin:6px 0}.anexado{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px}.aviso-audio{background:#fff7ed;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px}.indice button{display:block;width:100%;text-align:left;margin:6px 0}
 
 /* ===== 3.0: parecido com o espaço da Muse, leve =====
    Só cor, borda e espaçamento — nada de imagem nem animação pesada. */
@@ -252,7 +252,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.11 · 🎧 Dica nova: Sons do R, ouvir devagar</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.12 · 🎧 Agora você anexa áudio nas suas dicas</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -323,7 +323,7 @@ function unirChaveItem(item,caminho){
   if(!unirEhObj(item))return 'v:'+JSON.stringify(item);
   if(caminho==='custom')return 'custom:'+[item.hanzi||'',item.pinyin||'',item.meaning||''].join('|');
   if(caminho==='notes')return 'note:'+[item.lessonId||'',item.title||'',item.body||''].join('|');
-  if(caminho==='dicasMinhas')return 'dica:'+[(item.titulo||''),(item.texto||'')].join('|');
+  if(caminho==='dicasMinhas')return item.id?'dica-id:'+item.id:'dica:'+[(item.titulo||''),(item.texto||'')].join('|');
   if(caminho==='provinhas'&&item.tipo&&item.data)return 'prova:'+[item.tipo,item.nivel||'',item.data,item.acertos,item.total].join('|');
   if(caminho==='escrita.historico')return 'esc:'+[item.data||'',item.char||'',item.nota,item.modo||''].join('|');
   if(caminho==='puzzle.review'&&item.hanzi)return 'puz:'+item.hanzi;
@@ -434,6 +434,8 @@ function garantirCamposEstado(s){
   s.done=s.done||{};s.fav=s.fav||{};s.known=s.known||{};s.wordStatus=s.wordStatus||{};
   s.notes=Array.isArray(s.notes)?s.notes:[];s.custom=Array.isArray(s.custom)?s.custom:[];
   s.dicasMinhas=Array.isArray(s.dicasMinhas)?s.dicasMinhas:[];
+  s.dicasApagadas=Array.isArray(s.dicasApagadas)?s.dicasApagadas:[];
+  if(s.dicasApagadas.length){var _da={};s.dicasApagadas.forEach(function(x){_da[String(x)]=1});s.dicasMinhas=s.dicasMinhas.filter(function(d){return !(d&&d.id&&_da[String(d.id)])})}
   s.planChecks=Array.isArray(s.planChecks)?s.planChecks:[];
   s.planDays=Array.isArray(s.planDays)?s.planDays:[];
   s.planTaskChecks=Array.isArray(s.planTaskChecks)?s.planTaskChecks:[];
@@ -1673,8 +1675,144 @@ var DICAS=[
   +'<p>O áudio é devagar e cada um toca <b>duas vezes</b>, nesta ordem:</p><ul><li><span class="py">Rén</span> 人 - pessoa</li><li><span class="py">Rè</span> 熱 / 热 - quente</li><li><span class="py">Rènshi</span> 認識 / 认识 - conhecer</li><li><span class="py">Ránhòu</span> 然後 / 然后 - depois, então</li><li><span class="py">Rì</span> 日 - dia, sol</li><li><span class="py">Ròu</span> 肉 - carne</li><li><span class="py">Èr</span> 二 - dois</li><li><span class="py">Jīntiān hěn rè</span> 今天很熱 / 今天很热 - Hoje está muito quente.</li></ul>',
   transcricao:[['Rén','人','pessoa'],['Rén','人','pessoa'],['Rè','熱 / 热','quente'],['Rè','熱 / 热','quente'],['Rènshi','認識 / 认识','conhecer'],['Rènshi','認識 / 认识','conhecer'],['Ránhòu','然後 / 然后','depois, então'],['Ránhòu','然後 / 然后','depois, então'],['Rì','日','dia, sol'],['Rì','日','dia, sol'],['Ròu','肉','carne'],['Ròu','肉','carne'],['Èr','二','dois'],['Èr','二','dois'],['Jīntiān hěn rè','今天很熱 / 今天很热','Hoje está muito quente.'],['Jīntiān hěn rè','今天很熱 / 今天很热','Hoje está muito quente.']]}
 ];
-function addDicaMinha(){var t=document.getElementById('dicaTitulo').value.trim(),b=document.getElementById('dicaTexto').value.trim();if(!b)return alert('Escreva a dica primeiro. 🌸');S.dicasMinhas=S.dicasMinhas||[];S.dicasMinhas.unshift({titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR')});save();render();window.scrollTo(0,0)}
-function delDicaMinha(i){if(!confirm('Apagar esta dica guardada?'))return;S.dicasMinhas.splice(i,1);save();render()}
+/* ===== 🎧 Anexar áudio numa dica minha (4.12) =====
+   Ela pega um áudio pronto do aparelho e guarda junto da dica —
+   sem gravar pelo microfone. O áudio mora separado do estado:
+   IndexedDB neste aparelho (funciona sem internet) e, logada com
+   internet, em documentos próprios da nuvem em pedaços
+   (users/{uid}/chinesAudios/{audioId}_{n}), porque o documento
+   único do estado tem limite de 1 MB. No estado sincronizado vão
+   só os metadados (audioId/audioNome/audioTipo/audioTam), então o
+   outro app gêmeo baixa o áudio sozinho, sem ela marcar nos dois. */
+var DICA_AUDIO_LIMITE=3*1024*1024, dicaAudioEscolhido=null, dicaAudioUrls={}, dicaAudioLocais=null;
+function dicaNovoId(p){return p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
+function dicaAudioTamanho(b){return b<1024*1024?Math.max(1,Math.round(b/1024))+' KB':(b/1024/1024).toFixed(1).replace('.',',')+' MB'}
+function dicaAudioDB(){return new Promise(function(res,rej){
+  var r=indexedDB.open('meu-chines-dicas-audio',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('audios',{keyPath:'id'})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+})}
+function dicaAudioTx(modo){return dicaAudioDB().then(function(d){return d.transaction('audios',modo).objectStore('audios')})}
+function dicaAudioGuardarLocal(id,blob,nome,tipo,subiu){
+  return dicaAudioTx('readwrite').then(function(st){return new Promise(function(res,rej){
+    var q=st.put({id:id,blob:blob,nome:nome||'',tipo:tipo||blob.type||'',tam:blob.size,subiu:!!subiu});
+    q.onsuccess=function(){res(true)};q.onerror=function(){rej(q.error)};
+  })}).then(function(){if(dicaAudioLocais)dicaAudioLocais[id]={subiu:!!subiu};return true});
+}
+function dicaAudioPegarLocal(id){
+  return dicaAudioTx('readonly').then(function(st){return new Promise(function(res){
+    var q=st.get(id);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)};
+  })}).catch(function(){return null});
+}
+function dicaAudioApagarLocal(id){
+  if(dicaAudioUrls[id]){try{URL.revokeObjectURL(dicaAudioUrls[id])}catch(e){}delete dicaAudioUrls[id]}
+  if(dicaAudioLocais)delete dicaAudioLocais[id];
+  return dicaAudioTx('readwrite').then(function(st){st.delete(id)}).catch(function(){});
+}
+/* carrega quais áudios já estão neste aparelho e põe o player */
+function dicaAudioCarregarPlayers(){
+  var els=document.querySelectorAll('[data-dica-audio]');
+  if(!els.length)return;
+  dicaAudioTx('readonly').then(function(st){
+    dicaAudioLocais=dicaAudioLocais||{};
+    els.forEach(function(el){
+      var id=el.getAttribute('data-dica-audio');
+      var q=st.get(id);
+      q.onsuccess=function(){
+        var reg=q.result;
+        if(reg&&reg.blob){
+          dicaAudioLocais[id]={subiu:!!reg.subiu};
+          if(!dicaAudioUrls[id])dicaAudioUrls[id]=URL.createObjectURL(reg.blob);
+          el.innerHTML='<audio controls preload="metadata" src="'+dicaAudioUrls[id]+'"></audio>'
+            +'<p class="mu">🎧 '+esc(reg.nome||'Áudio da dica')+' — toque no play pra ouvir. '
+            +(reg.subiu?'Guardado e sincronizado, funciona sem internet.':'Guardado neste aparelho, funciona sem internet. Sobe pra nuvem quando entrar na conta com internet.')+'</p>';
+        }else{
+          el.innerHTML='<p class="mu">🎧 Esta dica tem um áudio guardado na nuvem. Entre na sua conta com internet uma vez que ele baixa sozinho pra este aparelho.</p>';
+        }
+      };
+    });
+  }).catch(function(){});
+}
+/* sincroniza os áudios das dicas: sobe os que faltam, baixa os que
+   vieram do outro app. Chamado depois da sincronização do estado. */
+var dicaAudioSincronizando=false;
+window.dicasAudioSincronizar=function(){
+  if(dicaAudioSincronizando||!window.fbAudioSubir||!window.fbAudioBaixar)return;
+  var comAudio=(S.dicasMinhas||[]).filter(function(d){return d&&d.audioId});
+  if(!comAudio.length)return;
+  dicaAudioSincronizando=true;
+  var fila=comAudio.slice();
+  function proximo(){
+    var d=fila.shift();
+    if(!d){dicaAudioSincronizando=false;dicaAudioCarregarPlayers();return}
+    dicaAudioPegarLocal(d.audioId).then(function(reg){
+      if(reg&&reg.blob&&!reg.subiu){
+        return window.fbAudioSubir(d.audioId,reg.blob,reg.nome,reg.tipo).then(function(ok){
+          if(ok)return dicaAudioGuardarLocal(d.audioId,reg.blob,reg.nome,reg.tipo,true);
+        });
+      }
+      if(!reg){
+        return window.fbAudioBaixar(d.audioId).then(function(baixado){
+          if(baixado&&baixado.blob)return dicaAudioGuardarLocal(d.audioId,baixado.blob,baixado.nome||d.audioNome,baixado.tipo||d.audioTipo,true);
+        });
+      }
+    }).catch(function(){}).then(proximo);
+  }
+  proximo();
+};
+function anexarAudioDica(input){
+  var f=input.files&&input.files[0];
+  var av=document.getElementById('dicaAudioAviso'),an=document.getElementById('dicaAudioAnexado');
+  if(av)av.style.display='none';if(an)an.style.display='none';dicaAudioEscolhido=null;
+  if(!f)return;
+  var okTipo=/^audio\//.test(f.type||'')||/\.(mp3|m4a|ogg|wav|webm)$/i.test(f.name||'');
+  if(!okTipo){
+    if(av){av.textContent='Esse arquivo não parece um áudio. Escolhe um mp3, m4a, ogg, wav ou webm. 🌸';av.style.display='block'}
+    input.value='';return;
+  }
+  if(f.size>DICA_AUDIO_LIMITE){
+    if(av){av.textContent='Esse áudio tem '+dicaAudioTamanho(f.size)+', maior que o limite de 3 MB. Escolhe um áudio mais curtinho, de até uns 2 minutos, que ele guarda. 🌸';av.style.display='block'}
+    input.value='';return;
+  }
+  dicaAudioEscolhido=f;
+  if(an){
+    an.innerHTML='🎧 <b>'+esc(f.name)+'</b> ('+dicaAudioTamanho(f.size)+') pronto pra guardar junto da dica. '
+      +'<button type="button" class="ghost" onclick="tirarAudioDica()">Tirar</button>';
+    an.style.display='block';
+  }
+}
+function tirarAudioDica(){
+  dicaAudioEscolhido=null;
+  var input=document.getElementById('dicaAudioArquivo');if(input)input.value='';
+  var an=document.getElementById('dicaAudioAnexado');if(an)an.style.display='none';
+}
+function addDicaMinha(){
+  var t=document.getElementById('dicaTitulo').value.trim(),b=document.getElementById('dicaTexto').value.trim();
+  if(!b&&!dicaAudioEscolhido)return alert('Escreva a dica ou anexe um áudio primeiro. 🌸');
+  var dica={id:dicaNovoId('dica'),titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR')};
+  var arquivo=dicaAudioEscolhido;dicaAudioEscolhido=null;
+  function concluir(){
+    S.dicasMinhas=S.dicasMinhas||[];S.dicasMinhas.unshift(dica);save();render();window.scrollTo(0,0);
+    if(window.dicasAudioSincronizar)window.dicasAudioSincronizar();
+  }
+  if(arquivo){
+    dica.audioId=dicaNovoId('audio');dica.audioNome=arquivo.name;
+    dica.audioTipo=arquivo.type||'';dica.audioTam=arquivo.size;
+    dicaAudioGuardarLocal(dica.audioId,arquivo,arquivo.name,arquivo.type,false)
+      .then(concluir,function(){alert('Não consegui guardar o áudio neste aparelho. A dica vai ser guardada sem ele. 🌸');
+        delete dica.audioId;delete dica.audioNome;delete dica.audioTipo;delete dica.audioTam;concluir()});
+  }else concluir();
+}
+function delDicaMinha(i){
+  if(!confirm('Apagar esta dica guardada?'))return;
+  var d=S.dicasMinhas[i];S.dicasMinhas.splice(i,1);
+  if(d&&d.id){S.dicasApagadas=S.dicasApagadas||[];if(S.dicasApagadas.indexOf(d.id)<0)S.dicasApagadas.push(d.id)}
+  save();render();
+  if(d&&d.audioId){
+    dicaAudioApagarLocal(d.audioId);
+    if(window.fbAudioApagar)window.fbAudioApagar(d.audioId,d.audioTam||0);
+  }
+}
 function perguntarMuse(){var q=document.getElementById('duvidaMuse').value.trim();var abrir=function(){window.open('https://muse.ai','_blank')};if(q&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(q).then(abrir,abrir)}else abrir()}
 /* 📏 Regrinhas (3.4): referência fixa de pronúncia (guia de 14/12/2026).
    Diferente das Dicas guardadas: aqui é consulta, não dica guardada. */
@@ -1707,6 +1845,7 @@ function speakDica(i,slow){
 }
 function vDicas(){
   S.dicasMinhas=S.dicasMinhas||[];
+  setTimeout(dicaAudioCarregarPlayers,0);
   var h=''
   +'<div class="card"><h2>💡 Dicas guardadas</h2><p class="mu">Seu cantinho das dicas que você for pegando, com áudio pra ouvir quando quiser rever. Você mesma pode guardar outras aqui embaixo, quantas vezes quiser — e é só pedir pra Muse guardar as próximas também.</p></div>'
   +'<div class="card indice"><h2>📑 Índice das dicas</h2><p class="mu">Toque num título pra pular direto pra dica.</p>'
@@ -1714,12 +1853,12 @@ function vDicas(){
   +DICAS.map(function(d,i){return '<button class="ghost" onclick="document.getElementById(\'dica-fixa-'+i+'\').scrollIntoView({behavior:\'smooth\'})">💡 '+esc(d.titulo)+'</button>'}).join('')
   +'</div>'
   +'<div class="card"><h2>💬 Perguntar pra Muse</h2><p class="mu">Bateu uma dúvida no meio do estudo? Escreva aqui e toque no botão: sua pergunta é copiada e a Muse abre pra você colar e enviar, sem perder o fio.</p><textarea id="duvidaMuse" rows="3" placeholder="Ex.: como falo “plantão da noite” em chinês?"></textarea><button onclick="perguntarMuse()">💬 Copiar e abrir a Muse</button></div>'
-  +'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">Fica salvo neste aparelho e, se você entrar na sua conta, vai junto pra nuvem.</p></div>'
-  +S.dicasMinhas.map(function(d,i){return '<div class="card dica" id="dica-minha-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada por você em '+esc(d.data)+'</span><p>'+esc(d.texto).replace(/\n/g,'<br>')+'</p><button class="ghost" onclick="delDicaMinha('+i+')">Apagar</button></div>'}).join('');
+  +'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button type="button" class="anexar" onclick="document.getElementById(\'dicaAudioArquivo\').click()">🎧 Anexar áudio</button><input type="file" id="dicaAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioDica(this)"><div class="anexado" id="dicaAudioAnexado" style="display:none"></div><div class="aviso-audio" id="dicaAudioAviso" style="display:none"></div><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">O áudio fica guardado junto da dica, neste aparelho, e funciona sem internet. Quando você entrar na sua conta com internet, ele sincroniza com o outro app, igual ao resto — sem precisar guardar nos dois. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>'
+  +S.dicasMinhas.map(function(d,i){return '<div class="card dica" id="dica-minha-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada por você em '+esc(d.data)+'</span>'+(d.texto?'<p>'+esc(d.texto).replace(/\n/g,'<br>')+'</p>':'')+(d.audioId?'<div data-dica-audio="'+esc(d.audioId)+'"><p class="mu">🎧 '+esc(d.audioNome||'Áudio da dica')+' — carregando o áudio guardado…</p></div>':'')+'<button class="ghost" onclick="delDicaMinha('+i+')">Apagar</button></div>'}).join('');
   h+=DICAS.map(function(d,i){
     return '<div class="card dica" id="dica-fixa-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada em '+esc(d.data)+'</span>'
     +d.html
-    +(d.audio?'<audio controls preload="none" src="'+d.audio+'"></audio><p class="mu">🎧 Áudio da dica — toque no play e repita junto.</p>':'')
+    +(d.audio?'<audio controls preload="none" src="'+d.audio+'"></audio><p class="mu">🎧 Áudio da dica — toque no play pra ouvir.</p>':'')
     +(d.fala?'<div class="row"><button onclick="speakDica('+i+')">🔊 Ouvir e repetir</button><button class="ghost" onclick="speakDica('+i+',true)">🐢 Devagar</button></div><p class="mu">🎧 Toque pra ouvir a voz gravada e conferida e repita junto.</p>':'')
     +(d.transcricao?'<h3>Na ordem do áudio</h3>'+d.transcricao.map(function(t){return '<div class="word"><span class="py">'+esc(t[0])+'</span> <span class="hanzi">'+esc(t[1])+'</span><div>'+esc(t[2])+'</div></div>'}).join(''):'')
     +'</div>';
@@ -4008,7 +4147,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
    marcação daqui se somam, nenhuma apaga a outra. */
 const firebaseConfig={apiKey:"AIzaSyC1LC72HxyFa3RTHy1D8IzL_hfCCd7a6us",authDomain:"meu-projeto-de-saude.firebaseapp.com",projectId:"meu-projeto-de-saude",storageBucket:"meu-projeto-de-saude.firebasestorage.app",messagingSenderId:"638848839267",appId:"1:638848839267:web:3eb054f47b772bffa55256"};
 let fbApp=null,auth=null,db=null,uid=null,saveTimer=null,carregando=null,sincronizando=false,syncPendente=false;
-let signInWithEmailAndPassword,signOut,sendPasswordResetEmail,doc,getDoc,setDoc;
+let signInWithEmailAndPassword,signOut,sendPasswordResetEmail,doc,getDoc,setDoc,deleteDoc;
 function fbMsg(t){var m=document.getElementById('fbMsg');if(m)m.textContent=t}
 function mostrarForm(){window.__fbUserEmail=null;var box=document.getElementById('loginBox');
   if(box&&!document.getElementById('fbEmail')&&window.loginFormHTML)box.innerHTML=window.loginFormHTML()}
@@ -4026,7 +4165,7 @@ async function carregarNuvem(){
       if(!fbApp)fbApp=mods[0].initializeApp(firebaseConfig);
       signInWithEmailAndPassword=mods[1].signInWithEmailAndPassword;
       signOut=mods[1].signOut;sendPasswordResetEmail=mods[1].sendPasswordResetEmail;
-      doc=mods[2].doc;getDoc=mods[2].getDoc;setDoc=mods[2].setDoc;
+      doc=mods[2].doc;getDoc=mods[2].getDoc;setDoc=mods[2].setDoc;deleteDoc=mods[2].deleteDoc;
       db=mods[2].getFirestore(fbApp);
       auth=mods[1].getAuth(fbApp);
       mods[1].onAuthStateChanged(auth,function(user){
@@ -4066,6 +4205,7 @@ async function sincronizarNuvem(){
     if(JSON.stringify(unido)!==antes&&!digitando&&window.render)window.render();
     await setDoc(doc(db,'users',uid,'chines','data'),
       {state:JSON.stringify(window.S),t:Date.now()});
+    if(window.dicasAudioSincronizar)window.dicasAudioSincronizar();
     return true;
   }catch(e){return false}
   finally{
@@ -4110,6 +4250,55 @@ window.fbReset=async function(){
   catch(err){fbMsg('Não foi possível enviar agora. Confira o e-mail e a internet.')}
 };
 window.fbOut=async function(){if(await carregarNuvem()&&auth){await sincronizarNuvem();signOut(auth)}};
+/* 🎧 Áudio das dicas na nuvem (4.12): documentos próprios em
+   pedaços de até 600000 bytes binários (base64), fora do documento
+   único do estado. users/{uid}/chinesAudios/{audioId}_{n} */
+const AUDIO_PEDACO=600000;
+function audioParaBase64(buf){
+  const bytes=new Uint8Array(buf);let bin='';
+  for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+  return btoa(bin);
+}
+function base64ParaAudio(b64){
+  const bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+window.fbAudioSubir=async function(audioId,blob,nome,tipo){
+  if(!uid||!db)return false;
+  try{
+    const buf=await blob.arrayBuffer();
+    const total=Math.max(1,Math.ceil(buf.byteLength/AUDIO_PEDACO));
+    for(let n=0;n<total;n++){
+      const pedaco=buf.slice(n*AUDIO_PEDACO,(n+1)*AUDIO_PEDACO);
+      await setDoc(doc(db,'users',uid,'chinesAudios',audioId+'_'+n),
+        {parte:n,total:total,tipo:tipo||blob.type||'',nome:nome||'',tam:blob.size,
+         dados:audioParaBase64(pedaco),t:Date.now()});
+    }
+    return true;
+  }catch(e){return false}
+};
+window.fbAudioBaixar=async function(audioId){
+  if(!uid||!db)return null;
+  try{
+    const primeiro=await getDoc(doc(db,'users',uid,'chinesAudios',audioId+'_0'));
+    if(!primeiro.exists())return null;
+    const meta=primeiro.data(),total=meta.total||1,partes=[base64ParaAudio(meta.dados||'')];
+    for(let n=1;n<total;n++){
+      const snap=await getDoc(doc(db,'users',uid,'chinesAudios',audioId+'_'+n));
+      if(!snap.exists())return null;
+      partes.push(base64ParaAudio(snap.data().dados||''));
+    }
+    return {blob:new Blob(partes,{type:meta.tipo||'audio/mpeg'}),nome:meta.nome||'',tipo:meta.tipo||''};
+  }catch(e){return null}
+};
+window.fbAudioApagar=async function(audioId,tam){
+  if(!uid||!db||!deleteDoc)return;
+  const total=Math.max(1,Math.ceil((tam||0)/AUDIO_PEDACO));
+  for(let n=0;n<total;n++){
+    try{await deleteDoc(doc(db,'users',uid,'chinesAudios',audioId+'_'+n))}catch(e){}
+  }
+};
 window.addEventListener('online',function(){window.fbSync()});
 carregarNuvem();
 </script>
