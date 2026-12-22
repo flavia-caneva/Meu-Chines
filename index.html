@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.5">
+<meta name="app-version" content="4.6">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -224,7 +224,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.5 · 🌸 Guardar vídeo do TikTok e do YouTube em Meus vídeos 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.6 · 🌸 Link colado já fica guardado em Meus vídeos 👆</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -262,9 +262,19 @@ S.planItems=(S.planItems&&typeof S.planItems==='object'&&!Array.isArray(S.planIt
 S.planItemEvents=Array.isArray(S.planItemEvents)?S.planItemEvents:[];
 S.planTravas=Array.isArray(S.planTravas)?S.planTravas:[];
 S.assocEvents=Array.isArray(S.assocEvents)?S.assocEvents:[];
+S.videos=Array.isArray(S.videos)?S.videos:[];
+S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
+(function(){var ap={};S.videosApagados.forEach(function(x){
+  var id=(x&&typeof x==='object')?x.id:x;if(id!=null)ap[String(id)]=1});
+  S.videos=S.videos.filter(function(v){return !(v&&ap[String(v.id)])})})();
 var tab='inicio',openLesson=null,openWord=null,query='',filterHsk='todos',flashIdx=0,flashShow=false;
-var ytAtual=null,ytMsg='';
-function save(){localStorage.setItem('meuChines',JSON.stringify(S));if(window.fbSave)window.fbSave(S)}
+var ytAtual=null,ytMsg='',ytPersistiu=true;
+function save(){
+  var gravou=true;
+  try{localStorage.setItem('meuChines',JSON.stringify(S))}catch(e){gravou=false}
+  if(window.fbSave)window.fbSave(S); /* nuvem tenta mesmo se o aparelho falhar */
+  return gravou;
+}
 /* ===== Sincronização por UNIÃO (3.9) =====
    Ligação com o espaço da Muse "Aprender Chinês do Zero" pela mesma
    nuvem: unir, nunca sobrescrever perdendo marcação. Objetos são
@@ -376,7 +386,16 @@ function unirEstados(local,nuvem){
   if('planDays' in bb)bb.planDays=normPlan(bb.planDays);
   if('planTaskChecks' in aa)aa.planTaskChecks=normPlan(aa.planTaskChecks);
   if('planTaskChecks' in bb)bb.planTaskChecks=normPlan(bb.planTaskChecks);
-  return unirValores(aa,bb,'');
+  var unido=unirValores(aa,bb,'');
+  /* Apagado num lado não ressuscita no outro: videosApagados (o mesmo
+     tombstone do espaço) filtra a lista unida, sem apagar o resto. */
+  if(unido&&Array.isArray(unido.videos)&&Array.isArray(unido.videosApagados)){
+    var apagados={};
+    unido.videosApagados.forEach(function(x){
+      var id=(x&&typeof x==='object')?x.id:x;if(id!=null)apagados[String(id)]=1});
+    unido.videos=unido.videos.filter(function(v){return !(v&&apagados[String(v.id)])});
+  }
+  return unido;
 }
 window.unirEstados=unirEstados;
 /* Depois da união, garante os campos que as telas esperam — se um
@@ -396,6 +415,10 @@ function garantirCamposEstado(s){
   s.provinhas=Array.isArray(s.provinhas)?s.provinhas:[];s.provasFinais=s.provasFinais||{};
   s.hskAbertos=s.hskAbertos||{};s.days=Array.isArray(s.days)?s.days:[];
   s.treino=s.treino||{};s.videos=Array.isArray(s.videos)?s.videos:[];
+  s.videosApagados=Array.isArray(s.videosApagados)?s.videosApagados:[];
+  var apagados={};s.videosApagados.forEach(function(x){
+    var id=(x&&typeof x==='object')?x.id:x;if(id!=null)apagados[String(id)]=1});
+  s.videos=s.videos.filter(function(v){return !(v&&apagados[String(v.id)])});
   s.srs=s.srs||{itens:{},hoje:null};s.srs.itens=s.srs.itens||{};
   s.tons=s.tons||{acertos:0,total:0,nivel:2};s.montar=s.montar||{acertos:0,total:0};
   s.palavraDia=s.palavraDia||{vistas:{},conhecidas:{},atual:null,data:null};
@@ -403,6 +426,80 @@ function garantirCamposEstado(s){
   return s;
 }
 window.garantirCamposEstado=garantirCamposEstado;
+/* 4.6: duas instâncias abertas (aba do Chrome e app instalado) têm
+   cada uma seu S na memória. Se a outra guardar um vídeo, esta une o
+   que ela gravou no aparelho — assim marcar qualquer coisa aqui não
+   sobrescreve e apaga o vídeo dela. */
+window.addEventListener('storage',function(e){
+  if(e.key!=='meuChines'||!e.newValue)return;
+  try{
+    var outro=JSON.parse(e.newValue);
+    if(!outro||typeof outro!=='object')return;
+    var antes=JSON.stringify(S);
+    S=garantirCamposEstado(unirEstados(S,outro));
+    espelhoVideosGravar();
+    var digitando=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName||'');
+    if(JSON.stringify(S)!==antes&&!digitando&&typeof render==='function')render();
+  }catch(err){}
+});
+/* 4.6: sair do app logo depois de guardar — regrava no aparelho na
+   hora e tenta subir sem esperar o debounce da nuvem. */
+function guardarAoSair(){
+  try{localStorage.setItem('meuChines',JSON.stringify(S))}catch(e){}
+  espelhoVideosGravar();
+  if(window.fbFlush)window.fbFlush();
+}
+/* Espelho durável só da lista de vídeos: o localStorage do Chrome é
+   gravado com atraso e fechar o app de repente logo depois de
+   guardar perdia o link. O IndexedDB confirma a gravação na hora;
+   ao abrir, unimos o espelho ao estado (apagados continuam apagados
+   pelo tombstone dos dois lados). Formato da lista não muda. */
+function espelhoDb(){return new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error('sem indexedDB'));return}
+  var req=indexedDB.open('meuChinesVideos',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('estado')};
+  req.onsuccess=function(){resolve(req.result)};
+  req.onerror=function(){reject(req.error)};
+})}
+function espelhoVideosGravar(){
+  try{
+    espelhoDb().then(function(db){
+      var tx;
+      try{tx=db.transaction('estado','readwrite',{durability:'strict'})}
+      catch(e){tx=db.transaction('estado','readwrite')}
+      tx.objectStore('estado').put(
+        {videos:S.videos||[],videosApagados:S.videosApagados||[],t:Date.now()},'videos');
+    }).catch(function(){});
+  }catch(e){}
+}
+window.espelhoVideosGravar=espelhoVideosGravar;
+function espelhoVideosRestaurar(){
+  espelhoDb().then(function(db){
+    return new Promise(function(resolve){
+      var req=db.transaction('estado','readonly').objectStore('estado').get('videos');
+      req.onsuccess=function(){resolve(req.result||null)};
+      req.onerror=function(){resolve(null)};
+    });
+  }).then(function(m){
+    if(!m||!Array.isArray(m.videos))return;
+    var antes=JSON.stringify([S.videos,S.videosApagados]);
+    var unido=unirEstados(
+      {videos:S.videos||[],videosApagados:S.videosApagados||[]},
+      {videos:m.videos,videosApagados:Array.isArray(m.videosApagados)?m.videosApagados:[]});
+    S.videos=unido.videos;S.videosApagados=unido.videosApagados;
+    espelhoVideosGravar(); /* espelho limpo, já com o tombstone unido */
+    if(JSON.stringify([S.videos,S.videosApagados])!==antes){
+      save();
+      var digitando=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName||'');
+      if(!digitando&&typeof render==='function')render();
+    }
+  }).catch(function(){});
+}
+espelhoVideosRestaurar();
+window.addEventListener('pagehide',guardarAoSair);
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden')guardarAoSair();
+});
 
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -2229,28 +2326,55 @@ function ytBuscarGoogle(){
   ytAbrirFora('https://www.google.com/search?q='+encodeURIComponent(q));
 }
 function ytPesquisarCanal(nome){ytAbrirFora('https://www.youtube.com/results?search_query='+encodeURIComponent(nome))}
+var YT_ERRO_GRAVAR='Não consegui guardar neste aparelho agora (pode ser a memória cheia). '
+  +'O vídeo está aberto, mas pode sumir ao sair do app — libere um espacinho e toque em Guardar de novo. 🌸';
+/* Guarda de verdade em S.videos (formato de sempre, compatível com o
+   espaço) e devolve se gravou no aparelho. Colar de novo um vídeo
+   apagado tira o tombstone: voltou de propósito. */
+function videoGuardar(item,tituloExplicito){
+  S.videos=Array.isArray(S.videos)?S.videos:[];
+  S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
+  var existente=S.videos.find(function(v){return v.id===item.id});
+  if(existente){
+    if(tituloExplicito&&item.titulo&&existente.titulo!==item.titulo)
+      existente.titulo=item.titulo;
+  }else{
+    var novo={id:item.id,titulo:item.titulo};
+    if(videoTipo(item)==='tiktok'){novo.tipo='tiktok';novo.url=videoUrlFora(item)}
+    S.videos.unshift(novo);
+  }
+  S.videosApagados=S.videosApagados.filter(function(x){
+    var id=(x&&typeof x==='object')?x.id:x;return String(id)!==String(item.id)});
+  espelhoVideosGravar();
+  return save();
+}
 function ytColar(){
   var link=document.getElementById('ytLink').value;
   var v=videoDeLink(link);
   if(!v){ytMsg='Não consegui reconhecer esse link. Cole o link do vídeo do YouTube (youtube.com ou youtu.be) ou do TikTok (tiktok.com, vm.tiktok.com ou vt.tiktok.com) — pode colar o texto inteiro do Compartilhar.';render();return}
-  var titulo=document.getElementById('ytTitulo').value.trim()
-    ||(v.tipo==='tiktok'?'Vídeo do TikTok':'Vídeo do YouTube');
-  ytAtual={id:v.id,tipo:v.tipo,url:v.url,titulo:titulo};ytMsg='';render();window.scrollTo(0,0);
+  var tituloDigitado=document.getElementById('ytTitulo').value.trim();
+  var titulo=tituloDigitado||(v.tipo==='tiktok'?'Vídeo do TikTok':'Vídeo do YouTube');
+  ytAtual={id:v.id,tipo:v.tipo,url:v.url,titulo:titulo};
+  /* 4.6: colar já guarda — sair do app logo depois não perde o link. */
+  var jaTinha=(S.videos||[]).some(function(x){return x.id===v.id});
+  ytPersistiu=videoGuardar(ytAtual,!!tituloDigitado);
+  ytMsg=!ytPersistiu?YT_ERRO_GRAVAR
+    :jaTinha?'Esse vídeo já está guardado em Meus vídeos. 🌸'
+    :'Guardado em Meus vídeos! 🌸 Pode sair do app que ele fica aqui.';
+  render();window.scrollTo(0,0);
 }
 function ytSalvar(){
   if(!ytAtual)return;
-  S.videos=S.videos||[];
-  if(S.videos.some(function(v){return v.id===ytAtual.id})){ytMsg='Esse vídeo já está em Meus vídeos. 🌸';render();return}
-  var novo={id:ytAtual.id,titulo:ytAtual.titulo};
-  if(videoTipo(ytAtual)==='tiktok'){novo.tipo='tiktok';novo.url=videoUrlFora(ytAtual)}
-  S.videos.unshift(novo);save();
-  ytMsg='Guardado em Meus vídeos! 🌸';render();
+  ytPersistiu=videoGuardar(ytAtual,false);
+  ytMsg=ytPersistiu?'Guardado em Meus vídeos! 🌸 Pode sair do app que ele fica aqui.'
+    :YT_ERRO_GRAVAR;
+  render();
 }
 function ytAssistir(id){
   var v=(S.videos||[]).find(function(x){return x.id===id});
   ytAtual=v?{id:v.id,tipo:videoTipo(v),url:videoUrlFora(v),titulo:v.titulo}
     :{id:id,titulo:'Vídeo do YouTube'};
-  ytMsg='';render();window.scrollTo(0,0);
+  ytMsg='';ytPersistiu=true;render();window.scrollTo(0,0);
 }
 function ytRenomear(id){
   var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
@@ -2261,18 +2385,30 @@ function ytApagar(id){
   var v=(S.videos||[]).find(function(x){return x.id===id});if(!v)return;
   if(!confirm('Apagar "'+v.titulo+'" de Meus vídeos?'))return;
   S.videos=S.videos.filter(function(x){return x.id!==id});
+  /* tombstone igual ao do espaço: apagar aqui não ressuscita lá */
+  S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
+  if(!S.videosApagados.some(function(x){
+      var xid=(x&&typeof x==='object')?x.id:x;return String(xid)===String(id)}))
+    S.videosApagados.push(id);
   if(ytAtual&&ytAtual.id===id)ytAtual=null;
-  save();render();
+  espelhoVideosGravar();
+  ytMsg=save()?'Apagado de Meus vídeos.':YT_ERRO_GRAVAR;
+  render();
 }
 function vVideos(){
-  S.videos=S.videos||[];
+  S.videos=Array.isArray(S.videos)?S.videos:[];
+  S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
+  var apagados={};S.videosApagados.forEach(function(x){
+    var id=(x&&typeof x==='object')?x.id:x;if(id!=null)apagados[String(id)]=1});
+  var lista=S.videos.filter(function(v){return !(v&&apagados[String(v.id)])});
   var h='';
   if(!navigator.onLine)h+='<div class="card"><p>📴 <b>Sem internet agora:</b> os vídeos precisam dela para tocar. Sua lista de vídeos guardados continua aqui, e quando a internet voltar eles tocam de novo. Enquanto isso, aulas e dicionário funcionam sem internet. 🌸</p></div>';
   h+='<div class="card"><h2>📺 Vídeos e busca</h2>'
-  +'<p class="mu">Aqui você guarda vídeos do <b>YouTube</b> e do <b>TikTok</b> e assiste <b>dentro do app</b>. Uma coisa honesta: a página inteira do YouTube, do TikTok e do Google não abre dentro de nenhum app, é regra deles. Então, para entrar num canal ou pesquisar, o botão abre fora — e você volta pelo botão voltar do celular. Achou um vídeo que gostou? Cole o link aqui embaixo e ele fica guardado em Meus vídeos. 🌸</p>'
+  +'<p class="mu">Aqui você guarda vídeos do <b>YouTube</b> e do <b>TikTok</b> e assiste <b>dentro do app</b>. Uma coisa honesta: a página inteira do YouTube, do TikTok e do Google não abre dentro de nenhum app, é regra deles. Então, para entrar num canal ou pesquisar, o botão abre fora — e você volta pelo botão voltar do celular. Achou um vídeo que gostou? Cole o link aqui embaixo e ele <b>já fica guardado</b> em Meus vídeos, mesmo se você sair do app logo depois. 🌸</p>'
   +(ytMsg?'<p><b>'+esc(ytMsg)+'</b></p>':'')+'</div>';
   if(ytAtual){
     var tipoAtual=videoTipo(ytAtual),numTT=String(ytAtual.id||'').replace(/^tt:/,'');
+    var jaGuardado=ytPersistiu&&(S.videos||[]).some(function(v){return v.id===ytAtual.id});
     h+='<div class="card"><h2>▶ '+esc(ytAtual.titulo)+'</h2>';
     if(tipoAtual==='tiktok'&&/^\d+$/.test(numTT)){
       h+='<div class="ttwrap"><iframe src="https://www.tiktok.com/embed/v2/'+numTT+'" title="Vídeo do TikTok" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
@@ -2283,17 +2419,17 @@ function vVideos(){
       h+='<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+videoIdSeguro(ytAtual.id)+'?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
       +'<p class="mu">Toque no ▶ para assistir aqui dentro. Se o vídeo não tocar aqui (alguns canais bloqueiam), abra no YouTube:</p>';
     }
-    h+='<div class="row"><button class="s" onclick="ytSalvar()">💾 Guardar em Meus vídeos</button>'
+    h+='<div class="row"><button class="s" onclick="ytSalvar()">'+(jaGuardado?'✅ Guardado em Meus vídeos':'💾 Guardar em Meus vídeos')+'</button>'
     +'<button class="ghost" onclick="ytAbrirFora(\''+videoUrlFora(ytAtual)+'\')">Abrir no '+(tipoAtual==='tiktok'?'TikTok':'YouTube')+' (fora)</button>'
     +'<button class="ghost" onclick="ytAtual=null;render()">Fechar vídeo</button></div></div>';
   }
   h+='<div class="card"><h2>🔗 Colar link de um vídeo</h2>'
-  +'<p class="mu">No YouTube ou no TikTok, toque em Compartilhar → Copiar link. Depois cole aqui — pode colar o texto inteiro que o TikTok copia, eu acho o link no meio:</p>'
+  +'<p class="mu">No YouTube ou no TikTok, toque em Compartilhar → Copiar link. Depois cole aqui — pode colar o texto inteiro que o TikTok copia, eu acho o link no meio. Ao tocar em <b>Guardar e ver</b>, ele já entra em Meus vídeos: não precisa tocar em mais nada. 🌸</p>'
   +'<input id="ytLink" placeholder="Cole o link do YouTube ou do TikTok">'
   +'<input id="ytTitulo" placeholder="Nome para guardar (ex.: Aula 1 da Guhan)">'
-  +'<button onclick="ytColar()">▶ Ver e guardar</button></div>';
+  +'<button onclick="ytColar()">💾 Guardar e ver</button></div>';
   h+='<div class="card"><h2>⭐ Meus vídeos</h2>'
-  +(S.videos.length?S.videos.map(function(v){
+  +(lista.length?lista.map(function(v){
       var tipo=videoTipo(v),idSeguro=videoIdSeguro(v.id);
       var capa=tipo==='tiktok'
         ?'<div class="vidtt" aria-hidden="true">🎵</div>'
@@ -2308,7 +2444,7 @@ function vVideos(){
       +'<button class="ghost" onclick="ytRenomear(\''+idSeguro+'\')">✏️</button>'
       +'<button class="ghost" onclick="ytApagar(\''+idSeguro+'\')">🗑️</button></div></div></div>';
     }).join('')
-    :'<p class="mu">Nenhum vídeo guardado ainda. Cole um link aqui em cima e toque em "Guardar em Meus vídeos".</p>')
+    :'<p class="mu">Nenhum vídeo guardado ainda. Cole um link aqui em cima e toque em "Guardar e ver" — ele já fica guardado aqui.</p>')
   +'</div>';
   h+='<div class="card"><h2>🔎 Pesquisar</h2>'
   +'<input id="ytQ" placeholder="Ex.: Guhan mandarim aula 1">'
@@ -3475,7 +3611,7 @@ function atualizarAvisoOffline(){var e=document.getElementById('avisoOffline');i
 window.addEventListener('online',function(){atualizarAvisoOffline();if(window.fbSync)window.fbSync();else if(window.fbSave)window.fbSave(S)}); /* voltou a internet: baixa, une com o offline e sobe — sem sobrescrever */
 window.addEventListener('offline',atualizarAvisoOffline);
 atualizarAvisoOffline();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){if(r&&r.update)r.update()}).catch(function(){})}
 </script>
 <script type="module">
 /* Nuvem (3.3 + união 3.9): o formulário já vem pronto na tela; este
@@ -3530,10 +3666,16 @@ async function sincronizarNuvem(){
       try{cloud=JSON.parse(snap.data().state)||{}}catch(e){cloud={}}
     }
     var antes=JSON.stringify(window.S);
-    var unido=window.unirEstados?window.unirEstados(window.S,cloud):window.S;
+    /* une também o que outra instância gravou no aparelho e ainda não
+       subiu — sincronizar nunca apaga vídeo guardado aqui */
+    var disco={};
+    try{disco=JSON.parse(localStorage.getItem('meuChines')||'{}')||{}}catch(e){disco={}}
+    var unido=window.S;
+    if(window.unirEstados)unido=window.unirEstados(window.unirEstados(window.S,disco),cloud);
     if(window.garantirCamposEstado)unido=window.garantirCamposEstado(unido);
     window.S=unido;
-    localStorage.setItem('meuChines',JSON.stringify(window.S));
+    try{localStorage.setItem('meuChines',JSON.stringify(window.S))}catch(e){}
+    if(window.espelhoVideosGravar)window.espelhoVideosGravar();
     /* só redesenha se a nuvem trouxe algo novo — e nunca no meio de
        uma digitação, pra não apagar o que ela está escrevendo */
     var digitando=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName||'');
@@ -3555,6 +3697,10 @@ window.fbSave=function(state){
   if(!uid||!db)return; /* sem login: fica salvo no aparelho */
   clearTimeout(saveTimer);
   saveTimer=setTimeout(function(){sincronizarNuvem()},800);
+};
+window.fbFlush=function(){ /* sair do app: sobe agora, sem debounce */
+  clearTimeout(saveTimer);
+  if(uid&&db)return sincronizarNuvem();
 };
 function semNuvem(){fbMsg(navigator.onLine
   ?'Não consegui carregar a nuvem agora. Confira a internet, aguarde um pouquinho e toque em Entrar de novo.'
