@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.6">
+<meta name="app-version" content="4.7">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -209,6 +209,34 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 .assoc-ok{background:var(--jade);color:#fff}
 .assoc-confunde{background:#fff;color:var(--red2);border:1px solid var(--red2)}
 .assoc-item.feita{opacity:.75}
+/* ✏️ Ditado curtinho + 🎙️ gravar-e-comparar (4.7): mesma cara calma
+   da associação — pinyin em destaque, caractere ao lado, tela limpa. */
+.ditado-item{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:12px 13px;margin:8px 0;line-height:1.5}
+.ditado-item.feita{opacity:.92}
+.ditado-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ditado-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ditado-item button{padding:9px 12px;border-radius:999px;font-weight:800}
+.ditado-ouvir{background:var(--jade);color:#fff}
+.ditado-conferir{background:var(--red);color:#fff}
+.ditado-trocar{background:#fff;color:var(--jade);border:1px solid var(--jade)}
+.ditado-input{font-size:19px;margin:8px 0 2px}
+.ditado-opcoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button.ditado-opcao{background:#faf5ec;color:var(--ink);border:2px solid var(--line);
+  border-radius:14px;padding:12px 14px;font-size:26px;line-height:1.25;flex:1 1 30%}
+button.ditado-opcao.certa{background:#e7f0ec;border-color:var(--jade);color:var(--jade)}
+button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var(--red2)}
+.ditado-retorno{border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.55}
+.ditado-retorno.ok{background:#e7f0ec;border:1px solid #cfe0d8}
+.ditado-retorno.escapou{background:#fef3c7;border:1px solid #fcd34d}
+.ditado-retorno .assoc-py{font-size:26px;font-weight:800;color:var(--jade)}
+.ditado-retorno .hanzi{font-size:26px}
+.shadow-frase{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:12px 13px;margin:8px 0;line-height:1.5}
+.shadow-frase .assoc-py{font-size:26px;font-weight:800;color:var(--jade)}
+.shadow-frase .hanzi{font-size:28px}
+.shadow-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.shadow-botoes button{padding:9px 12px;border-radius:999px;font-weight:800}
 .btn-trava{background:#fff;color:var(--red2);border:1px solid var(--red2);border-radius:999px;
   padding:9px 14px;font-weight:800;margin-top:10px}
 .revisao-extra{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.5}
@@ -224,9 +252,9 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.6 · 🌸 Link colado já fica guardado em Meus vídeos 👆</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.7 · 🌸 Ditado curtinho e gravar-e-comparar nos Estudos 👆</div>
 </aside>
-<div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
+<div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
 <nav id="barraBaixo" aria-label="Departamentos principais">
 <button type="button" data-barra="inicio" onclick="go('inicio')"><span>🏠</span>Início</button>
@@ -262,6 +290,7 @@ S.planItems=(S.planItems&&typeof S.planItems==='object'&&!Array.isArray(S.planIt
 S.planItemEvents=Array.isArray(S.planItemEvents)?S.planItemEvents:[];
 S.planTravas=Array.isArray(S.planTravas)?S.planTravas:[];
 S.assocEvents=Array.isArray(S.assocEvents)?S.assocEvents:[];
+S.ditadoEvents=Array.isArray(S.ditadoEvents)?S.ditadoEvents:[];
 S.videos=Array.isArray(S.videos)?S.videos:[];
 S.videosApagados=Array.isArray(S.videosApagados)?S.videosApagados:[];
 (function(){var ap={};S.videosApagados.forEach(function(x){
@@ -412,6 +441,7 @@ function garantirCamposEstado(s){
   s.planItemEvents=Array.isArray(s.planItemEvents)?s.planItemEvents:[];
   s.planTravas=Array.isArray(s.planTravas)?s.planTravas:[];
   s.assocEvents=Array.isArray(s.assocEvents)?s.assocEvents:[];
+  s.ditadoEvents=Array.isArray(s.ditadoEvents)?s.ditadoEvents:[];
   s.provinhas=Array.isArray(s.provinhas)?s.provinhas:[];s.provasFinais=s.provasFinais||{};
   s.hskAbertos=s.hskAbertos||{};s.days=Array.isArray(s.days)?s.days:[];
   s.treino=s.treino||{};s.videos=Array.isArray(s.videos)?s.videos:[];
@@ -1017,6 +1047,313 @@ function assocResultado(zh,resultado){
   var card=document.getElementById('assocCard');
   if(card)card.innerHTML=assocHTML();
 }
+
+/* ===== ✏️ Ditado curtinho + 🎙️ Gravar e comparar (4.7) =====
+   Nos Estudos, depois da associação. Só frases que ela já sabe falar
+   (lições 1–13) e só com a voz gravada e conferida do app — frase sem
+   áudio conferido não entra no ditado nem no gravar-e-comparar.
+   Pausados a pedido dela (cèsuǒ, rén, rán, ránhòu) fora daqui: frase
+   com 厕所, 人 ou 然 não entra no pool, sem cobrança.
+   Ditado: 3 frases por dia, digitar o pinyin sem tom OU escolher o
+   caractere certo; retorno na hora. Errou, a frase volta sozinha em
+   2 dias aqui e amanhã na revisão espaçada, sem ela marcar nada.
+   Eventos em S.ditadoEvents unem por id na nuvem (um progresso só).
+   Gravar-e-comparar reaproveita o gravador local que já existia:
+   gravação só neste aparelho, fora de S, nunca sobe pra nuvem. */
+var DITADO_EXTRA=[['jīntiān hěn rè','今天很热','hoje está muito quente']];
+function ditadoPool(){
+  var vistos={},pool=[];
+  function poe(p){
+    var zh=p[1];
+    if(!zh||vistos[zh])return;
+    if(zh.replace(/[，。？！、\s]/g,'').length<2)return; /* frase, não número solto */
+    if(!VOZ_CONFERIDA[zh])return; /* só áudio gravado e conferido */
+    if(/厕所|人|然/.test(zh))return; /* pausados: cèsuǒ, rén, rán, ránhòu */
+    vistos[zh]=1;pool.push({pinyin:p[0],zh:zh,pt:p[2]});
+  }
+  DAILY.forEach(function(l){l.frases.forEach(poe)});
+  DITADO_EXTRA.forEach(poe);
+  return pool;
+}
+function ditadoDiaNum(){
+  var p=planHojeStr().split('-');
+  return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);
+}
+function ditadoEstado(zh){
+  var evs=(S.ditadoEvents||[]).filter(function(e){return e.zh===zh})
+    .sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+  var nivel=0,volta=null,naFila=false,feitaHoje=false,ultimo=null;
+  evs.forEach(function(e){
+    if(e.data===planHojeStr()){feitaHoje=true;ultimo=e}
+    if(e.resultado==='errou'){naFila=true;nivel=0;volta=planDataMais(e.data,2)}
+    else if(e.resultado==='acertou'&&naFila){
+      nivel++;
+      if(nivel>=3){naFila=false;volta=null}
+      else volta=planDataMais(e.data,[3,7][nivel-1]);
+    }
+  });
+  return {nivel:nivel,volta:volta,naFila:naFila,feitaHoje:feitaHoje,ultimo:ultimo};
+}
+function ditadoDeHoje(){
+  var pool=ditadoPool(),hoje=planHojeStr();
+  var infos=pool.map(function(p,i){return {p:p,i:i,est:ditadoEstado(p.zh)}});
+  var feitas=infos.filter(function(x){return x.est.feitaHoje})
+    .sort(function(a,b){return (a.est.ultimo.ts||0)-(b.est.ultimo.ts||0)});
+  var devidas=infos.filter(function(x){
+      return !x.est.feitaHoje&&x.est.naFila&&x.est.volta&&x.est.volta<=hoje})
+    .sort(function(a,b){
+      return a.est.volta<b.est.volta?-1:(a.est.volta>b.est.volta?1:a.i-b.i)});
+  var inicio=pool.length?((ditadoDiaNum()*3)%pool.length+pool.length)%pool.length:0;
+  var rodizio=infos.slice(inicio).concat(infos.slice(0,inicio));
+  var novas=rodizio.filter(function(x){
+    return !x.est.feitaHoje&&!(x.est.naFila&&x.est.volta&&x.est.volta>hoje)
+      &&devidas.indexOf(x)<0});
+  return feitas.concat(devidas).concat(novas).slice(0,3);
+}
+var ditadoModoMem={},ditadoRascunho={},ditadoAviso={},ditadoFeedback={};
+function ditadoModo(zh,idx){
+  if(ditadoModoMem[zh])return ditadoModoMem[zh];
+  return ((ditadoDiaNum()+idx)%3===2)?'escolher':'digitar';
+}
+function ditadoTrocarModo(zh,modo){
+  ditadoModoMem[zh]=modo;ditadoAviso[zh]='';
+  var card=document.getElementById('ditadoCard');
+  if(card)card.innerHTML=ditadoHTML();
+}
+function ditadoDigitar(input){ditadoRascunho[input.getAttribute('data-ditado-zh')]=input.value}
+function ditadoNorm(s){
+  return String(s||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/v/g,'u').replace(/[^a-z]/g,'');
+}
+function ditadoOpcoes(frase){
+  var pool=ditadoPool(),hoje=planHojeStr(),semente=0,i;
+  var chave=hoje+'|'+frase.zh;
+  for(i=0;i<chave.length;i++)semente=(semente*31+chave.charCodeAt(i))>>>0;
+  var perto=pool.filter(function(p){
+    return p.zh!==frase.zh
+      &&Math.abs(p.zh.replace(/[，。？！、\s]/g,'').length
+                -frase.zh.replace(/[，。？！、\s]/g,'').length)<=3});
+  var ops=[frase.zh],passo=1+(semente%7),pos=semente%Math.max(perto.length,1),tentativas=0;
+  while(ops.length<3&&tentativas<perto.length*2+10&&perto.length){
+    var cand=perto[pos%perto.length].zh;
+    if(ops.indexOf(cand)<0)ops.push(cand);
+    pos+=passo;tentativas++;
+  }
+  var certa=semente%3,out=ops.slice(1);
+  out.splice(certa,0,frase.zh);
+  return out;
+}
+function ditadoRegistrar(zh,acertou,modo,resposta){
+  var frase=ditadoPool().filter(function(p){return p.zh===zh})[0];
+  if(!frase||ditadoEstado(zh).feitaHoje)return;
+  S.ditadoEvents=Array.isArray(S.ditadoEvents)?S.ditadoEvents:[];
+  var agora=Date.now();
+  S.ditadoEvents.push({id:'ditado-'+zh+'-'+agora,zh:zh,
+    resultado:acertou?'acertou':'errou',modo:modo,
+    data:planHojeStr(),ts:agora});
+  if(!acertou){
+    /* escapou: entra sozinha na revisão espaçada de amanhã, sem ela
+       marcar nada — e volta aqui no ditado em 2 dias (ditadoEstado). */
+    S.srs=S.srs||{itens:{},hoje:null};S.srs.itens=S.srs.itens||{};
+    var st=S.srs.itens[zh]||{etapa:0,due:null,erros:0};
+    st.etapa=0;st.erros=(st.erros||0)+1;
+    st.due=planDataMais(planHojeStr(),1);st.ultima=planHojeStr();
+    S.srs.itens[zh]=st;
+  }
+  ditadoFeedback[zh]={acertou:acertou,resposta:resposta};
+  ditadoAviso[zh]='';
+  save();
+  var card=document.getElementById('ditadoCard');
+  if(card)card.innerHTML=ditadoHTML();
+}
+function ditadoResponderDigitar(zh){
+  var input=document.querySelector('[data-ditado-input="'+zh+'"]');
+  var resp=input?input.value:(ditadoRascunho[zh]||'');
+  var frase=ditadoPool().filter(function(p){return p.zh===zh})[0];
+  if(!frase)return;
+  if(!ditadoNorm(resp)){
+    ditadoAviso[zh]='Ouça a frase de novo e escreva o pinyin sem tom — '
+      +'pode ser tudo juntinho, tipo “woyaozhege”. 🌸';
+    var card=document.getElementById('ditadoCard');
+    if(card)card.innerHTML=ditadoHTML();
+    return;
+  }
+  ditadoRegistrar(zh,ditadoNorm(resp)===ditadoNorm(frase.pinyin),'digitar',resp);
+}
+function ditadoResponderEscolher(zh,escolha){
+  ditadoRegistrar(zh,escolha===zh,'escolher',escolha);
+}
+function ditadoHTML(){
+  var hoje=planHojeStr(),itens=ditadoDeHoje();
+  var h='<h2>✏️ Ditado curtinho — 3 frases de hoje</h2>'
+   +'<p class="mu">Só frases que você já sabe falar, com a voz gravada e '
+   +'conferida do app. Ouça quantas vezes quiser e <b>digite o pinyin sem '
+   +'tom</b> — ou <b>escolha o caractere certo</b>. O retorno vem na hora, '
+   +'sem nota e sem cobrança. 🌸</p>';
+  h+=itens.map(function(x,idx){
+    var p=x.p,est=x.est,modo=ditadoModo(p.zh,idx);
+    var selo=est.feitaHoje?'<span class="chip">feita hoje ✓</span>'
+      :(est.naFila&&est.volta&&est.volta<=hoje
+        ?'<span class="chip volta">voltou hoje 🔁</span>':'');
+    var item='<div class="ditado-item'+(est.feitaHoje?' feita':'')
+      +'" data-ditado-item="'+esc(p.zh)+'">'
+      +'<div class="ditado-topo"><b>Frase '+(idx+1)+' de 3</b>'+selo+'</div>'
+      +'<div class="ditado-botoes">'
+      +'<button type="button" class="ditado-ouvir" data-ditado-ouvir="'+esc(p.zh)+'" '
+      +'onclick="speak(\''+esc(p.zh)+'\')">🔊 Ouvir a frase</button></div>';
+    if(est.feitaHoje){
+      var fb=ditadoFeedback[p.zh];
+      var acertou=fb?fb.acertou:(est.ultimo&&est.ultimo.resultado==='acertou');
+      item+='<div class="ditado-retorno '+(acertou?'ok':'escapou')+'" '
+        +'data-ditado-retorno="'+esc(p.zh)+'">'
+        +(acertou?'✅ <b>Isso mesmo, Fānghuá!</b> '
+                 :'🌸 <b>Escapou dessa vez — tudo bem.</b> ')
+        +'<span class="assoc-py">'+tonePinyin(p.pinyin)+'</span> '
+        +'<span class="hanzi">'+esc(p.zh)+'</span>'
+        +'<div>'+esc(p.pt)+'</div>'
+        +'<p class="mu" style="margin:6px 0 0">'
+        +(acertou
+          ?(est.naFila&&est.volta
+            ?'Ela volta espaçada em '+planFmt(est.volta)+' pra firmar, sem cobrança.'
+            :'Saiu redondinha — amanhã vêm frases novas.')
+          :'Ela volta sozinha em '+(est.volta?planFmt(est.volta):'2 dias')
+           +' aqui no ditado e amanhã na revisão espaçada — sem você marcar nada. 🌸')
+        +'</p></div>';
+    }else if(modo==='digitar'){
+      item+='<label class="mu" for="ditadoInput-'+idx+'">Escreva o pinyin '
+        +'sem tom (pode ser juntinho):</label>'
+        +'<input class="ditado-input" id="ditadoInput-'+idx+'" '
+        +'data-ditado-input="'+esc(p.zh)+'" data-ditado-zh="'+esc(p.zh)+'" '
+        +'type="text" autocomplete="off" autocapitalize="none" '
+        +'autocorrect="off" spellcheck="false" enterkeyhint="done" '
+        +'placeholder="ex.: wo yao zhege" '
+        +'value="'+esc(ditadoRascunho[p.zh]||'')+'" '
+        +'oninput="ditadoDigitar(this)" '
+        +'onkeydown="if(event.key===\'Enter\'){event.preventDefault();'
+        +'ditadoResponderDigitar(\''+esc(p.zh)+'\')}">'
+        +(ditadoAviso[p.zh]?'<p class="mu">'+esc(ditadoAviso[p.zh])+'</p>':'')
+        +'<div class="ditado-botoes">'
+        +'<button type="button" class="ditado-conferir" data-ditado-conferir="'+esc(p.zh)+'" '
+        +'onclick="ditadoResponderDigitar(\''+esc(p.zh)+'\')">Conferir ✓</button>'
+        +'<button type="button" class="ditado-trocar" data-ditado-trocar="'+esc(p.zh)+'" '
+        +'onclick="ditadoTrocarModo(\''+esc(p.zh)+'\',\'escolher\')">Prefiro escolher o caractere</button>'
+        +'</div>';
+    }else{
+      item+='<p class="mu" style="margin:8px 0 0">Qual caractere é o da frase que você ouviu?</p>'
+        +'<div class="ditado-opcoes">'
+        +ditadoOpcoes(p).map(function(op){
+           return '<button type="button" class="ditado-opcao" '
+             +'data-ditado-opcao="'+esc(p.zh)+':'+esc(op)+'" '
+             +'onclick="ditadoResponderEscolher(\''+esc(p.zh)+'\',\''+esc(op)+'\')">'
+             +esc(op)+'</button>';
+         }).join('')
+        +'</div>'
+        +'<div class="ditado-botoes">'
+        +'<button type="button" class="ditado-trocar" data-ditado-trocar="'+esc(p.zh)+'" '
+        +'onclick="ditadoTrocarModo(\''+esc(p.zh)+'\',\'digitar\')">Prefiro digitar o pinyin</button>'
+        +'</div>';
+    }
+    return item+'</div>';
+  }).join('');
+  var feitasHoje=itens.filter(function(x){return x.est.feitaHoje}).length;
+  h+='<p class="mu">'+(feitasHoje>=3
+      ?'✅ Ditado de hoje feito — amanhã vêm 3 frases novas, e as que escaparam voltam espaçadas sozinhas.'
+      :'Errou alguma? Ela volta espaçada sozinha, sem você marcar nada. '
+       +'Os quatro pausados a seu pedido não entram aqui. 🌸')
+    +'</p>';
+  return h;
+}
+/* 🎙️ Gravar e comparar (shadowing): ouvir o original, gravar imitando
+   e ouvir alternando original → voz dela → original. Sem nota de IA.
+   A gravação é a mesma do gravador local (IndexedDB neste aparelho). */
+var shadowExtra=0,shadowTocando=false;
+function shadowFrase(){
+  var pool=ditadoPool();
+  if(!pool.length)return null;
+  var i=((ditadoDiaNum()+shadowExtra)%pool.length+pool.length)%pool.length;
+  return pool[i];
+}
+function shadowOutra(){
+  shadowExtra++;
+  var card=document.getElementById('shadowCard');
+  if(card)card.innerHTML=shadowHTML();
+}
+function shadowStatus(t){
+  var el=document.getElementById('shadowStatus');
+  if(el)el.textContent=t;
+}
+function falarComFim(zh,aoTerminar){
+  if(vozTocar(zh,aoTerminar))return;
+  try{
+    if(window.recPausarAudio)recPausarAudio();
+    speechSynthesis.cancel();
+    var u=utteranceMandarin(zh),feito=false;
+    var fim=function(){if(!feito){feito=true;aoTerminar()}};
+    u.onend=fim;u.onerror=fim;
+    speechSynthesis.speak(u);
+    setTimeout(fim,8000);
+  }catch(e){aoTerminar()}
+}
+function shadowAlternar(zh){
+  var g=recGravacoes[zh];
+  if(!g||!g.url||shadowTocando)return;
+  shadowTocando=true;
+  shadowStatus('🔊 Original…');
+  falarComFim(zh,function(){
+    setTimeout(function(){
+      shadowStatus('🎙️ Sua voz…');
+      recPausarAudio();try{speechSynthesis.cancel()}catch(e){}
+      recAudio=new Audio(g.url);recTocandoKey=zh;
+      recAudio.onended=function(){
+        recAudio=null;recTocandoKey=null;
+        setTimeout(function(){
+          shadowStatus('🔊 Original de novo…');
+          falarComFim(zh,function(){
+            shadowTocando=false;
+            shadowStatus('🌸 Original, sua voz, original — é só o ouvido comparando, sem nota.');
+          });
+        },600);
+      };
+      var pr=recAudio.play();
+      if(pr&&pr.catch)pr.catch(function(){
+        shadowTocando=false;
+        shadowStatus('Toque em ▶ Ouvir minha voz para escutar sua gravação.');
+      });
+    },600);
+  });
+}
+function shadowHTML(){
+  var p=shadowFrase();
+  var h='<h2>🎙️ Gravar e comparar — imitar a frase</h2>'
+   +'<p class="mu">Ouça o original, grave imitando pertinho e ouça '
+   +'alternando: <b>original → sua voz → original</b>. Sem nota de IA e '
+   +'sem cobrança — a gravação fica <b>só neste celular</b>, não sobe '
+   +'pra nuvem. 🌸</p>';
+  if(!p)return h;
+  var tem=!!recGravacoes[p.zh];
+  h+='<div class="shadow-frase" data-shadow-frase="'+esc(p.zh)+'">'
+   +'<span class="assoc-py">'+tonePinyin(p.pinyin)+'</span> '
+   +'<span class="hanzi">'+esc(p.zh)+'</span>'
+   +'<div>'+esc(p.pt)+'</div>'
+   +'<div class="shadow-botoes">'
+   +'<button type="button" class="ditado-ouvir" data-shadow-ouvir="'+esc(p.zh)+'" '
+   +'onclick="speak(\''+esc(p.zh)+'\')">🔊 Ouvir o original</button>'
+   +'<button type="button" class="ditado-trocar" data-shadow-outra="1" '
+   +'onclick="shadowOutra()">🔀 Outra frase</button>'
+   +'</div>'
+   +recControls(p.zh)
+   +(tem
+     ?'<div class="shadow-botoes"><button type="button" class="ditado-conferir" '
+      +'data-shadow-alternar="'+esc(p.zh)+'" '
+      +'onclick="shadowAlternar(\''+esc(p.zh)+'\')">'
+      +'🔁 Ouvir alternando: original → minha voz → original</button></div>'
+     :'<p class="mu">Grave sua voz imitando a frase — aí aparece o botão '
+      +'de ouvir alternando com o original.</p>')
+   +'<p class="mu" id="shadowStatus" role="status"></p>'
+   +'</div>';
+  return h;
+}
+
 function planTravaToggle(data){
   S.planTravas=Array.isArray(S.planTravas)?S.planTravas:[];
   var t=planTravaDe(data);
@@ -1121,6 +1458,10 @@ function vEstudos(){
 
   h+='<div class="card estudos" id="assocCard">'+assocHTML()+'</div>';
 
+  h+='<div class="card estudos" id="ditadoCard">'+ditadoHTML()+'</div>';
+
+  h+='<div class="card estudos" id="shadowCard">'+shadowHTML()+'</div>';
+
   h+='<div class="card estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>';
 
   h+='<div class="card estudos"><details class="lista-dias">'
@@ -1161,7 +1502,7 @@ function vEstudos(){
    +'</div>';
 
   h+='<div class="card estudos" id="comoAdapta"><h2>🌱 Como seu plano se adapta</h2>'
-   +'<p>Este plano não é uma tabela dura: ele muda conforme você aprende. São quatro ajustes, '
+   +'<p>Este plano não é uma tabela dura: ele muda conforme você aprende. São seis ajustes, '
    +'e quem manda neles é você:</p><ol>'
    +'<li><b>O foco anda com você.</b> Fez o dia, o foco avança pro próximo. Um dia não deu? '
    +'Nada de cobrança: o foco fica no dia mais antigo não feito e as datas viram só um guia — '
@@ -1178,7 +1519,14 @@ function vEstudos(){
    +'<li><b>A associação liga som e desenho.</b> Todo dia, 3 palavrinhas que você já sabe '
    +'falar, com pinyin em destaque, caractere ao lado e historinha. Tocou <b>já associo ✓</b>, '
    +'ela volta espaçada em 1, 3, 7 e 30 dias e depois aposenta; tocou <b>ainda confundo</b>, '
-   +'volta amanhã. Sem escrever bonito, sem cobrança.</li></ol>'
+   +'volta amanhã. Sem escrever bonito, sem cobrança.</li>'
+   +'<li><b>O ditado traz o erro de volta sozinho.</b> Todo dia, 3 frases que você já sabe '
+   +'falar: ouvir e digitar o pinyin sem tom, ou escolher o caractere certo. Errou, ela '
+   +'volta em 2 dias no ditado e amanhã na revisão espaçada, sem você marcar nada; '
+   +'acertando na volta, espaça até sair da fila.</li>'
+   +'<li><b>Gravar e comparar é só ouvido.</b> Você ouve o original, grava imitando e '
+   +'ouve alternando original, sua voz e original — sem nota de IA, e a gravação fica '
+   +'só neste celular.</li></ol>'
    +'<p class="mu">Tudo fica salvo aqui e na nuvem, somando com o espaço da Muse — nada se apaga.</p></div>';
 
   var marcados=MARCOS_PLANO.filter(function(m){return S.planChecks.indexOf(m.id)>=0}).length;
