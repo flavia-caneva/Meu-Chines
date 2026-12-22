@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.15">
+<meta name="app-version" content="4.16">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -49,6 +49,15 @@ input,select,textarea{font:inherit;width:100%;padding:13px;border:1px solid var(
 .t1{color:#dc2626}.t2{color:#d97706}.t3{color:#16a34a}.t4{color:#2563eb}.t0{color:#78716c}
 .big{font-size:44px;text-align:center;margin:8px 0}
 .center{text-align:center}
+/* recolhidos da tela limpa (4.16): arquivo, extras e minhas palavras */
+details.recolhido>summary{cursor:pointer;font-weight:800;font-size:16.5px;padding:6px 0;list-style:none}
+details.recolhido>summary::-webkit-details-marker{display:none}
+details.recolhido>summary::after{content:' ▸';color:var(--red)}
+details.recolhido[open]>summary::after{content:' ▾'}
+.menu-extras>summary{cursor:pointer;font-weight:600;font-size:15.5px;padding:11px 12px;border-radius:12px;list-style:none;color:var(--ink)}
+.menu-extras>summary::-webkit-details-marker{display:none}
+.menu-extras>summary::after{content:' ▸';color:var(--red)}
+.menu-extras[open]>summary::after{content:' ▾'}
 /* palco de traços: números livres sem círculo, pontilhado e setinhas (4.15, pedido dela) */
 .trac-palco{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;border:2px solid var(--red);border-radius:14px;background:#fff;touch-action:none;overflow:hidden}
 .trac-palco>svg:not(.trac-grade):not(.trac-mapa){position:absolute;inset:0;z-index:2}
@@ -266,7 +275,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><p class="menu-grupo">Explorar</p><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></nav><div class="menu-versao">Versão 4.15 · 📚 HSK 3 completo (300 palavras) e números dos traços livres, sem círculo</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.16 · 🗂️ Tela limpa: aulas feitas no arquivo, extras recolhidos, Palavras num caminho só</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -694,8 +703,8 @@ var menuAberto=false,menuAbriuPor=null;
 function abrirMenu(origem){menuAberto=true;menuAbriuPor=origem||document.getElementById('btnMenu');var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.removeAttribute('inert');m.classList.add('aberto');f.classList.add('aberto');document.body.classList.add('menu-aberto');document.getElementById('btnMenu').setAttribute('aria-expanded','true');m.focus({preventScroll:true});document.querySelector('header').setAttribute('inert','');document.getElementById('app').setAttribute('inert','')}
 function fecharMenu(devolverFoco){if(!menuAberto)return;menuAberto=false;var m=document.getElementById('menuLateral'),f=document.getElementById('menuFundo');m.classList.remove('aberto');f.classList.remove('aberto');m.setAttribute('inert','');document.body.classList.remove('menu-aberto');document.querySelector('header').removeAttribute('inert');document.getElementById('app').removeAttribute('inert');document.getElementById('btnMenu').setAttribute('aria-expanded','false');if(devolverFoco!==false)(menuAbriuPor||document.getElementById('btnMenu')).focus()}
 function menuIr(destino){fecharMenu(false);if(destino==='provinha'){provinha=null;go('provinha')}else go(destino)}
-function atualizarMenu(){document.querySelectorAll('.menu-item').forEach(function(b){var atual=b.getAttribute('data-menu')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('#barraBaixo button').forEach(function(b){var atual=b.getAttribute('data-barra')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-document.addEventListener('keydown',function(e){if(!menuAberto)return;if(e.key==='Escape'){fecharMenu();return}if(e.key!=='Tab')return;var focaveis=document.getElementById('menuLateral').querySelectorAll('button:not([disabled])');if(!focaveis.length)return;var primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus()}else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus()}});
+function atualizarMenu(){var ex=document.getElementById('menuExtras');if(ex&&(tab==='dorama'||tab==='kit'))ex.open=true;document.querySelectorAll('.menu-item').forEach(function(b){var atual=b.getAttribute('data-menu')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('#barraBaixo button').forEach(function(b){var atual=b.getAttribute('data-barra')===tab;b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+document.addEventListener('keydown',function(e){if(!menuAberto)return;if(e.key==='Escape'){fecharMenu();return}if(e.key!=='Tab')return;var focaveis=[].filter.call(document.getElementById('menuLateral').querySelectorAll('button:not([disabled]),summary'),function(b){return b.offsetParent!==null});if(!focaveis.length)return;var primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus()}else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus()}});
 (function(){var x0=null,m=document.getElementById('menuLateral');m.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});m.addEventListener('touchend',function(e){if(x0!=null&&e.changedTouches[0].clientX-x0<-56)fecharMenu();x0=null},{passive:true})})();
 function go(t){fecharMenu(false);if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
@@ -1935,12 +1944,25 @@ function avisoAulas(){
   +'<button class="ghost" onclick="go(\'licao\')">🌅 Rever as lições 1 a '+DAILY.length+'</button></div></div>';
 }
 function vAulas(){
-  var h='<div class="card"><h2>📚 Suas aulas</h2><p class="mu">Toque numa aula, ouça cada palavra e repita lendo o pinyin.</p></div>'+avisoAulas();
-  h+=DATA.lessons.map(function(l){
+  var pendentes=DATA.lessons.filter(function(l){return !S.done[l.id]});
+  var feitas=DATA.lessons.filter(function(l){return S.done[l.id]});
+  function cartaoAula(l){
     return '<div class="card"><h2>'+(S.done[l.id]?'✅ ':'')+esc(l.titulo)+'</h2><p class="mu">'+esc(l.desc)+'</p><button class="s" onclick="openLesson=\''+l.id+'\';render();window.scrollTo(0,0)">Abrir aula</button></div>';
-  }).join('');
-  h+='<div class="card"><h2>✍️ Minhas palavras</h2>'+(S.custom.length?S.custom.map(function(c,i){return '<div class="word"><span class="pinyin">'+tonePinyin(c.pinyin)+'</span> <span class="hanzi">'+esc(c.hanzi)+'</span>'+(c.hanzi?' <button class="ghost" onclick="speak(S.custom['+i+'].hanzi)">🔊</button>':'')+'<div>'+esc(c.meaning)+'</div><div class="mu">'+esc(c.note||'')+'</div></div>'}).join(''):'<p class="mu">Nenhuma ainda.</p>')
-  +'<input id="cwP" placeholder="pinyin (ex.: xiàwǔ hǎo)"><input id="cwH" placeholder="caracteres (ex.: 下午好)"><input id="cwM" placeholder="significado em português"><button onclick="addCustom()">Adicionar palavra</button></div>';
+  }
+  var h='<div class="card"><h2>📚 Suas aulas</h2><p class="mu">'
+    +(pendentes.length?'Toque numa aula, ouça cada palavra e repita lendo o pinyin. O seu dia a dia mora no 🎯 Estudos; aqui ficam as aulas de entrada e, recolhidas, as que você já concluiu.':'Você concluiu todas as aulas de entrada, Fānghuá! 🎉 Elas ficam guardadas no arquivo aqui embaixo, pra rever quando quiser — e o dia a dia segue no 🎯 Estudos.')
+    +'</p><div class="row"><button onclick="go(\'estudos\')">🎯 Ir pro dia a dia (Estudos)</button></div></div>'+avisoAulas();
+  h+=pendentes.map(cartaoAula).join('');
+  if(feitas.length){
+    h+='<div class="card"><details class="recolhido" id="arquivoAulas">'
+      +'<summary>🗂️ Aulas concluídas (arquivo) — '+feitas.length+' de '+DATA.lessons.length+'</summary>'
+      +'<p class="mu">Guardadas com carinho, sem ocupar a tela. Toque numa pra rever — nada foi apagado. 🌸</p>'
+      +feitas.map(cartaoAula).join('')
+      +'</details></div>';
+  }
+  /* um caminho só pras palavras: as guardadas por ela moram em Palavras */
+  h+='<div class="card"><h2>📖 Suas palavras</h2><p class="mu">O dicionário e as palavrinhas que você guardou moram num lugar só: <b>Palavras</b>, na barra de baixo.</p>'
+    +'<div class="row"><button class="s" onclick="go(\'dicionario\')">📖 Abrir Palavras</button></div></div>';
   return h;
 }
 function vAula(id){
@@ -2041,7 +2063,7 @@ function vOnline(){
       +(!temHanzi(onlineRes.q)&&onlineRes.ptVolta&&strip(onlineRes.ptVolta)!==strip(onlineRes.q)?'<p class="mu">De volta pro português, isso também quer dizer: <b>'+esc(onlineRes.ptVolta)+'</b></p>':'')
       +'<div class="row" style="justify-content:center;margin-top:12px"><button onclick="speak(onlineRes.zh)">🔊 Ouvir</button><button class="s" onclick="speak(onlineRes.zh,true)">🐢 Devagar</button></div>'
       +'<div class="row" style="justify-content:center;margin-top:8px">'
-      +(onlineRes.guardada?'<span class="chip">✅ Guardada em Minhas palavras (aba Aulas)</span>':'<button class="ghost" onclick="guardarOnline()">💾 Guardar nas minhas palavras</button>')
+      +(onlineRes.guardada?'<span class="chip">✅ Guardada em Minhas palavras (aqui em Palavras)</span>':'<button class="ghost" onclick="guardarOnline()">💾 Guardar nas minhas palavras</button>')
       +'<a href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb='+encodeURIComponent(onlineRes.zh)+'" target="_blank" rel="noopener"><button class="ghost">Ver no MDBG ↗</button></a>'
       +'</div></div>'
       +'<p class="mu" style="margin-top:10px">Resultado da tradução automática online — confira o sentido com carinho. O dicionário do app continua sendo sua base.</p>';
@@ -2056,7 +2078,8 @@ function vOnline(){
 var limiteDic=60;
 function vDicionario(){
   var todas=filtered(),list=todas.slice(0,limiteDic);
-  var h='<div class="card"><h2>📖 Dicionário</h2><p class="mu">'+DATA.words.length+' palavras e frases · busque em português, pinyin ou caractere</p>'
+  var abertas=DATA.words.filter(function(w){return w.hsk>=1&&w.hsk<=3}).length;
+  var h='<div class="card"><h2>📖 Palavras</h2><p class="mu">'+abertas+' palavras do HSK 1–3 abertas pra você, com historinha das pecinhas · busque em português, pinyin ou caractere</p>'
   +'<input id="q" placeholder="Ex.: obrigado, xiexie, 谢谢" value="'+esc(query)+'" oninput="query=this.value;limiteDic=60;clearTimeout(window._qT);window._qT=setTimeout(function(){render();var e=document.getElementById(\'q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},140)">'
   +'<div class="row">'+['todos','1','2','3','4','5','6','0'].map(function(f){return '<button class="'+(filterHsk===f?'':'s')+'" onclick="filterHsk=\''+f+'\';limiteDic=60;render()">'+(f==='todos'?'Todas':f==='0'?'Frases úteis':'HSK '+f+((+f>=4&&!hskAberto(+f))?' 🔒':''))+'</button>'}).join('')+'</div></div>';
   if(query.trim()&&!list.length)h+=vOnline();
@@ -2066,11 +2089,17 @@ function vDicionario(){
   if(todas.length>list.length)h+='<div class="card center"><button class="s" onclick="limiteDic+=120;render()">📖 Mostrar mais palavrinhas ('+list.length+' de '+todas.length+')</button></div>';
   if(query.trim()&&list.length)h+=vOnline();
   if(filterHsk==='todos'||+filterHsk>=4)h+=vTravas();
+  h+='<div class="card"><details class="recolhido" id="minhasPalavras">'
+    +'<summary>✍️ Minhas palavras guardadas — '+S.custom.length+'</summary>'
+    +'<p class="mu">As que você guardou moram aqui, junto do dicionário — um caminho só. 🌸</p>'
+    +(S.custom.length?S.custom.map(function(c,i){return '<div class="word"><span class="pinyin">'+tonePinyin(c.pinyin)+'</span> <span class="hanzi">'+esc(c.hanzi)+'</span>'+(c.hanzi?' <button class="ghost" onclick="speak(S.custom['+i+'].hanzi)">🔊</button>':'')+'<div>'+esc(c.meaning)+'</div><div class="mu">'+esc(c.note||'')+'</div></div>'}).join(''):'<p class="mu">Nenhuma ainda.</p>')
+    +'<input id="cwP" placeholder="pinyin (ex.: xiàwǔ hǎo)"><input id="cwH" placeholder="caracteres (ex.: 下午好)"><input id="cwM" placeholder="significado em português"><button onclick="addCustom()">Adicionar palavra</button>'
+    +'</details></div>';
   return h;
 }
 function vFicha(i){
   var w=DATA.words[i];
-  return '<button class="ghost" onclick="openWord=null;render()">← Voltar ao dicionário</button>'
+  return '<button class="ghost" onclick="openWord=null;render()">← Voltar pras Palavras</button>'
   +'<div class="card center"><div class="pinyin" style="font-size:34px">'+tonePinyin(w.pinyin)+'</div><div class="big">'+esc(w.zh)+'</div><p style="font-size:18px">'+esc(w.pt)+'</p>'
   +'<span class="chip">'+(w.hsk?'HSK '+w.hsk:'Frase útil')+'</span><span class="chip">'+esc(w.tema)+'</span>'
   +'<div class="row" style="justify-content:center;margin-top:12px"><button onclick="speak(\''+esc(w.zh)+'\')">🔊 Ouvir</button><button class="s" onclick="speak(\''+esc(w.zh)+'\',true)">🐢 Devagar</button></div>'
