@@ -1,4 +1,4 @@
-/* Meu Chinês 4.24 — offline de verdade, e leve.
+/* Meu Chinês 4.25 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,8 +6,8 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v58';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','tracos-hsk123.json','ARPHICPL.TXT'];
+const CACHE='meu-chines-v59';
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
@@ -24,11 +24,28 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   /* outros sites: direto, sem interceptar (leveza) */
   if(url.origin!==self.location.origin)return;
-  /* abrir o app: rede primeiro (pega versão nova), sem rede usa o guardado */
+  /* abrir o app: rede primeiro (pega versão nova), mas com timeout
+     curto (4.25): rede lenta não segura a abertura — em 2,5 s cai pro
+     guardado e a rede continua atualizando o cache em segundo plano.
+     Sem guardado ainda (primeira visita), espera a rede mesmo. */
   if(e.request.mode==='navigate'){
-    e.respondWith(fetch(e.request).then(r=>{
+    const rede=fetch(e.request).then(r=>{
       const c=r.clone();caches.open(CACHE).then(cache=>cache.put('index.html',c));return r;
-    }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
+    });
+    e.respondWith(new Promise(resolve=>{
+      let pronto=false;
+      const fim=r=>{if(!pronto&&r){pronto=true;resolve(r)}};
+      rede.then(fim).catch(()=>{
+        caches.match('index.html').then(r=>fim(r||caches.match('./')));
+      });
+      setTimeout(()=>{
+        if(pronto)return;
+        caches.match('index.html').then(r=>{
+          if(r)fim(r);
+          else rede.then(fim).catch(()=>caches.match('./').then(fim));
+        });
+      },2500);
+    }));
     return;
   }
   /* arquivos do próprio app: guardado primeiro, sem baixar de novo
