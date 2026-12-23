@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.21">
+<meta name="app-version" content="4.22">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -306,6 +306,35 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 body,header{background:var(--bg)}input,select,textarea{background:var(--bg)}
 }
 .mais-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mais-grade .atalho{text-align:left;padding:14px}.mais-grade .atalho span{display:inline;font-size:20px;margin-right:6px}
+
+/* 🌸 Início igual ao Plano do espaço + Palavras em cartões (4.22) */
+.plano-topo{padding:6px 2px 2px;margin-bottom:16px}
+.plano-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.plano-titulo{font-size:30px;line-height:1.18;margin:2px 0 6px;font-weight:800}
+.plano-sub{color:var(--mu);font-size:16px;margin:0 0 4px}
+.plano-xue{flex:0 0 auto;font-family:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","SimSun",serif;font-size:52px;line-height:1;color:var(--red);font-weight:700}
+.plano-topo .progress{height:12px;margin:12px 0 14px}
+.progress.verde i{background:var(--jade)}
+.plano-falar{font-size:16.5px;line-height:1.45;margin:0}
+.plano-metodo{color:var(--mu);font-size:15.5px;line-height:1.55;margin:14px 0 0}
+.plano-cartao h2{font-size:20px}
+.plano-cartao p{line-height:1.55}
+.plano-foco{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.palavra-card{padding:16px 18px;margin-bottom:12px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 168px}
+.palavra-topo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.palavra-topo .pinyin{font-size:27px;line-height:1.2}
+.palavra-topo .hanzi{font-size:27px;line-height:1.2}
+.palavra-marcas{margin-left:auto;font-size:17px}
+.palavra-significado{font-size:17px;margin:5px 0 8px}
+.palavra-card .chip{margin-left:0}
+details.historinha-det{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+details.historinha-det>summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--jade);list-style:none}
+details.historinha-det>summary::-webkit-details-marker{display:none}
+details.historinha-det>summary::after{content:' ▸';color:var(--red)}
+details.historinha-det[open]>summary::after{content:' ▾'}
+details.historinha-det p{color:#57534e;font-size:15px;line-height:1.55;margin:8px 0 2px}
+@media (prefers-color-scheme:dark){details.historinha-det p{color:var(--mu)}}
+.historinha-card p{line-height:1.6;font-size:16px;margin:0}
 </style>
 </head>
 <body>
@@ -806,7 +835,7 @@ function vMais(){
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.21 · ☰ Mais embaixo, sem três tracinhos em cima</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.22 · Início igual ao Plano e Palavras com historinha no cartão 🌸</p></div>';
 }
 function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
@@ -1721,11 +1750,54 @@ function vEstudos(){
 }
 
 function vInicio(){
-  var done=Object.keys(S.done).filter(function(k){return S.done[k]}).length;
-  var next=DATA.lessons.find(function(l){return !S.done[l.id]})||DATA.lessons[DATA.lessons.length-1];
-  return '<p class="dica-deslize">👆 Barra de baixo ou arrastar pro lado pra trocar de tela; o resto mora no Mais, embaixo</p><div class="card"><h2>Nǐ hǎo, Fānghuá! 👋</h2><p class="mu">Ouvir antes de falar, pinyin em destaque, um pouquinho por dia.</p>'
-  +'<div class="progress"><i style="width:'+(done/DATA.lessons.length*100)+'%"></i></div><p class="mu">'+done+' de '+DATA.lessons.length+' aulas feitas</p>'
-  +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>'
+  /* Início igual ao Plano do espaço (4.22): topo limpo, sem cartão
+     pesado; progresso de fala integrado aqui (sem repetir o cartão
+     vProgressoFalar). Abaixo, os mesmos atalhos e cartões de antes. */
+  var total=DATA.lessons.length;
+  var done=DATA.lessons.filter(function(l){return S.done[l.id]}).length;
+  var next=DATA.lessons.find(function(l){return !S.done[l.id]});
+  var completo=done>=total;
+  var pr=progressoFalar();
+  var pctAulas=total?Math.round(done/total*100):0;
+  var pctFalar=pr.total?Math.round(pr.feitas/pr.total*100):0;
+  var foco=(typeof planFoco==='function')?planFoco():null;
+  var hoje=(typeof planHojeStr==='function')?planHojeStr():'';
+  var titulo=completo?'Plano concluído. Parabéns!'
+    :(done?'Seu plano de chinês, Fānghuá':'Nǐ hǎo, Fānghuá! 👋');
+  var topo='<section class="plano-topo"><div class="plano-cab"><div>'
+    +'<h2 class="plano-titulo">'+titulo+'</h2>'
+    +'<p class="plano-sub">'+done+' de '+total+' lições concluídas</p></div>'
+    +'<div class="plano-xue" aria-hidden="true">学</div></div>'
+    +'<div class="progress" role="progressbar" aria-valuenow="'+pctAulas+'" aria-valuemin="0" aria-valuemax="100" aria-label="Aulas concluídas"><i style="width:'+pctAulas+'%"></i></div>'
+    +'<p class="plano-falar">🗣️ Palavras que você já sabe falar: <b>'+pr.feitas+' de '+pr.total+'</b> das lições, marcadas como ‘já sei’</p>'
+    +'<div class="progress verde" role="progressbar" aria-valuenow="'+pctFalar+'" aria-valuemin="0" aria-valuemax="100" aria-label="Palavras que já sabe falar"><i style="width:'+pctFalar+'%"></i></div>'
+    +'<p class="plano-metodo">Uma lição por vez, uns 15 minutos por dia: primeiro ouça tudo, repita em voz alta e só depois olhe os caracteres. O áudio manda — o olho confirma.</p>'
+    +'</section>';
+  var focoHTML='';
+  if(foco){
+    focoHTML='<p class="plano-foco">🎯 <b>'
+      +(foco[0]===hoje?'Hoje no seu plano vivo: ':'Próxima lição do seu plano vivo: ')
+      +'</b>'+esc(foco[3])
+      +(foco[0]!==hoje?' <span class="mu">('+planFmt(foco[0])+')</span>':'')
+      +'</p>';
+  }
+  var cartao;
+  if(completo){
+    cartao='<div class="card plano-cartao"><h2>🌸 Você concluiu as '+total+' aulas, Fānghuá!</h2>'
+      +'<p>Agora é <b>palavra nova todo dia</b> no <b>Estudos</b>, um pouquinho por vez — '
+      +'e o <b>Boletim</b> guarda suas provinhas e notas, igualzinho à escola. 🎓</p>'
+      +focoHTML
+      +'<button onclick="go(\'estudos\')">🎯 Abrir o Estudos</button></div>';
+  }else{
+    cartao='<div class="card plano-cartao"><h2>🌸 '
+      +(done?'Você está no caminho, Fānghuá!':'Vamos começar, Fānghuá!')+'</h2>'
+      +'<p>Sua próxima aula é <b>'+esc(next.titulo)+'</b>. Depois das aulas, '
+      +'é <b>palavra nova todo dia</b> no <b>Estudos</b> — e o <b>Boletim</b> '
+      +'guarda suas provinhas e notas. 🎓</p>'
+      +focoHTML
+      +'<button onclick="tab=\'aulas\';openLesson=\''+next.id+'\';render()">▶ Continuar: '+esc(next.titulo)+'</button></div>';
+  }
+  return topo+cartao
 +'<div class="card"><h2>🌸 Pra onde você quer ir?</h2><div class="atalhos-grade">'
   +'<button type="button" class="atalho" onclick="go(\'aulas\')"><span>📚</span>Aulas<small>um pouquinho por dia</small></button>'
   +'<button type="button" class="atalho" onclick="go(\'dicionario\')"><span>📖</span>Palavras<small>buscar e ouvir</small></button>'
@@ -1735,7 +1807,6 @@ function vInicio(){
   +'<button type="button" class="atalho" onclick="go(\'videos\')"><span>🌐</span>Estudar<small>vídeos e canais</small></button>'
   +'</div><p class="mu" style="margin:10px 0 0">O resto mora no Mais, embaixo — Pecinhas, Estudar, revisão, treininho, dorama e kit.</p></div>'
   +vCelebracao()
-  +vProgressoFalar()
   +vRevisaoHojeCard()
   +vOuvirRepetirCard()
   +vProvinhaCard()
@@ -2565,9 +2636,22 @@ function vDicionario(){
   +'<input id="q" placeholder="Ex.: obrigado, xiexie, 谢谢" value="'+esc(query)+'" oninput="query=this.value;limiteDic=60;clearTimeout(window._qT);window._qT=setTimeout(function(){render();var e=document.getElementById(\'q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},140)">'
   +'<div class="row">'+['todos','1','2','3','4','5','6','0'].map(function(f){return '<button class="'+(filterHsk===f?'':'s')+'" onclick="filterHsk=\''+f+'\';limiteDic=60;render()">'+(f==='todos'?'Todas':f==='0'?'Frases úteis':'HSK '+f+((+f>=4&&!hskAberto(+f))?' 🔒':''))+'</button>'}).join('')+'</div></div>';
   if(query.trim()&&!list.length)h+=vOnline();
-  h+='<div class="card">'+(list.length?list.map(function(x){
-    return '<div class="word" onclick="openWord='+x.i+';render();window.scrollTo(0,0)" style="cursor:pointer"><span class="pinyin" style="font-size:20px">'+tonePinyin(x.w.pinyin)+'</span> <span class="hanzi">'+esc(x.w.zh)+'</span>'+(S.fav[x.w.zh]?' ⭐':'')+(S.known[x.w.zh]?' ✅':'')+'<div>'+esc(x.w.pt)+'</div><span class="chip">'+(x.w.hsk?'HSK '+x.w.hsk:'Frase útil')+'</span><span class="chip">'+esc(x.w.tema)+'</span></div>';
-  }).join(''):'<p class="mu">Nada encontrado no dicionário do app. Tente sem acento, só um pedaço da palavra — ou busque online aqui em cima. 🌐</p>')+'</div>';
+  /* Palavras igual ao espaço (4.22): um cartão limpinho por palavra,
+     pinyin grande colorido por tom, historinha recolhida logo abaixo
+     dentro do cartão. Tocar no cartão abre a ficha; tocar na
+     historinha só abre/fecha ela. Sem historinha (HSK 4–6), nada
+     inventado e nada poluindo a lista — o texto honesto fica na ficha. */
+  h+=(list.length?list.map(function(x){
+    var marcas=(S.fav[x.w.zh]?'⭐':'')+(S.known[x.w.zh]?'✅':'');
+    return '<div class="card palavra-card" onclick="openWord='+x.i+';render();window.scrollTo(0,0)">'
+      +'<div class="palavra-topo"><span class="pinyin">'+tonePinyin(x.w.pinyin)+'</span>'
+      +'<span class="hanzi">'+esc(x.w.zh)+'</span>'
+      +(marcas?'<span class="palavra-marcas">'+marcas+'</span>':'')+'</div>'
+      +'<div class="palavra-significado">'+esc(x.w.pt)+'</div>'
+      +'<span class="chip">'+(x.w.hsk?'HSK '+x.w.hsk:'Frase útil')+'</span><span class="chip">'+esc(x.w.tema)+'</span>'
+      +(x.w.hist?'<details class="historinha-det" onclick="event.stopPropagation()"><summary>🧩 Historinha das pecinhas</summary><p>'+esc(x.w.hist)+'</p></details>':'')
+      +'</div>';
+  }).join(''):'<div class="card"><p class="mu">Nada encontrado no dicionário do app. Tente sem acento, só um pedaço da palavra — ou busque online aqui em cima. 🌐</p></div>');
   if(todas.length>list.length)h+='<div class="card center"><button class="s" onclick="limiteDic+=120;render()">📖 Mostrar mais palavrinhas ('+list.length+' de '+todas.length+')</button></div>';
   if(query.trim()&&list.length)h+=vOnline();
   if(filterHsk==='todos'||+filterHsk>=4)h+=vTravas();
@@ -2587,7 +2671,7 @@ function vFicha(i){
   +'<div class="row" style="justify-content:center;margin-top:12px"><button onclick="speak(\''+esc(w.zh)+'\')">🔊 Ouvir</button><button class="s" onclick="speak(\''+esc(w.zh)+'\',true)">🐢 Devagar</button></div>'
   +'<div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" onclick="S.fav[\''+esc(w.zh)+'\']=!S.fav[\''+esc(w.zh)+'\'];save();render()">'+(S.fav[w.zh]?'⭐ Favoritada':'☆ Favoritar')+'</button>'
   +'<button class="ghost" onclick="toggleKnown(\''+esc(w.zh)+'\')">'+(S.known[w.zh]?'✅ Já sei':'Marcar "já sei"')+'</button></div></div>'
-  +'<div class="card"><h2>🧩 Historinha das pecinhas</h2><p>'+(w.hist?esc(w.hist):'Para esta palavra não temos uma historinha confiável das pecinhas — melhor aprender o som e o significado juntos, sem inventar.')+'</p></div>'
+  +'<div class="card historinha-card"><h2>🧩 Historinha das pecinhas</h2><p>'+(w.hist?esc(w.hist):'Para esta palavra não temos uma historinha confiável das pecinhas — melhor aprender o som e o significado juntos, sem inventar.')+'</p></div>'
   +'<div class="card"><h2>✍️ Sequência dos traços</h2><div id="strokes" class="center"><p class="mu">Toque para ver como se escreve, traço a traço, na ordem certinha.</p>'+fichaTrac(i)+'</div></div>'
   +'<div class="card"><h2>🎨 Tons</h2><p class="mu"><span class="t1">1º tom</span> reto e alto · <span class="t2">2º tom</span> sobe · <span class="t3">3º tom</span> desce e sobe · <span class="t4">4º tom</span> cai · <span class="t0">leve</span> fraquinho</p></div>';
 }
