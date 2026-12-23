@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.22">
+<meta name="app-version" content="4.23">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -413,6 +413,7 @@ var DATA={"words": [{"zh": "我", "pinyin": "wǒ", "pt": "eu", "hsk": 1, "tema":
 var S=JSON.parse(localStorage.getItem('meuChines')||'{}');
 S.done=S.done||{};S.fav=S.fav||{};S.known=S.known||{};S.notes=S.notes||[];S.custom=S.custom||[];S.wordStatus=S.wordStatus||{};S.dicasMinhas=S.dicasMinhas||[];
 S.dicasFixasEditadas=(S.dicasFixasEditadas&&typeof S.dicasFixasEditadas==='object'&&!Array.isArray(S.dicasFixasEditadas))?S.dicasFixasEditadas:{};
+S.dicasApagadas=Array.isArray(S.dicasApagadas)?S.dicasApagadas:[];
 S.planChecks=Array.isArray(S.planChecks)?S.planChecks:(S.planChecks&&typeof S.planChecks==='object'?Object.keys(S.planChecks).filter(function(k){return S.planChecks[k]}):[]);
 S.planDays=Array.isArray(S.planDays)?S.planDays:(S.planDays&&typeof S.planDays==='object'?Object.keys(S.planDays).filter(function(k){return S.planDays[k]}):[]);
 S.planTaskChecks=Array.isArray(S.planTaskChecks)?S.planTaskChecks:(S.planTaskChecks&&typeof S.planTaskChecks==='object'?Object.keys(S.planTaskChecks).filter(function(k){return S.planTaskChecks[k]}):[]);
@@ -454,6 +455,7 @@ function unirChaveItem(item,caminho){
   if(caminho==='custom')return 'custom:'+[item.hanzi||'',item.pinyin||'',item.meaning||''].join('|');
   if(caminho==='notes')return 'note:'+[item.lessonId||'',item.title||'',item.body||''].join('|');
   if(caminho==='dicasMinhas')return item.id?'dica-id:'+item.id:'dica:'+[(item.titulo||''),(item.texto||'')].join('|');
+  if(caminho==='dicasApagadas')return 'apagada:'+(item.id!=null?'id:'+item.id:'chave:'+(item.chave||''));
   if(caminho==='provinhas'&&item.tipo&&item.data)return 'prova:'+[item.tipo,item.nivel||'',item.data,item.acertos,item.total].join('|');
   if(caminho==='escrita.historico')return 'esc:'+[item.data||'',item.char||'',item.nota,item.modo||''].join('|');
   if(caminho==='puzzle.review'&&item.hanzi)return 'puz:'+item.hanzi;
@@ -548,6 +550,68 @@ function unirValores(a,b,caminho){
   if(unirVazio(b))return unirClonar(a);
   return unirClonar(a);
 }
+/* ===== 🗑️ Dica apagada não ressuscita (4.23) =====
+   A união junta as listas dos dois lados; sem tombstone, a cópia
+   velha da nuvem trazia de volta a dica apagada — era o que
+   acontecia com dica sem id (repetido sem áudio), porque apagar
+   só gravava o id em dicasApagadas. Agora o tombstone guarda
+   {id,apagadaEm} ou, pra dica sem id, {chave,apagadaEm} com a
+   mesma chave da união (titulo|texto). Entrada antiga em string
+   continua sendo tombstone permanente daquele id. A lista mora
+   no estado e sincroniza no mesmo documento da nuvem.
+   Recriar depois sobrevive: id novo nunca casa com o tombstone,
+   e criadoEm/editadaEm posterior ao apagadaEm vence. Chave só
+   filtra cópia sem id — a cópia com id que ela manteve fica. */
+function dicaChaveSemId(d){return 'dica:'+[(d&&d.titulo)||'',(d&&d.texto)||''].join('|')}
+function aplicarTombstonesDicas(s){
+  if(!s||typeof s!=='object')return false;
+  var antes=JSON.stringify([s.dicasMinhas||null,s.dicasApagadas||null]);
+  if(!Array.isArray(s.dicasMinhas))s.dicasMinhas=[];
+  if(!Array.isArray(s.dicasApagadas))s.dicasApagadas=[];
+  var porId={},porChave={},ordem=[];
+  s.dicasApagadas.forEach(function(x){
+    var id=null,chave=null,quando=0,legado=false;
+    if(typeof x==='string'){id=x;legado=true}
+    else if(x&&typeof x==='object'){
+      if(x.id!=null)id=String(x.id);
+      else if(x.chave!=null)chave=String(x.chave);
+      quando=typeof x.apagadaEm==='number'?x.apagadaEm:0;
+    }
+    if(id!=null){
+      var k='id:'+id;
+      if(!porId[k]){porId[k]={id:id,apagadaEm:quando,legado:legado};ordem.push(k)}
+      else{porId[k].apagadaEm=Math.max(porId[k].apagadaEm,quando);porId[k].legado=porId[k].legado||legado}
+    }else if(chave!=null){
+      var k2='chave:'+chave;
+      if(!porChave[k2]){porChave[k2]={chave:chave,apagadaEm:quando};ordem.push(k2)}
+      else porChave[k2].apagadaEm=Math.max(porChave[k2].apagadaEm,quando);
+    }
+  });
+  /* lista limpinha, sem repetido: o tombstone mais novo de cada
+     id/chave é o que fica guardado e sobe pra nuvem */
+  s.dicasApagadas=ordem.map(function(k){
+    if(k.indexOf('id:')===0){var t=porId[k];return t.legado?t.id:{id:t.id,apagadaEm:t.apagadaEm}}
+    var t2=porChave[k];return {chave:t2.chave,apagadaEm:t2.apagadaEm};
+  });
+  s.dicasMinhas=s.dicasMinhas.filter(function(d){
+    if(!d||typeof d!=='object')return true;
+    var nascimento=Math.max(typeof d.criadoEm==='number'?d.criadoEm:0,
+                            typeof d.editadaEm==='number'?d.editadaEm:0);
+    if(d.id){
+      var t=porId['id:'+String(d.id)];
+      return !(t&&(t.legado||nascimento<=t.apagadaEm));
+    }
+    var t2=porChave['chave:'+dicaChaveSemId(d)];
+    return !(t2&&nascimento<=t2.apagadaEm);
+  });
+  return JSON.stringify([s.dicasMinhas,s.dicasApagadas])!==antes;
+}
+function registrarTombstoneDica(d){
+  S.dicasApagadas=Array.isArray(S.dicasApagadas)?S.dicasApagadas:[];
+  if(d&&d.id)S.dicasApagadas.push({id:String(d.id),apagadaEm:Date.now()});
+  else if(d)S.dicasApagadas.push({chave:dicaChaveSemId(d),apagadaEm:Date.now()});
+  aplicarTombstonesDicas(S);
+}
 function unirEstados(local,nuvem){
   var aa=unirEhObj(local)?unirClonar(local):{},bb=unirEhObj(nuvem)?unirClonar(nuvem):{};
   function normPlan(v){
@@ -570,6 +634,10 @@ function unirEstados(local,nuvem){
       var id=(x&&typeof x==='object')?x.id:x;if(id!=null)apagados[String(id)]=1});
     unido.videos=unido.videos.filter(function(v){return !(v&&apagados[String(v.id)])});
   }
+  /* 4.23: o mesmo vale pras dicas — tombstone unido dos dois lados
+     filtra a lista unida, então sincronizar com nuvem velha (ou
+     importar backup antigo) não ressuscita dica apagada. */
+  aplicarTombstonesDicas(unido);
   return unido;
 }
 window.unirEstados=unirEstados;
@@ -611,8 +679,7 @@ function garantirCamposEstado(s){
   s.notes=Array.isArray(s.notes)?s.notes:[];s.custom=Array.isArray(s.custom)?s.custom:[];
   s.dicasMinhas=Array.isArray(s.dicasMinhas)?s.dicasMinhas:[];
   s.dicasFixasEditadas=(s.dicasFixasEditadas&&typeof s.dicasFixasEditadas==='object'&&!Array.isArray(s.dicasFixasEditadas))?s.dicasFixasEditadas:{};
-  s.dicasApagadas=Array.isArray(s.dicasApagadas)?s.dicasApagadas:[];
-  if(s.dicasApagadas.length){var _da={};s.dicasApagadas.forEach(function(x){_da[String(x)]=1});s.dicasMinhas=s.dicasMinhas.filter(function(d){return !(d&&d.id&&_da[String(d.id)])})}
+  aplicarTombstonesDicas(s); /* 4.23: id e chave, com apagadaEm */
   s.planChecks=Array.isArray(s.planChecks)?s.planChecks:[];
   s.planDays=Array.isArray(s.planDays)?s.planDays:[];
   s.planTaskChecks=Array.isArray(s.planTaskChecks)?s.planTaskChecks:[];
@@ -636,7 +703,8 @@ function garantirCamposEstado(s){
   return s;
 }
 window.garantirCamposEstado=garantirCamposEstado;
-if(semearPalavrasProprias(S))save(); /* 4.17: Feliz Natal guardado já na abertura */
+var _tombstoneMudou=aplicarTombstonesDicas(S);
+if(semearPalavrasProprias(S)||_tombstoneMudou)save(); /* 4.17: Feliz Natal guardado já na abertura; 4.23: dica apagada fora já na abertura */
 /* 4.6: duas instâncias abertas (aba do Chrome e app instalado) têm
    cada uma seu S na memória. Se a outra guardar um vídeo, esta une o
    que ela gravou no aparelho — assim marcar qualquer coisa aqui não
@@ -835,7 +903,7 @@ function vMais(){
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.22 · Início igual ao Plano e Palavras com historinha no cartão 🌸</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.23 · Dica apagada não volta mais na sincronização 🌸</p></div>';
 }
 function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
@@ -1992,7 +2060,7 @@ window.dicasAudioSincronizar=function(){
      sobe o que falta, baixa o que veio do outro app. Override
      restaurado (tombstone) não entra. */
   var fixasEditadas=(S.dicasFixasEditadas&&typeof S.dicasFixasEditadas==='object'&&!Array.isArray(S.dicasFixasEditadas))?S.dicasFixasEditadas:{};
-  Object.keys(fixasEditadas).forEach(function(id){var o=fixasEditadas[id];if(o&&!o.restaurada&&o.audioId)comAudio.push(o)});
+  Object.keys(fixasEditadas).forEach(function(id){var o=fixasEditadas[id];if(o&&!o.restaurada&&!o.apagada&&o.audioId)comAudio.push(o)});
   if(!comAudio.length)return;
   dicaAudioSincronizando=true;
   var fila=comAudio.slice();
@@ -2043,7 +2111,7 @@ function tirarAudioDica(){
 function addDicaMinha(){
   var t=document.getElementById('dicaTitulo').value.trim(),b=document.getElementById('dicaTexto').value.trim();
   if(!b&&!dicaAudioEscolhido)return alert('Escreva a dica ou anexe um áudio primeiro. 🌸');
-  var dica={id:dicaNovoId('dica'),titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR'),editadaEm:Date.now()};
+  var _agora=Date.now();var dica={id:dicaNovoId('dica'),titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR'),criadoEm:_agora,editadaEm:_agora};
   var arquivo=dicaAudioEscolhido;dicaAudioEscolhido=null;
   function concluir(){
     S.dicasMinhas=S.dicasMinhas||[];S.dicasMinhas.unshift(dica);save();render();window.scrollTo(0,0);
@@ -2058,9 +2126,17 @@ function addDicaMinha(){
   }else concluir();
 }
 function delDicaMinha(i){
+  var d=S.dicasMinhas[i];if(!d)return;
   if(!confirm('Apagar esta dica guardada?'))return;
-  var d=S.dicasMinhas[i];S.dicasMinhas.splice(i,1);
-  if(d&&d.id){S.dicasApagadas=S.dicasApagadas||[];if(S.dicasApagadas.indexOf(d.id)<0)S.dicasApagadas.push(d.id)}
+  S.dicasMinhas.splice(i,1);
+  /* 4.23: tombstone sempre — por id, ou pela chave titulo|texto
+     se a dica não tem id (era essa que voltava da nuvem). Se
+     ficou outra cópia igual sem id, a chave não é tombstoneada:
+     a que ficou continua e a união junta as cópias numa só. */
+  var gemeaSemId=!d.id&&S.dicasMinhas.some(function(x){
+    return x&&!x.id&&dicaChaveSemId(x)===dicaChaveSemId(d)});
+  if(!gemeaSemId)registrarTombstoneDica(d);
+  dicaEditandoId=null;
   save();render();
   if(d&&d.audioId){
     dicaAudioApagarLocal(d.audioId);
@@ -2159,6 +2235,7 @@ function salvarEdicaoDica(){
   function aplicar(novoAudio){
     var nova={},k;for(k in d)nova[k]=d[k]; /* mesmo id e data; campo que veio do outro app fica */
     if(!nova.id)nova.id=dicaNovoId('dica');
+    if(typeof nova.criadoEm!=='number')nova.criadoEm=Date.now(); /* 4.23 */
     nova.titulo=titulo||'Minha dica';nova.texto=texto;nova.editadaEm=Date.now();
     if(novoAudio){nova.audioId=novoAudio.id;nova.audioNome=novoAudio.nome;nova.audioTipo=novoAudio.tipo;nova.audioTam=novoAudio.tam}
     else if(remover){delete nova.audioId;delete nova.audioNome;delete nova.audioTipo;delete nova.audioTam}
@@ -2225,7 +2302,39 @@ function dicaFixaMapa(){
 function dicaFixaOverride(d){
   if(!d||!d.id)return null;
   var o=dicaFixaMapa()[d.id];
-  return (o&&typeof o==='object'&&!o.restaurada)?o:null;
+  return (o&&typeof o==='object'&&!o.restaurada&&!o.apagada)?o:null;
+}
+/* 4.23: apagar dica fixa é tombstone no override
+   ({apagada:true,editadaEm}) — a versão mais nova vence inteira
+   na união, então a nuvem velha não traz ela de volta. Restaurar
+   grava {restaurada:true,editadaEm} mais novo e ela volta. */
+function dicaFixaApagada(d){
+  if(!d||!d.id)return false;
+  var o=dicaFixaMapa()[d.id];
+  return !!(o&&typeof o==='object'&&o.apagada&&!o.restaurada);
+}
+function apagarDicaFixa(i){
+  var d=DICAS[i];if(!d||!d.id)return;
+  var o=dicaFixaOverride(d);
+  if(!confirm('Apagar esta dica? Ela sai da lista e não volta na sincronização.'
+    +(o?' Sua edição dela também sai.':'')
+    +' Se mudar de ideia, no fim das Dicas dá pra restaurar.'))return;
+  var antigo=o&&o.audioId?{id:o.audioId,tam:o.audioTam||0}:null;
+  dicaFixaMapa()[d.id]={apagada:true,editadaEm:Date.now()};
+  if(dicaFixaEditandoId===d.id){dicaFixaEditandoId=null;dicaFixaAudioEditEscolhido=null;dicaFixaAudioEditModo='atual'}
+  var gravou=save();render();
+  if(gravou&&antigo){
+    dicaAudioApagarLocal(antigo.id);
+    if(window.fbAudioApagar)window.fbAudioApagar(antigo.id,antigo.tam);
+  }
+  if(!gravou)alert('Não consegui guardar neste aparelho agora. Confira o espaço livre e toque em Apagar de novo. 🌸');
+}
+function restaurarDicaFixaApagada(i){
+  var d=DICAS[i];if(!d||!d.id||!dicaFixaApagada(d))return;
+  dicaFixaMapa()[d.id]={restaurada:true,editadaEm:Date.now()};
+  var gravou=save();render();
+  var el=document.getElementById('dica-fixa-'+i);if(el)el.scrollIntoView({behavior:'smooth'});
+  if(!gravou)alert('Não consegui guardar neste aparelho agora. Confira o espaço livre e toque em Restaurar de novo. 🌸');
 }
 function dicaFixaTitulo(d){
   var o=dicaFixaOverride(d);
@@ -2439,6 +2548,7 @@ function cartaoDicaFixa(d,i){
   +corpo+audio
   +'<div class="row"><button type="button" class="ghost" onclick="editarDicaFixa('+i+')">✏️ Editar</button>'
   +(o?'<button type="button" class="ghost" onclick="restaurarDicaFixa('+i+')">↩️ Restaurar original</button>':'')
+  +'<button type="button" class="ghost" onclick="apagarDicaFixa('+i+')">Apagar</button>'
   +'</div></div>';
 }
 function perguntarMuse(){var q=document.getElementById('duvidaMuse').value.trim();var abrir=function(){window.open('https://muse.ai','_blank')};if(q&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(q).then(abrir,abrir)}else abrir()}
@@ -2473,17 +2583,27 @@ function speakDica(i,slow){
 }
 function vDicas(){
   S.dicasMinhas=S.dicasMinhas||[];dicaFixaMapa();
+  var fixasVisiveis=DICAS.map(function(d,i){return {d:d,i:i}}).filter(function(x){return !dicaFixaApagada(x.d)});
+  var fixasApagadas=DICAS.map(function(d,i){return {d:d,i:i}}).filter(function(x){return dicaFixaApagada(x.d)});
   setTimeout(dicaAudioCarregarPlayers,0);
   var h=''
   +'<div class="card"><h2>💡 Dicas guardadas</h2><p class="mu">Seu cantinho das dicas que você for pegando, com áudio pra ouvir quando quiser rever. Você mesma pode guardar outras aqui embaixo, quantas vezes quiser — e é só pedir pra Muse guardar as próximas também.</p></div>'
   +'<div class="card indice"><h2>📑 Índice das dicas</h2><p class="mu">Toque num título pra pular direto pra dica.</p>'
   +S.dicasMinhas.map(function(d,i){return '<button class="ghost" onclick="document.getElementById(\'dica-minha-'+i+'\').scrollIntoView({behavior:\'smooth\'})">✍️ '+esc(d.titulo)+'</button>'}).join('')
-  +DICAS.map(function(d,i){return '<button class="ghost" onclick="document.getElementById(\'dica-fixa-'+i+'\').scrollIntoView({behavior:\'smooth\'})">💡 '+esc(dicaFixaTitulo(d))+'</button>'}).join('')
+  +fixasVisiveis.map(function(x){return '<button class="ghost" onclick="document.getElementById(\'dica-fixa-'+x.i+'\').scrollIntoView({behavior:\'smooth\'})">💡 '+esc(dicaFixaTitulo(x.d))+'</button>'}).join('')
   +'</div>'
   +'<div class="card"><h2>💬 Perguntar pra Muse</h2><p class="mu">Bateu uma dúvida no meio do estudo? Escreva aqui e toque no botão: sua pergunta é copiada e a Muse abre pra você colar e enviar, sem perder o fio.</p><textarea id="duvidaMuse" rows="3" placeholder="Ex.: como falo “plantão da noite” em chinês?"></textarea><button onclick="perguntarMuse()">💬 Copiar e abrir a Muse</button></div>'
   +'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button type="button" class="anexar" onclick="document.getElementById(\'dicaAudioArquivo\').click()">🎧 Anexar áudio</button><input type="file" id="dicaAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioDica(this)"><div class="anexado" id="dicaAudioAnexado" style="display:none"></div><div class="aviso-audio" id="dicaAudioAviso" style="display:none"></div><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">O áudio fica guardado junto da dica, neste aparelho, e funciona sem internet. Quando você entrar na sua conta com internet, ele sincroniza com o outro app, igual ao resto — sem precisar guardar nos dois. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>'
   +S.dicasMinhas.map(cartaoDicaMinha).join('');
-  h+=DICAS.map(cartaoDicaFixa).join('');
+  h+=fixasVisiveis.map(function(x){return cartaoDicaFixa(x.d,x.i)}).join('');
+  if(fixasApagadas.length){
+    h+='<div class="card"><h2>🗑️ Dicas apagadas por você</h2><p class="mu">Estas saíram da lista e não voltam sozinhas na sincronização. Se mudar de ideia, restaure a que quiser. 🌸</p>'
+    +fixasApagadas.map(function(x){
+      return '<div class="row"><span style="flex:1">'+esc(x.d.titulo)+'</span>'
+      +'<button type="button" class="ghost" onclick="restaurarDicaFixaApagada('+x.i+')">↩️ Restaurar</button></div>';
+    }).join('')
+    +'</div>';
+  }
   return h;
 }
 
