@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.19">
+<meta name="app-version" content="4.20">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -268,6 +268,43 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 
 
 
+
+/* 🌸 Visual igual ao espaço da Muse (4.20): papel de arroz, cartões
+   planos, pílulas, barra de baixo limpa. Só pele, nada removido. */
+:root{--red:#bc3b1d;--red2:#9a2f16;--gold:#b96a00;--bg:#faf5ec;--card:#fffdf7;--surface2:#f3ead9;--ink:#1c1710;--mu:#7a6a55;--line:#e4d8c2;--jade:#33685a}
+body{background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:var(--bg);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
+header h1{font-size:17px}header p{color:var(--mu);font-size:12px}
+#btnMenu{background:var(--surface2);color:var(--red);border-radius:999px;width:42px;height:42px}
+main{max-width:672px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:none}
+.card h2{font-size:18px}
+button{border-radius:999px;padding:12px 18px;background:var(--red);color:#fff8ef;font-weight:600;font-size:15px}
+button.s{background:var(--surface2);color:var(--ink)}
+button.ghost{background:transparent;color:var(--red);border:1px solid var(--line)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink)}
+.hanzi,.big{font-family:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","SimSun",serif;font-weight:600}
+.pinyin{font-weight:600}
+.word{border-top:1px solid var(--line);padding:14px 0}
+.chip{background:var(--surface2);border:0;color:var(--mu);font-weight:600}
+.progress{height:10px;background:var(--surface2)}.progress i{background:var(--red)}
+.atalho{background:var(--surface2);border:1px solid var(--line);border-radius:16px}
+.atalho:active{background:var(--card)}
+#barraBaixo{background:var(--card);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+#barraBaixo button{background:none;color:var(--mu);font-size:11px;font-weight:600;border-radius:0;padding:6px 0 4px}
+#barraBaixo button span{font-size:20px}
+#barraBaixo button.on{background:none;color:var(--red)}
+#barraBaixo button:active{background:none;color:var(--red)}
+.menu-topo{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+.menu-topo small{color:var(--mu)}
+#btnFecharMenu{background:var(--surface2);color:var(--red);border-radius:999px}
+#menuLateral{background:var(--card)}
+.menu-item.on{background:var(--surface2);color:var(--red);box-shadow:none}
+.menu-item:active{background:var(--surface2)}
+@media (prefers-color-scheme:dark){
+:root{--red:#e0603c;--red2:#e0603c;--bg:#171310;--card:#221c16;--surface2:#2c241b;--ink:#f3ecdd;--mu:#a8977d;--line:#3d332a;--jade:#6fae9c}
+body,header{background:var(--bg)}input,select,textarea{background:var(--bg)}
+}
 </style>
 </head>
 <body>
@@ -275,7 +312,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.19 · ✏️ Agora dá pra editar todas as dicas</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.20 · 🌸 Visual igual ao espaço da Muse, bonitinho e limpo</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
