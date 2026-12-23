@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.23">
+<meta name="app-version" content="4.24">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -501,6 +501,18 @@ function unirValores(a,b,caminho){
     var eb=typeof b.editadaEm==='number'?b.editadaEm:0;
     if(ea!==eb)return unirClonar(ea>eb?a:b);
   }
+  /* 4.24: tombstone de dica apagada, o mais novo vence inteiro —
+     campo a campo, o "número maior vence" afrouxaria o restantes
+     (quantas cópias sem id podem ficar) e a repetida voltaria.
+     Empate de apagadaEm: fica o que deixa menos cópias. */
+  if(caminho==='dicasApagadas[]'&&unirEhObj(a)&&unirEhObj(b)){
+    var ta=typeof a.apagadaEm==='number'?a.apagadaEm:0;
+    var tb=typeof b.apagadaEm==='number'?b.apagadaEm:0;
+    if(ta!==tb)return unirClonar(ta>tb?a:b);
+    var ra=typeof a.restantes==='number'?a.restantes:0;
+    var rb=typeof b.restantes==='number'?b.restantes:0;
+    return unirClonar(ra<=rb?a:b);
+  }
   if(Array.isArray(a)&&Array.isArray(b))return unirArrays(a,b,caminho);
   if(unirEhObj(a)&&unirEhObj(b)){
     var out={},k;
@@ -561,7 +573,14 @@ function unirValores(a,b,caminho){
    no estado e sincroniza no mesmo documento da nuvem.
    Recriar depois sobrevive: id novo nunca casa com o tombstone,
    e criadoEm/editadaEm posterior ao apagadaEm vence. Chave só
-   filtra cópia sem id — a cópia com id que ela manteve fica. */
+   filtra cópia sem id — a cópia com id que ela manteve fica.
+   4.24: com 2+ cópias iguais sem id, apagar uma não gravava
+   tombstone (pra não matar a gêmea) e a união com a nuvem velha
+   trazia a cópia de volta a cada sincronização. Agora o
+   tombstone de chave guarda restantes: quantas cópias sem id
+   daquela chave podem ficar. O excesso que vier da nuvem é
+   cortado aqui; restantes=0 é apagar a última (recriada depois
+   sobrevive, como antes). */
 function dicaChaveSemId(d){return 'dica:'+[(d&&d.titulo)||'',(d&&d.texto)||''].join('|')}
 function aplicarTombstonesDicas(s){
   if(!s||typeof s!=='object')return false;
@@ -570,12 +589,13 @@ function aplicarTombstonesDicas(s){
   if(!Array.isArray(s.dicasApagadas))s.dicasApagadas=[];
   var porId={},porChave={},ordem=[];
   s.dicasApagadas.forEach(function(x){
-    var id=null,chave=null,quando=0,legado=false;
+    var id=null,chave=null,quando=0,legado=false,restantes=0;
     if(typeof x==='string'){id=x;legado=true}
     else if(x&&typeof x==='object'){
       if(x.id!=null)id=String(x.id);
       else if(x.chave!=null)chave=String(x.chave);
       quando=typeof x.apagadaEm==='number'?x.apagadaEm:0;
+      restantes=typeof x.restantes==='number'&&x.restantes>0?Math.floor(x.restantes):0;
     }
     if(id!=null){
       var k='id:'+id;
@@ -583,16 +603,20 @@ function aplicarTombstonesDicas(s){
       else{porId[k].apagadaEm=Math.max(porId[k].apagadaEm,quando);porId[k].legado=porId[k].legado||legado}
     }else if(chave!=null){
       var k2='chave:'+chave;
-      if(!porChave[k2]){porChave[k2]={chave:chave,apagadaEm:quando};ordem.push(k2)}
-      else porChave[k2].apagadaEm=Math.max(porChave[k2].apagadaEm,quando);
+      if(!porChave[k2]){porChave[k2]={chave:chave,apagadaEm:quando,restantes:restantes};ordem.push(k2)}
+      else if(quando>porChave[k2].apagadaEm){porChave[k2].apagadaEm=quando;porChave[k2].restantes=restantes}
+      else if(quando===porChave[k2].apagadaEm)porChave[k2].restantes=Math.min(porChave[k2].restantes,restantes);
     }
   });
   /* lista limpinha, sem repetido: o tombstone mais novo de cada
      id/chave é o que fica guardado e sobe pra nuvem */
   s.dicasApagadas=ordem.map(function(k){
     if(k.indexOf('id:')===0){var t=porId[k];return t.legado?t.id:{id:t.id,apagadaEm:t.apagadaEm}}
-    var t2=porChave[k];return {chave:t2.chave,apagadaEm:t2.apagadaEm};
+    var t2=porChave[k];return t2.restantes>0
+      ?{chave:t2.chave,apagadaEm:t2.apagadaEm,restantes:t2.restantes}
+      :{chave:t2.chave,apagadaEm:t2.apagadaEm};
   });
+  var ficaramSemId={};
   s.dicasMinhas=s.dicasMinhas.filter(function(d){
     if(!d||typeof d!=='object')return true;
     var nascimento=Math.max(typeof d.criadoEm==='number'?d.criadoEm:0,
@@ -601,15 +625,29 @@ function aplicarTombstonesDicas(s){
       var t=porId['id:'+String(d.id)];
       return !(t&&(t.legado||nascimento<=t.apagadaEm));
     }
-    var t2=porChave['chave:'+dicaChaveSemId(d)];
-    return !(t2&&nascimento<=t2.apagadaEm);
+    var chaveD=dicaChaveSemId(d);
+    var t2=porChave['chave:'+chaveD];
+    if(!t2)return true;
+    if(t2.restantes>0){
+      /* 4.24: ela apagou repetida(s) e manteve restantes cópia(s)
+         sem id — as primeiras da lista ficam (a daqui vem antes
+         da que a nuvem traz), o excesso sai, mesmo se a cópia
+         velha ganhou editadaEm novo no outro app. */
+      ficaramSemId[chaveD]=(ficaramSemId[chaveD]||0)+1;
+      return ficaramSemId[chaveD]<=t2.restantes;
+    }
+    return nascimento>t2.apagadaEm;
   });
   return JSON.stringify([s.dicasMinhas,s.dicasApagadas])!==antes;
 }
-function registrarTombstoneDica(d){
+function registrarTombstoneDica(d,restantes){
   S.dicasApagadas=Array.isArray(S.dicasApagadas)?S.dicasApagadas:[];
   if(d&&d.id)S.dicasApagadas.push({id:String(d.id),apagadaEm:Date.now()});
-  else if(d)S.dicasApagadas.push({chave:dicaChaveSemId(d),apagadaEm:Date.now()});
+  else if(d){
+    var t={chave:dicaChaveSemId(d),apagadaEm:Date.now()};
+    if(typeof restantes==='number'&&restantes>0)t.restantes=Math.floor(restantes);
+    S.dicasApagadas.push(t);
+  }
   aplicarTombstonesDicas(S);
 }
 function unirEstados(local,nuvem){
@@ -903,7 +941,7 @@ function vMais(){
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e anotações na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.23 · Dica apagada não volta mais na sincronização 🌸</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.24 · Dica repetida apagada não volta mais 🌸</p></div>';
 }
 function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
@@ -2130,14 +2168,17 @@ function delDicaMinha(i){
   if(!confirm('Apagar esta dica guardada?'))return;
   S.dicasMinhas.splice(i,1);
   /* 4.23: tombstone sempre — por id, ou pela chave titulo|texto
-     se a dica não tem id (era essa que voltava da nuvem). Se
-     ficou outra cópia igual sem id, a chave não é tombstoneada:
-     a que ficou continua e a união junta as cópias numa só. */
-  var gemeaSemId=!d.id&&S.dicasMinhas.some(function(x){
-    return x&&!x.id&&dicaChaveSemId(x)===dicaChaveSemId(d)});
-  if(!gemeaSemId)registrarTombstoneDica(d);
+     se a dica não tem id. 4.24: se ficou cópia igual sem id, o
+     tombstone guarda quantas ficaram (restantes) — sem isso a
+     sincronização com a nuvem velha trazia a repetida de volta
+     a cada apagar. A cópia com id+áudio nunca é cortada. */
+  var restantesSemId=0;
+  if(!d.id)restantesSemId=S.dicasMinhas.filter(function(x){
+    return x&&!x.id&&dicaChaveSemId(x)===dicaChaveSemId(d)}).length;
+  registrarTombstoneDica(d,restantesSemId);
   dicaEditandoId=null;
-  save();render();
+  var gravou=save();render();
+  if(!gravou)alert('Não consegui guardar neste aparelho agora. Confira o espaço livre e toque em Apagar de novo. 🌸');
   if(d&&d.audioId){
     dicaAudioApagarLocal(d.audioId);
     if(window.fbAudioApagar)window.fbAudioApagar(d.audioId,d.audioTam||0);
@@ -2240,6 +2281,11 @@ function salvarEdicaoDica(){
     if(novoAudio){nova.audioId=novoAudio.id;nova.audioNome=novoAudio.nome;nova.audioTipo=novoAudio.tipo;nova.audioTam=novoAudio.tam}
     else if(remover){delete nova.audioId;delete nova.audioNome;delete nova.audioTipo;delete nova.audioTam}
     S.dicasMinhas[i]=nova; /* mesma posição, sem duplicar */
+    /* 4.24: a dica sem id ganhou id ao editar — tombstoneia a
+       chave antiga (restantes=0) pra cópia velha sem id da nuvem
+       não voltar como repetida sem áudio. A editada tem id, então
+       a chave nunca corta ela. */
+    if(!d.id)registrarTombstoneDica(d,0);
     dicaEditandoId=null;dicaAudioEditEscolhido=null;dicaAudioEditRemover=false;
     var gravou=save();render();
     var el=document.getElementById('dica-minha-'+i);if(el)el.scrollIntoView({behavior:'smooth'});
