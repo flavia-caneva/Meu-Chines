@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.16">
+<meta name="app-version" content="4.17">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -275,7 +275,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.16 · 🗂️ Tela limpa: aulas feitas no arquivo, extras recolhidos, Palavras num caminho só</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.17 · 🎄 Feliz Natal guardado em Minhas palavras</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -495,6 +495,36 @@ function unirEstados(local,nuvem){
   return unido;
 }
 window.unirEstados=unirEstados;
+/* 4.17: palavra própria semeada uma vez — 圣诞节快乐 (Feliz Natal),
+   com os mesmos hanzi/pinyin/meaning guardados no espaço Aprender
+   Chinês do Zero: a chave da união é hanzi|pinyin|meaning, então a
+   cópia daqui e a que vier da sincronização viram uma só, sem
+   duplicar. Se já existir sem a historinha, completa a note sem
+   apagar o que ela escreveu. A flag sementesPalavras é um objeto e
+   une campo a campo (bool vira OU) na sincronização, igual aos
+   outros campos: depois de semeada, apagar a palavra não traz ela
+   de volta. Não mexe em nenhum outro progresso. */
+function semearPalavrasProprias(s){
+  if(!s||typeof s!=='object')return false;
+  var mudou=false;
+  if(!Array.isArray(s.custom)){s.custom=[];mudou=true}
+  if(!s.sementesPalavras||typeof s.sementesPalavras!=='object'||Array.isArray(s.sementesPalavras)){s.sementesPalavras={};mudou=true}
+  var palavra={hanzi:'圣诞节快乐',pinyin:'Shèngdàn jié kuàilè',meaning:'Feliz Natal',note:'🧩 圣 shèng sagrado + 诞 dàn nascimento (讠 fala + 延 yán estender, só pelo som); 节 jié data festiva; 快乐 kuàilè alegria (快: 忄 coração + 夬 jué só pelo som; 乐 lè, em 音乐 lê yuè).'};
+  var chave=palavra.hanzi+'|'+palavra.pinyin+'|'+palavra.meaning;
+  function igual(c){return !!c&&c.hanzi===palavra.hanzi&&c.pinyin===palavra.pinyin&&c.meaning===palavra.meaning}
+  var achadas=s.custom.filter(igual);
+  if(achadas.length){
+    var c=achadas[0];
+    if(!c.note){c.note=palavra.note;mudou=true}
+    else if(String(c.note).indexOf('圣 shèng sagrado')<0){c.note=String(c.note)+' '+palavra.note;mudou=true}
+    if(achadas.length>1){var vista=false;s.custom=s.custom.filter(function(x){if(!igual(x))return true;if(vista)return false;vista=true;return true});mudou=true}
+  }else if(!s.sementesPalavras[chave]){
+    s.custom.push(palavra);mudou=true;
+  }
+  if(!s.sementesPalavras[chave]){s.sementesPalavras[chave]=true;mudou=true}
+  return mudou;
+}
+window.semearPalavrasProprias=semearPalavrasProprias;
 /* Depois da união, garante os campos que as telas esperam — se um
    lado não tinha o campo (versão antiga, espaço), ele nasce vazio
    aqui em vez de quebrar a tela. Não apaga nada que já existe. */
@@ -523,9 +553,11 @@ function garantirCamposEstado(s){
   s.tons=s.tons||{acertos:0,total:0,nivel:2};s.montar=s.montar||{acertos:0,total:0};
   s.palavraDia=s.palavraDia||{vistas:{},conhecidas:{},atual:null,data:null};
   s.palavraDia.vistas=s.palavraDia.vistas||{};s.palavraDia.conhecidas=s.palavraDia.conhecidas||{};
+  semearPalavrasProprias(s);
   return s;
 }
 window.garantirCamposEstado=garantirCamposEstado;
+if(semearPalavrasProprias(S))save(); /* 4.17: Feliz Natal guardado já na abertura */
 /* 4.6: duas instâncias abertas (aba do Chrome e app instalado) têm
    cada uma seu S na memória. Se a outra guardar um vídeo, esta une o
    que ela gravou no aparelho — assim marcar qualquer coisa aqui não
