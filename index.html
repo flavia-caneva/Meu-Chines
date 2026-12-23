@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.17">
+<meta name="app-version" content="4.18">
 <meta name="theme-color" content="#b91c1c">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -275,7 +275,7 @@ button.ditado-opcao.errada{background:#fdf2f5;border-color:var(--red2);color:var
 <div id="menuFundo" aria-hidden="true" onclick="fecharMenu()"></div>
 <aside id="menuLateral" role="dialog" aria-modal="true" aria-label="Mais opções do Meu Chinês" tabindex="-1" inert>
 <div class="menu-topo"><b>🏮 Meu Chinês<small>Fānghuá 芳华 · um pouquinho por dia 🌸</small></b><button type="button" id="btnFecharMenu" aria-label="Fechar menu" onclick="fecharMenu()">✕</button></div>
-<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.17 · 🎄 Feliz Natal guardado em Minhas palavras</div>
+<nav class="menu-itens" aria-label="Mais opções"><p class="menu-grupo">Treinar</p><button type="button" class="menu-item" data-menu="revisao" onclick="menuIr('revisao')">🃏 Revisão e cartões</button><button type="button" class="menu-item" data-menu="licao" onclick="menuIr('licao')">🌅 Lição do dia</button><button type="button" class="menu-item" data-menu="tons" onclick="menuIr('tons')">🎧 Treino de ouvido dos tons</button><button type="button" class="menu-item" data-menu="montar" onclick="menuIr('montar')">🧩 Frases pra montar</button><button type="button" class="menu-item" data-menu="treino" onclick="menuIr('treino')">✍️ Treininho de caracteres</button><button type="button" class="menu-item" data-menu="dificeis" onclick="menuIr('dificeis')">🌸 Suas palavras difíceis</button><p class="menu-grupo">Referência</p><button type="button" class="menu-item" data-menu="regrinhas" onclick="menuIr('regrinhas')">📏 Regrinhas</button><details class="menu-extras" id="menuExtras"><summary>🧺 Extras pouco usados</summary><button type="button" class="menu-item" data-menu="dorama" onclick="menuIr('dorama')">🎬 Modo dorama</button><button type="button" class="menu-item" data-menu="kit" onclick="menuIr('kit')">🛍️ Kit loja e hospital</button></details></nav><div class="menu-versao">Versão 4.18 · ✏️ Agora dá pra editar suas dicas guardadas</div>
 </aside>
 <div id="avisoOffline" role="status" style="display:none;max-width:640px;margin:12px auto 0;padding:0 14px"><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:15px">📴 <b>Sem internet agora — tá tudo bem, Fānghuá.</b> Aulas, plano de estudos, ditado, dicionário, dicas, treininho de caracteres, mapa das pecinhas, provinhas e seu progresso funcionam aqui no aparelho. Só a busca online, os vídeos e salvar na nuvem esperam a internet voltar. 🌸</div></div>
 <main id="app"></main>
@@ -421,6 +421,17 @@ function unirValores(a,b,caminho){
   if(JSON.stringify(a)===JSON.stringify(b))return unirClonar(a);
   if(a==null)return unirClonar(b);
   if(b==null)return unirClonar(a);
+  /* 4.18: dica editada vence inteira pela versão mais nova
+     (editadaEm, timestamp ms; sem editadaEm conta como 0). Sem isso,
+     texto encurtado na edição reverteria pela regra "texto mais
+     longo vence" e áudio removido ressuscitaria pelos campos
+     antigos da cópia do outro app. Sem editadaEm dos dois lados
+     (ou igual), segue a união campo a campo de sempre. */
+  if(caminho==='dicasMinhas[]'&&unirEhObj(a)&&unirEhObj(b)){
+    var ea=typeof a.editadaEm==='number'?a.editadaEm:0;
+    var eb=typeof b.editadaEm==='number'?b.editadaEm:0;
+    if(ea!==eb)return unirClonar(ea>eb?a:b);
+  }
   if(Array.isArray(a)&&Array.isArray(b))return unirArrays(a,b,caminho);
   if(unirEhObj(a)&&unirEhObj(b)){
     var out={},k;
@@ -1785,6 +1796,8 @@ var DICAS=[
    só os metadados (audioId/audioNome/audioTipo/audioTam), então o
    outro app gêmeo baixa o áudio sozinho, sem ela marcar nos dois. */
 var DICA_AUDIO_LIMITE=3*1024*1024, dicaAudioEscolhido=null, dicaAudioUrls={}, dicaAudioLocais=null;
+/* 4.18: edição de dica guardada — uma de cada vez, pelo id dela */
+var dicaEditandoId=null, dicaAudioEditEscolhido=null, dicaAudioEditRemover=false;
 function dicaNovoId(p){return p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
 function dicaAudioTamanho(b){return b<1024*1024?Math.max(1,Math.round(b/1024))+' KB':(b/1024/1024).toFixed(1).replace('.',',')+' MB'}
 function dicaAudioDB(){return new Promise(function(res,rej){
@@ -1889,7 +1902,7 @@ function tirarAudioDica(){
 function addDicaMinha(){
   var t=document.getElementById('dicaTitulo').value.trim(),b=document.getElementById('dicaTexto').value.trim();
   if(!b&&!dicaAudioEscolhido)return alert('Escreva a dica ou anexe um áudio primeiro. 🌸');
-  var dica={id:dicaNovoId('dica'),titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR')};
+  var dica={id:dicaNovoId('dica'),titulo:t||'Minha dica',texto:b,data:new Date().toLocaleDateString('pt-BR'),editadaEm:Date.now()};
   var arquivo=dicaAudioEscolhido;dicaAudioEscolhido=null;
   function concluir(){
     S.dicasMinhas=S.dicasMinhas||[];S.dicasMinhas.unshift(dica);save();render();window.scrollTo(0,0);
@@ -1912,6 +1925,143 @@ function delDicaMinha(i){
     dicaAudioApagarLocal(d.audioId);
     if(window.fbAudioApagar)window.fbAudioApagar(d.audioId,d.audioTam||0);
   }
+}
+/* ===== ✏️ Editar dica guardada (4.18) =====
+   Formulário na própria dica: título, texto e áudio (manter, trocar
+   por outro arquivo de até 3 MB, remover, ou anexar se não tinha).
+   Salvar mantém id, posição e data original, e grava editadaEm pra
+   edição vencer inteira na união com o outro app. Cancelar não muda
+   nada. O áudio antigo só é apagado (aparelho + nuvem) depois de
+   salvar com sucesso; o novo guarda local e sincroniza sozinho. */
+function dicaEditandoIndice(){
+  var lista=S.dicasMinhas||[];
+  if(dicaEditandoId==null)return -1;
+  for(var i=0;i<lista.length;i++){
+    var d=lista[i];
+    if(d&&((d.id&&d.id===dicaEditandoId)||(!d.id&&dicaEditandoId==='sem-id:'+i)))return i;
+  }
+  return -1;
+}
+function editarDicaMinha(i){
+  var d=(S.dicasMinhas||[])[i];if(!d)return;
+  dicaEditandoId=d.id?d.id:'sem-id:'+i;
+  dicaAudioEditEscolhido=null;dicaAudioEditRemover=false;
+  render();
+  var el=document.getElementById('dica-minha-'+i);if(el)el.scrollIntoView({behavior:'smooth'});
+  var t=document.getElementById('dicaEditTitulo');if(t)t.focus();
+}
+function cancelarEdicaoDica(){
+  var i=dicaEditandoIndice();
+  dicaEditandoId=null;dicaAudioEditEscolhido=null;dicaAudioEditRemover=false;
+  render();
+  var el=i>=0&&document.getElementById('dica-minha-'+i);if(el)el.scrollIntoView({behavior:'smooth'});
+}
+function dicaEditAudioAreaHtml(d){
+  if(dicaAudioEditEscolhido){
+    return '<div class="anexado">🎧 <b>'+esc(dicaAudioEditEscolhido.name)+'</b> ('+dicaAudioTamanho(dicaAudioEditEscolhido.size)+') pronto pra '+(d.audioId?'trocar o áudio atual':'guardar junto da dica')+' quando salvar. '
+      +'<button type="button" class="ghost" onclick="manterAudioEdicao()">Tirar</button></div>';
+  }
+  if(d.audioId&&!dicaAudioEditRemover){
+    return '<p class="mu">🎧 Áudio atual: <b>'+esc(d.audioNome||'Áudio da dica')+'</b> — fica como está, se você não trocar.</p>'
+      +'<div class="row"><button type="button" class="anexar" style="flex:1;width:auto" onclick="document.getElementById(\'dicaEditAudioArquivo\').click()">🎧 Trocar áudio</button>'
+      +'<button type="button" class="ghost" onclick="removerAudioEdicao()">Remover áudio</button></div>';
+  }
+  if(d.audioId&&dicaAudioEditRemover){
+    return '<p class="mu">🎧 O áudio atual ('+esc(d.audioNome||'Áudio da dica')+') será removido quando você salvar.</p>'
+      +'<div class="row"><button type="button" class="ghost" onclick="manterAudioEdicao()">Manter áudio</button>'
+      +'<button type="button" class="anexar" style="flex:1;width:auto" onclick="document.getElementById(\'dicaEditAudioArquivo\').click()">🎧 Anexar outro áudio</button></div>';
+  }
+  return '<button type="button" class="anexar" onclick="document.getElementById(\'dicaEditAudioArquivo\').click()">🎧 Anexar áudio</button>';
+}
+function dicaEditAudioAreaAtualizar(){
+  var i=dicaEditandoIndice(),area=document.getElementById('dicaEditAudioArea');
+  if(i<0||!area)return;
+  area.innerHTML=dicaEditAudioAreaHtml(S.dicasMinhas[i]);
+}
+function anexarAudioEdicao(input){
+  var f=input.files&&input.files[0];
+  var av=document.getElementById('dicaEditAudioAviso');
+  if(av)av.style.display='none';
+  if(!f)return;
+  var okTipo=/^audio\//.test(f.type||'')||/\.(mp3|m4a|ogg|wav|webm)$/i.test(f.name||'');
+  if(!okTipo){
+    if(av){av.textContent='Esse arquivo não parece um áudio. Escolhe um mp3, m4a, ogg, wav ou webm. 🌸';av.style.display='block'}
+    input.value='';return;
+  }
+  if(f.size>DICA_AUDIO_LIMITE){
+    if(av){av.textContent='Esse áudio tem '+dicaAudioTamanho(f.size)+', maior que o limite de 3 MB. Escolhe um áudio mais curtinho, de até uns 2 minutos, que ele guarda. 🌸';av.style.display='block'}
+    input.value='';return;
+  }
+  dicaAudioEditEscolhido=f;dicaAudioEditRemover=false;
+  dicaEditAudioAreaAtualizar();
+}
+function removerAudioEdicao(){
+  dicaAudioEditEscolhido=null;dicaAudioEditRemover=true;
+  var input=document.getElementById('dicaEditAudioArquivo');if(input)input.value='';
+  dicaEditAudioAreaAtualizar();
+}
+function manterAudioEdicao(){
+  dicaAudioEditEscolhido=null;dicaAudioEditRemover=false;
+  var input=document.getElementById('dicaEditAudioArquivo');if(input)input.value='';
+  dicaEditAudioAreaAtualizar();
+}
+function salvarEdicaoDica(){
+  var i=dicaEditandoIndice();if(i<0){cancelarEdicaoDica();return}
+  var d=S.dicasMinhas[i];
+  var tituloEl=document.getElementById('dicaEditTitulo'),textoEl=document.getElementById('dicaEditTexto');
+  var titulo=tituloEl?tituloEl.value.trim():'',texto=textoEl?textoEl.value.trim():'';
+  var arquivo=dicaAudioEditEscolhido,remover=dicaAudioEditRemover;
+  var ficaComAudio=!!arquivo||(!!d.audioId&&!remover);
+  if(!texto&&!ficaComAudio)return alert('Escreva a dica ou anexe um áudio primeiro. 🌸');
+  var antigo=d.audioId?{id:d.audioId,tam:d.audioTam||0}:null;
+  function aplicar(novoAudio){
+    var nova={},k;for(k in d)nova[k]=d[k]; /* mesmo id e data; campo que veio do outro app fica */
+    if(!nova.id)nova.id=dicaNovoId('dica');
+    nova.titulo=titulo||'Minha dica';nova.texto=texto;nova.editadaEm=Date.now();
+    if(novoAudio){nova.audioId=novoAudio.id;nova.audioNome=novoAudio.nome;nova.audioTipo=novoAudio.tipo;nova.audioTam=novoAudio.tam}
+    else if(remover){delete nova.audioId;delete nova.audioNome;delete nova.audioTipo;delete nova.audioTam}
+    S.dicasMinhas[i]=nova; /* mesma posição, sem duplicar */
+    dicaEditandoId=null;dicaAudioEditEscolhido=null;dicaAudioEditRemover=false;
+    var gravou=save();render();
+    var el=document.getElementById('dica-minha-'+i);if(el)el.scrollIntoView({behavior:'smooth'});
+    /* só depois de salvar com sucesso: o áudio antigo (trocado ou
+       removido) sai do aparelho e da nuvem, igual ao apagar a dica */
+    if(gravou&&antigo&&(novoAudio||remover)&&antigo.id!==nova.audioId){
+      dicaAudioApagarLocal(antigo.id);
+      if(window.fbAudioApagar)window.fbAudioApagar(antigo.id,antigo.tam);
+    }
+    if(!gravou)alert('Não consegui guardar neste aparelho agora. Confira o espaço livre, toque em Editar e salve de novo. 🌸');
+    if(window.dicasAudioSincronizar)window.dicasAudioSincronizar();
+  }
+  if(arquivo){
+    var novoId=dicaNovoId('audio');
+    dicaAudioGuardarLocal(novoId,arquivo,arquivo.name,arquivo.type,false).then(function(){
+      aplicar({id:novoId,nome:arquivo.name,tipo:arquivo.type||'',tam:arquivo.size});
+    },function(){
+      /* o novo áudio não guardou: a edição não salva e o antigo fica intacto */
+      alert('Não consegui guardar o novo áudio neste aparelho, então a edição não foi salva e o áudio antigo continua aí. Tente de novo ou cancele. 🌸');
+    });
+  }else aplicar(null);
+}
+function cartaoDicaMinha(d,i){
+  var editando=dicaEditandoId!=null&&((d.id&&d.id===dicaEditandoId)||(!d.id&&dicaEditandoId==='sem-id:'+i));
+  if(editando){
+    return '<div class="card dica" id="dica-minha-'+i+'"><h2>✏️ Editar dica</h2>'
+    +'<span class="chip">Guardada por você em '+esc(d.data)+'</span>'
+    +'<input id="dicaEditTitulo" placeholder="Título da dica (ex.: som do an)" value="'+esc(d.titulo)+'">'
+    +'<textarea id="dicaEditTexto" rows="4" placeholder="Escreva a dica do seu jeitinho...">'+esc(d.texto)+'</textarea>'
+    +'<div id="dicaEditAudioArea">'+dicaEditAudioAreaHtml(d)+'</div>'
+    +'<input type="file" id="dicaEditAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioEdicao(this)">'
+    +'<div class="aviso-audio" id="dicaEditAudioAviso" style="display:none"></div>'
+    +'<div class="row"><button type="button" onclick="salvarEdicaoDica()">💾 Salvar</button>'
+    +'<button type="button" class="ghost" onclick="cancelarEdicaoDica()">Cancelar</button></div>'
+    +'<p class="mu">Salvar muda só esta dica, no mesmo lugar e com a data original. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>';
+  }
+  return '<div class="card dica" id="dica-minha-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada por você em '+esc(d.data)+'</span>'
+  +(d.texto?'<p>'+esc(d.texto).replace(/\n/g,'<br>')+'</p>':'')
+  +(d.audioId?'<div data-dica-audio="'+esc(d.audioId)+'"><p class="mu">🎧 '+esc(d.audioNome||'Áudio da dica')+' — carregando o áudio guardado…</p></div>':'')
+  +'<div class="row"><button type="button" class="ghost" onclick="editarDicaMinha('+i+')">✏️ Editar</button>'
+  +'<button type="button" class="ghost" onclick="delDicaMinha('+i+')">Apagar</button></div></div>';
 }
 function perguntarMuse(){var q=document.getElementById('duvidaMuse').value.trim();var abrir=function(){window.open('https://muse.ai','_blank')};if(q&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(q).then(abrir,abrir)}else abrir()}
 /* 📏 Regrinhas (3.4): referência fixa de pronúncia (guia de 14/12/2026).
@@ -1954,7 +2104,7 @@ function vDicas(){
   +'</div>'
   +'<div class="card"><h2>💬 Perguntar pra Muse</h2><p class="mu">Bateu uma dúvida no meio do estudo? Escreva aqui e toque no botão: sua pergunta é copiada e a Muse abre pra você colar e enviar, sem perder o fio.</p><textarea id="duvidaMuse" rows="3" placeholder="Ex.: como falo “plantão da noite” em chinês?"></textarea><button onclick="perguntarMuse()">💬 Copiar e abrir a Muse</button></div>'
   +'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button type="button" class="anexar" onclick="document.getElementById(\'dicaAudioArquivo\').click()">🎧 Anexar áudio</button><input type="file" id="dicaAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioDica(this)"><div class="anexado" id="dicaAudioAnexado" style="display:none"></div><div class="aviso-audio" id="dicaAudioAviso" style="display:none"></div><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">O áudio fica guardado junto da dica, neste aparelho, e funciona sem internet. Quando você entrar na sua conta com internet, ele sincroniza com o outro app, igual ao resto — sem precisar guardar nos dois. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>'
-  +S.dicasMinhas.map(function(d,i){return '<div class="card dica" id="dica-minha-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada por você em '+esc(d.data)+'</span>'+(d.texto?'<p>'+esc(d.texto).replace(/\n/g,'<br>')+'</p>':'')+(d.audioId?'<div data-dica-audio="'+esc(d.audioId)+'"><p class="mu">🎧 '+esc(d.audioNome||'Áudio da dica')+' — carregando o áudio guardado…</p></div>':'')+'<button class="ghost" onclick="delDicaMinha('+i+')">Apagar</button></div>'}).join('');
+  +S.dicasMinhas.map(cartaoDicaMinha).join('');
   h+=DICAS.map(function(d,i){
     return '<div class="card dica" id="dica-fixa-'+i+'"><h2>'+esc(d.titulo)+'</h2><span class="chip">Guardada em '+esc(d.data)+'</span>'
     +d.html
