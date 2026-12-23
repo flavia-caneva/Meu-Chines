@@ -6,7 +6,7 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v54';
+const CACHE='meu-chines-v55';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','tracos-hsk123.json','ARPHICPL.TXT'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
