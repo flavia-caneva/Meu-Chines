@@ -164,7 +164,7 @@ header,.menu-topo{background:linear-gradient(135deg,#bc3b1d,#9a2f16)}
 .reg-ex p{margin:2px 0 8px}.reg-txt{line-height:1.5;margin:6px 0;white-space:pre-line}
 .reg-grupo{margin:18px 0 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--jade)}
 .reg-nivel{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
-.reg-nivel-titulo{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:12px;margin:0;text-align:left;background:transparent;color:var(--jade);border:0;border-radius:0;font-size:13px;font-weight:800;line-height:1.35}
+.reg-nivel-titulo{scroll-margin-top:84px;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:12px;margin:0;text-align:left;background:transparent;color:var(--jade);border:0;border-radius:0;font-size:13px;font-weight:800;line-height:1.35}
 .reg-nivel-titulo .reg-nivel-nome{flex:1;min-width:0}
 .reg-nivel-titulo .reg-nivel-total{font-size:11px;color:var(--mu);font-weight:600;white-space:nowrap}
 .reg-nivel-titulo .reg-nivel-seta{font-size:17px;line-height:1;transition:transform .15s}
@@ -1170,7 +1170,7 @@ function vMais(){
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e dicas na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.29 · Regrinhas recolhíveis e Vídeos só seus 🌸</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.30 · Regrinhas recolhíveis e Vídeos só seus 🌸</p></div>';
 }
 var regAberta=null,regIndiceY=0; /* 4.27: regra aberta / posição do índice das Regrinhas */
 function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas'){regAberta=null;regModo='indice';regFiltro='';regNiveisAbertos={};}if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
@@ -3119,6 +3119,12 @@ function regAlternarNivel(i){
   botao.setAttribute('aria-expanded',String(abrir));
   if(!(regFiltro||'').trim())regNiveisAbertos[i]=abrir;
 }
+function regComecarAprender(){
+  regModo='indice';regAberta=null;regFiltro='';regNiveisAbertos[0]=true;
+  render();
+  var inicio=document.getElementById('reg-nivel-botao-0');
+  if(inicio&&inicio.scrollIntoView)inicio.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function regAbrirModo(modo){regModo=modo;regAberta=null;regFiltro='';regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;render();window.scrollTo(0,0)}
 function regQuizResponder(i){if(regQuizEscolha!==null)return;regQuizEscolha=i;regQuizRespondidas++;if(i===REG_QUIZ[regQuizIndice].a)regQuizAcertos++;render()}
 function regQuizProxima(){if(regQuizIndice<REG_QUIZ.length-1){regQuizIndice++;regQuizEscolha=null;render();window.scrollTo(0,0)}else{regModo='quizfim';render();window.scrollTo(0,0)}}
@@ -3150,7 +3156,7 @@ function vRegrinhas(){
     h+='</div><div class="reg-nav">'+(ant?'<button type="button" onclick="regVizinha(-1)">← Anterior<small>'+esc(ant[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+(prox?'<button type="button" onclick="regVizinha(1)">Próxima →<small>'+esc(prox[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+'</div>';return h;
   }
   var h='<div class="card"><h2>📏 Regrinhas</h2><p class="mu">Uma biblioteca para aprender gramática em etapas, consultar dúvidas e praticar. Os níveis são uma trilha didática aproximada: alguns assuntos aparecem em mais de um nível conforme o material e o programa de estudo.</p>';
-  h+='<div class="reg-nav"><button type="button" onclick="regAbrirModo(\'indice\')">📚 Aprender<small>do básico ao avançado</small></button><button type="button" onclick="regAbrirModo(\'quiz\')">✍️ Praticar<small>exercícios com explicação</small></button></div>';
+  h+='<div class="reg-nav"><button type="button" onclick="regComecarAprender()">📚 Aprender<small>abrir o nível básico</small></button><button type="button" onclick="regAbrirModo(\'quiz\')">✍️ Praticar<small>exercícios com explicação</small></button></div>';
   h+='<label for="regBusca" class="mu" style="display:block;margin:8px 0 5px">🔎 Encontrar uma regra</label><div class="row"><input id="regBusca" type="search" value="'+esc(regFiltro)+'" placeholder="Ex.: 不, perguntas, tons..." style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\'){regFiltro=this.value;render()}"/><button type="button" class="ghost" onclick="regFiltro=document.getElementById(\'regBusca\').value;render()">Buscar</button></div>';
   var filtro=(regFiltro||'').toLowerCase().trim(),total=0;
   REGRINHAS_GRUPOS.forEach(function(g,i){
