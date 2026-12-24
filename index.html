@@ -1149,7 +1149,7 @@ function wordOfDay(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear
 /* Mais embaixo (4.21): extras recolhidos numa tela, igual ao espaço
    da Muse; sem três tracinhos em cima. Nada some: tudo que morava
    na gaveta mora aqui, com versão, login e backup visíveis. */
-var TABS_MAIS=['mais','mapa','videos','regrinhas','revisao','licao','tons','montar','treino','dificeis','dorama','kit'];
+var TABS_MAIS=['caderno','mais','mapa','videos','regrinhas','revisao','licao','tons','montar','treino','caderno','dificeis','dorama','kit'];
 function atualizarMenu(){document.querySelectorAll('#barraBaixo button').forEach(function(b){var d=b.getAttribute('data-barra');var atual=d===tab||(d==='mais'&&TABS_MAIS.indexOf(tab)>=0);b.classList.toggle('on',atual);if(atual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function exportarBackup(){var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-chines-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 function importarBackup(input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var dados=JSON.parse(r.result);if(!dados||typeof dados!=='object'||Array.isArray(dados))throw new Error('formato');S=unirEstados(S,dados);save();render();alert('Backup juntado ao seu progresso, sem apagar nada. 🌸')}catch(e){alert('Esse arquivo não parece um backup do Meu Chinês. Nada foi mexido.')}input.value=''};r.readAsText(f)}
@@ -1165,13 +1165,14 @@ function vMais(){
   +card('tons','🎧','Treino de ouvido','os tons do mandarim')
   +card('montar','🧩','Frases pra montar','juntar as pecinhas')
   +card('treino','✍️','Treininho de caracteres','ordem dos traços')
+  +card('caderno','📓','Caderno de mandarim','folhas de caligrafia e revisão')
   +card('dificeis','🌸','Suas palavras difíceis','as que ainda escapam')
   +card('dorama','🎬','Modo dorama','frases das séries')
   +card('kit','🛍️','Kit loja e hospital','frases prontas')
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e dicas na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.31 · Estudo e Dicas aprimorados 🌸</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.32 · Estudo e Dicas aprimorados 🌸</p></div>';
 }
 var regAberta=null,regIndiceY=0; /* 4.27: regra aberta / posição do índice das Regrinhas */
 function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas'){regAberta=null;regModo='indice';regFiltro='';regFiltroFavoritos=false;regNiveisAbertos={};}if(t==='dicas')dicaAberta=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
@@ -1220,12 +1221,61 @@ var ORDEM_DESLIZE=['inicio','aulas','estudos','dicionario','dicas','provinha','m
   },{passive:true});
   document.addEventListener('touchcancel',function(){x0=null;ignorar=false},{passive:true});
 })();
+
+/* Caderno imprimível: trabalha com a lista do app e os pacotes reais de traços. */
+var cadNivel=1,cadParte=1,cadDificuldade='guiado',cadQt=20,cadTipo='palavras';
+var CAD_RAD=[['亻','pessoa','你、他、休'],['氵','água','河、海、洗'],['口','boca','吃、喝、唱'],['扌','mão / ação','打、找、推'],['女','mulher','妈、好、她'],['木','árvore / madeira','林、树、校'],['忄','sentimento','忙、怕、情'],['言','fala (讠 na forma simplificada)','说、话、语'],['日','sol / tempo','明、时、早'],['艹','plantas','花、草、茶'],['宀','teto / casa','家、安、室'],['辶','movimento','这、进、远']];
+function cadLista(){return DATA.words.filter(function(w){return w.hsk===cadNivel})}
+function cadCapitulos(){return Math.max(1,Math.ceil(cadLista().length/cadQt))}
+function cadMudar(k,v){if(k==='nivel'){cadNivel=+v;cadParte=1}else if(k==='parte')cadParte=+v;else if(k==='qt'){cadQt=+v;cadParte=1}else if(k==='tipo')cadTipo=v;else cadDificuldade=v;render()}
+function vCaderno(){
+ var lista=cadLista(),n=cadCapitulos();
+ var h='<div class="card"><button class="ghost" onclick="go(\'mais\')">← Mais</button><h2>📓 Caderno de mandarim</h2><p class="mu">Gere folhas A4 com a ordem real dos traços, quadrículas grandes e revisão. Pode imprimir ou salvar em PDF em qualquer nível.</p><label class="mu">Material</label><select onchange="cadMudar(\'tipo\',this.value)"><option value="palavras" '+(cadTipo==='palavras'?'selected':'')+'>Caligrafia e tradução</option><option value="radicais" '+(cadTipo==='radicais'?'selected':'')+'>Radicais e componentes</option></select>';
+ if(cadTipo==='palavras')h+='<label class="mu">Nível (HSK clássico)</label><select onchange="cadMudar(\'nivel\',this.value)">'+[1,2,3,4,5,6].map(function(x){return '<option '+(x===cadNivel?'selected':'')+'>'+x+'</option>'}).join('')+'</select><label class="mu">Palavras por capítulo</label><select onchange="cadMudar(\'qt\',this.value)">'+[10,20,30].map(function(x){return '<option '+(x===cadQt?'selected':'')+'>'+x+'</option>'}).join('')+'</select><label class="mu">Capítulo ('+lista.length+' palavras neste nível)</label><select onchange="cadMudar(\'parte\',this.value)">'+Array.from({length:n},function(_,i){var a=i*cadQt,b=Math.min(a+cadQt,lista.length);return '<option value="'+(i+1)+'" '+(cadParte===i+1?'selected':'')+'>Capítulo '+(i+1)+' · '+(a+1)+'–'+b+' · '+esc(lista[a]?.zh||'')+' … '+esc(lista[b-1]?.zh||'')+'</option>'}).join('')+'</select>';
+ h+='<label class="mu">Ajuda na escrita</label><select onchange="cadMudar(\'dificuldade\',this.value)">'+[['guiado','Guiado · 3 cópias com tracejo'],['pratica','Prática · 1 cópia com tracejo'],['livre','Livre · quadrículas em branco']].map(function(x){return '<option value="'+x[0]+'" '+(cadDificuldade===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><div class="row"><button type="button" onclick="cadGerar()">Preparar folhas</button><a class="ghost" href="https://github.com/flavia-caneva/Caderno-mandarim" target="_blank" rel="noopener">Cadernos no GitHub (login)</a></div><p class="mu" id="cadStatus" role="status"></p><div id="cadAmostra"></div></div>';
+ return h;
+}
+function cadSvg(char,d,passo,cor){
+ if(!d||!d.strokes)return '<span class="cad-fallback">'+esc(char)+'</span>';
+ return '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-label="'+esc(char)+'"><g transform="translate(0 900) scale(1 -1)">'+d.strokes.map(function(p,i){return (passo==null||i<=passo)?'<path d="'+esc(p)+'" fill="'+(passo==null?cor:(i===passo?'#aa3730':'#a5a5a5'))+'"/>':''}).join('')+'</g></svg>';
+}
+function cadQuad(char,d,t){return '<div class="cad-quad">'+(t?cadSvg(char,d,null,'#bdbdbd'):'')+'</div>'}
+function cadFicha(w,dados,modo){
+ var detalhe=Array.from(w.zh).map(function(c){var d=dados[c];var qtd=modo==='guiado'?3:modo==='pratica'?1:0;
+ return '<div class="cad-char"><div class="cad-charhead"><b>'+esc(c)+'</b> '+(d&&d.strokes?d.strokes.length+' traços':'Ordem de traços indisponível')+'</div>'
+ +'<div class="cad-tracos">'+(d&&d.strokes?d.strokes.map(function(_,i){return '<div><small>'+(i+1)+'</small>'+cadSvg(c,d,i)+'</div>'}).join(''):'<span>Consulte a ordem antes de praticar.</span>')+'</div>'
+ +'<div class="cad-quads">'+[0,1,2,3,4,5].map(function(i){return cadQuad(c,d,i<qtd)}).join('')+'</div></div>'
+ }).join('');
+ return '<section class="cad-word"><div class="cad-title"><b>'+esc(w.zh)+'</b><span>'+esc(w.pinyin||'')+' · '+esc(w.pt||'')+'</span></div>'+detalhe+'</section>';
+}
+var cadCSS='<style id="cadPrintCss">#cadPrint{display:none}.cad-print{font:14px system-ui,Arial,sans-serif;color:#231e1b;background:#fff}.cad-title{display:flex;gap:12px;align-items:center;border-bottom:1px solid #bd807b;padding:4px 0;margin-bottom:5px}.cad-title b{font-size:29px}.cad-title span{font-size:13px}.cad-word{break-inside:avoid-page;page-break-inside:avoid;margin:8px 0 12px}.cad-char{break-inside:avoid;page-break-inside:avoid;margin:5px 0}.cad-charhead{font-size:13px}.cad-charhead b{font-size:18px}.cad-tracos{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0;color:#333}.cad-tracos div{display:flex;flex-direction:column;align-items:center;border:1px solid #ddd;width:30px;height:37px;font-size:10px}.cad-tracos svg{width:27px;height:27px}.cad-quads{display:flex;gap:5px}.cad-quad{width:53px;height:53px;border:1px solid #b97976;background:linear-gradient(90deg,transparent 49.5%,#e9d1d0 49.5%,#e9d1d0 50.5%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,#e9d1d0 49.5%,#e9d1d0 50.5%,transparent 50.5%);position:relative;display:grid;place-items:center}.cad-quad svg{width:94%;height:94%}.cad-fallback{font-size:34px;color:#bbb}.cad-line{height:32px;border-bottom:1px solid #c4b3ae}.cad-review{break-before:page;page-break-before:always}.cad-review li{padding:8px 0;break-inside:avoid}.cad-answer{break-before:page;page-break-before:always}.cad-print h1{font-size:22px;margin:0 0 8px}.cad-print h2{font-size:16px;margin:12px 0 8px}.cad-print p{font-size:12px;line-height:1.4}.cad-preview{overflow:auto;max-height:380px;border:1px solid #dad5ce;padding:9px;background:white;color:#222;border-radius:10px}@media print{@page{size:A4;margin:12mm 13mm}body.cad-printing>*:not(#cadPrint){display:none!important}body.cad-printing{margin:0!important;padding:0!important;background:white!important}body.cad-printing #cadPrint{display:block!important;max-width:none!important;margin:0!important;padding:0!important}#cadPrint{print-color-adjust:exact;-webkit-print-color-adjust:exact}.cad-tracos div{width:9mm;height:11mm}.cad-tracos svg{width:8mm;height:8mm}.cad-quad{width:17mm;height:17mm}.cad-word{margin:8px 0 12px}}</style>';
+async function cadGerar(){
+ var status=document.getElementById('cadStatus'),amostra=document.getElementById('cadAmostra');if(!status||!amostra)return;
+ status.textContent='Preparando os traços…';amostra.innerHTML='';
+ var nivel=cadNivel,parte=cadParte,modo=cadDificuldade,rad=cadTipo==='radicais',palavras=rad?CAD_RAD.map(function(x){return{zh:x[2].split('、')[0],pinyin:'Componente '+x[0],pt:x[1]+' · Exemplos: '+x[2]}}):cadLista().slice((parte-1)*cadQt,parte*cadQt);
+ var chars=Array.from(new Set(palavras.flatMap(function(w){return Array.from(w.zh)}))),dados={};
+ await Promise.all(chars.map(function(c){return dadosTraco(c).then(function(d){dados[c]=d}).catch(function(){dados[c]=null})}));
+ if(!document.getElementById('cadStatus')||tab!=='caderno')return;
+ var titulo=rad?'Radicais e componentes':'HSK '+nivel+' · Capítulo '+parte;
+ var h='<div class="cad-print"><h1>Meu caderno de mandarim · '+esc(titulo)+'</h1><p>Nome: _________________________ Data: ____/____/____</p><p>Na sequência numerada, o traço novo aparece em vermelho. Copie devagar e depois tente sem o modelo.</p>'+palavras.map(function(w){return cadFicha(w,dados,modo)}).join('');
+ if(rad)h+='<div class="cad-review"><h2>Reconheça o componente</h2>'+CAD_RAD.map(function(x){return '<p>'+esc(x[0])+' · '+esc(x[2])+' — significado: _____________________</p>'}).join('')+'</div><div class="cad-answer"><h2>Gabarito</h2>'+CAD_RAD.map(function(x){return '<p>'+esc(x[0])+' · '+esc(x[1])+'</p>'}).join('')+'</div>';
+ else h+='<div class="cad-review"><h2>Revisão do capítulo · traduza para português</h2><ol>'+palavras.map(function(w){return '<li>'+esc(w.zh)+'<div class="cad-line"></div></li>'}).join('')+'</ol><h2>Traduza para mandarim, com caracteres ou pinyin</h2><ol>'+palavras.map(function(w){return '<li>'+esc(w.pt)+'<div class="cad-line"></div></li>'}).join('')+'</ol></div><div class="cad-answer"><h2>Gabarito</h2><ol>'+palavras.map(function(w){return '<li>'+esc(w.zh)+' · '+esc(w.pinyin)+' · '+esc(w.pt)+'</li>'}).join('')+'</ol></div>';
+ h+='<p>Dados dos traços: Hanzi Writer / Make Me a Hanzi (Arphic Public License; veja ARPHICPL.TXT do Meu Chinês). Vocabulário do app.</p></div>';
+ var antigo=document.getElementById('cadPrint');if(antigo)antigo.remove();if(!document.getElementById('cadPrintCss'))document.head.insertAdjacentHTML('beforeend',cadCSS);
+ var p=document.createElement('div');p.id='cadPrint';p.innerHTML=h;document.body.appendChild(p);
+ amostra.innerHTML='<button onclick="cadImprimir()">🖨️ Imprimir / salvar PDF</button><p class="mu">Prévia das primeiras folhas:</p><div class="cad-preview cad-print">'+palavras.slice(0,2).map(function(w){return cadFicha(w,dados,modo)}).join('')+'</div>';
+ var faltam=chars.filter(function(c){return !dados[c]});status.textContent=palavras.length+' itens preparados.'+(faltam.length?' Ordem de '+faltam.length+' caracteres indisponível; conecte à internet e tente novamente.':' Pronto para imprimir.')
+}
+function cadImprimir(){if(!document.getElementById('cadPrint'))return;document.body.classList.add('cad-printing');window.print()}
+window.addEventListener('afterprint',function(){document.body.classList.remove('cad-printing')});
+
 function render(){
   atualizarMenu();
   var el=document.getElementById('app');
   if(tab==='mais')el.innerHTML=vMais();
   else if(tab==='licao')el.innerHTML=vLicaoDia();
   else if(tab==='treino'){el.innerHTML=vTreino();setupTreinoCanvas()}
+  else if(tab==='caderno')el.innerHTML=vCaderno();
   else if(tab==='mapa')el.innerHTML=vMapa();
   else if(tab==='dorama')el.innerHTML=vDorama();
   else if(tab==='kit')el.innerHTML=vKit();
