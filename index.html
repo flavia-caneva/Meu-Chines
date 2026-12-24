@@ -1164,7 +1164,7 @@ function vMais(){
   +'<div class="card"><p class="mu" style="margin:0">Versão 4.28 · Regrinhas discretas e Vídeos só seus 🌸</p></div>';
 }
 var regAberta=null,regIndiceY=0; /* 4.27: regra aberta / posição do índice das Regrinhas */
-function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas')regAberta=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
+function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas'){regAberta=null;regModo='indice';regFiltro='';}if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
    principais, na mesma ordem do menu lateral (que continua igual).
    Só troca em gesto claramente horizontal, pra não brigar com a
@@ -3028,7 +3028,64 @@ REGRINHAS.push(["gram-bu-bie","🚫 不、没 e 别: três formas de negar","Nã
 ["别 bié — proibição ou pedido para não fazer","别 é usado para dizer a alguém que não faça algo. É comum em avisos e pedidos diretos.",[["Bié zǒu!","别走！","Não vá embora!"],["Bié kèqi.","别客气。","Não precisa fazer cerimônia."],["Qǐng bié shuōhuà.","请别说话。","Por favor, não fale."]],"别 + verbo"],
 ["Compare as três","不: não faço / não quero; 没: não fiz / não tenho; 别: não faça. São pistas úteis, mas o contexto e o tipo de verbo também importam.",[["Wǒ bù chī ròu.","我不吃肉。","Não como carne (hábito/decisão)."],["Wǒ méi chī ròu.","我没吃肉。","Não comi carne (ação não realizada)."],["Bié chī!","别吃！","Não coma!"]]]]])
 ;
-var REGRINHAS_GRUPOS=[["Pronúncia",["escapam","silaba","tons","sopro","familias","vogais","finais","nng","izumbido","yw","erhua"]],["Gramática e partículas",["gram-tempo-lugar","gram-sem-conjugacao","gram-bu-mei","gram-adjetivo-sem-shi","gram-perguntas","gram-classificadores","gram-modificador-antes","part-aspecto","tres-de","part-fim-frase","sandhi"]],["Cola e jeito de estudar",["cola","jeito-estudar"]],["Perguntas e comunicação",["gram-perguntas-palavras"]],["Gramática essencial",["gram-shi-you-zai","gram-bu-bie","gram-hui-neng-keyi","gram-xiang-yao-yinggai","gram-quantidade"]],["Gramática intermediária",["gram-bi-jiao","gram-conectivos","gram-frequencia","gram-direcao","gram-reduplicacao"]]];
+REGRINHAS.push(["gram-ba-bei","🧭 把 e 被: destacar o objeto e a voz passiva","把 (bǎ) e 被 (bèi) mudam o foco da frase. São estruturas importantes, mas não são traduções automáticas de toda frase com objeto ou voz passiva em português.",[
+["把 bǎ — o que foi feito com o objeto","Use 把 antes do objeto quando você quer destacar o que aconteceu com ele. O verbo normalmente vem acompanhado de informação que mostre o resultado, destino ou conclusão da ação.",[["Wǒ bǎ mén guān shàng le.","我把门关上了。","Fechei a porta (e ela ficou fechada)."],["Tā bǎ shū fàng zài zhuōzi shàng.","他把书放在桌子上。","Ele colocou o livro sobre a mesa."],["Qǐng bǎ zhè ge gěi wǒ.","请把这个给我。","Por favor, me dê isto."]],"Sujeito + 把 + objeto + verbo + resultado/destino"],
+["Quando evitar 把","Não use 把 como se fosse apenas uma forma mais elegante de dizer qualquer frase com objeto. Em geral, a ação precisa afetar ou tratar o objeto de maneira clara; a estrutura também tem restrições com certos verbos e contextos.",[["Wǒ chī le píngguǒ.","我吃了苹果。","Comi uma maçã."],["Wǒ bǎ píngguǒ chī le.","我把苹果吃了。","Comi a maçã (ênfase no que aconteceu com ela)."]]],
+["被 bèi — voz passiva","被 coloca em foco quem ou o que recebeu a ação. O agente pode aparecer depois de 被 ou ficar omitido quando não importa ou já é conhecido.",[["Wǒ de chē bèi tā kāi zǒu le.","我的车被他开走了。","Meu carro foi levado por ele."],["Bēizi bèi dǎpò le.","杯子被打破了。","O copo foi quebrado."]],"Quem recebe a ação + 被 + agente (opcional) + verbo + complemento"],
+["Atenção ao sentido","把 e 被 não são opostos perfeitos em toda situação. 把 destaca o objeto afetado pela ação; 被 apresenta quem recebeu a ação. Aprenda primeiro reconhecendo essas estruturas em frases reais.",[["Tā bǎ chuānghu guān shàng le.","他把窗户关上了。","Ele fechou a janela."],["Chuānghu bèi tā guān shàng le.","窗户被他关上了。","A janela foi fechada por ele."]]]]]);
+REGRINHAS.push(["gram-jieguo","🎯 Complementos de resultado: 看懂、听见、做好","Em mandarim, alguns verbos se juntam a outro elemento para mostrar o resultado da ação: entender, ouvir/perceber, terminar corretamente, entre outros.",[
+["Verbo + complemento de resultado","O primeiro verbo indica a ação; o complemento mostra o resultado alcançado. Não é apenas uma segunda ação independente.",[["Wǒ kàn dǒng le.","我看懂了。","Eu li/olhei e entendi."],["Wǒ tīng jiàn le.","我听见了。","Eu ouvi / consegui escutar."],["Tā zuò hǎo le fàn.","他做好了饭。","Ele terminou de preparar a comida."]],"Verbo + complemento de resultado"],
+["懂 dǒng — compreender","看懂 é entender o que leu ou viu; 听懂 é entender o que ouviu. O complemento indica que a compreensão foi alcançada.",[["Nǐ tīng dǒng le ma?","你听懂了吗？","Você entendeu o que ouviu?"],["Zhè běn shū wǒ kàn bù dǒng.","这本书我看不懂。","Não consigo entender este livro."]],"看/听 + 懂"],
+["到 dào — alcançar ou perceber","Com certos verbos, 到 indica que a ação alcançou o resultado ou foi percebida. O sentido depende do verbo que vem antes.",[["Wǒ zhǎo dào le.","我找到了。","Encontrei."],["Nǐ kàn dào tā le ma?","你看到他了吗？","Você o viu?"],["Wǒ méi tīng dào.","我没听到。","Não ouvi / não consegui escutar."]],"Verbo + 到"],
+["Negação e pergunta","Para dizer que não conseguiu alcançar o resultado, muitas vezes se usa 不 entre o verbo e o complemento (possibilidade) ou 没 para dizer que o resultado não aconteceu numa ocasião.",[["Wǒ kàn bù dǒng.","我看不懂。","Não consigo entender."],["Wǒ méi kàn dǒng.","我没看懂。","Não entendi (naquela ocasião)."]]]]]);
+REGRINHAS.push(["gram-shijian","⏳ Duração e tempo das ações","Para dizer há quanto tempo algo acontece ou quanto tempo uma ação durou, o mandarim usa expressões de duração. A posição depende de o verbo ter ou não objeto.",[
+["Duração depois do verbo","Uma expressão de duração costuma vir depois do verbo. Se houver objeto, algumas frases repetem o verbo antes da duração ou usam outra construção natural.",[["Wǒ xué le liǎng nián Zhōngwén.","我学了两年中文。","Estudei chinês por dois anos."],["Tā shuì le bā ge xiǎoshí.","他睡了八个小时。","Ele dormiu oito horas."]],"Verbo + duração (+ objeto, conforme a construção)"],
+["Há quanto tempo?","Pergunte usando 多久 (duōjiǔ) para saber a duração ou o tempo decorrido.",[["Nǐ xué Zhōngwén xué le duōjiǔ le?","你学中文学了多久了？","Há quanto tempo você estuda chinês?"],["Nǐ děng le duōjiǔ?","你等了多久？","Quanto tempo você esperou?"]],"... + 多久？"],
+["Desde quando / faz quanto tempo","已经 (yǐjīng) pode indicar que algo já dura determinado tempo; 了 no fim pode marcar uma situação que continua até agora.",[["Wǒ zài zhèlǐ zhù le sān nián le.","我在这里住了三年了。","Moro aqui há três anos."],["Tā děng le bàn ge xiǎoshí le.","他等了半个小时了。","Ele está esperando há meia hora."]]]]]);
+REGRINHAS.push(["gram-ruguo-suiran","🔗 Condição e concessão: 如果、要是、虽然 e 但是","Essas estruturas conectam duas partes da frase e mostram relações como condição (“se...”) e concessão/contraste (“embora... mas...”).",[
+["如果 rúguǒ / 要是 yàoshi — se","Apresentam uma condição. 要是 costuma soar mais conversacional. A consequência pode vir marcada por 就 (jiù).",[["Rúguǒ míngtiān xiàyǔ, wǒmen jiù bú qù.","如果明天下雨，我们就不去。","Se chover amanhã, não iremos."],["Yàoshi nǐ lèi, jiù xiūxi ba.","要是你累，就休息吧。","Se você estiver cansada, descanse."]],"如果/要是 + condição，(就) + resultado"],
+["虽然 suīrán... 但是 dànshì — embora... mas","Apresenta uma situação que poderia levar a uma expectativa, mas a segunda parte mostra um contraste. Em muitas frases, 但是 pode ser omitido se o contraste estiver claro.",[["Suīrán hěn lèi, dànshì tā hái zài xué.","虽然很累，但是他还在学。","Embora esteja muito cansado, ainda está estudando."],["Suīrán xiàyǔ, wǒ háishi qù le.","虽然下雨，我还是去了。","Embora estivesse chovendo, mesmo assim eu fui."]],"虽然 + situação，(但是/还是) + contraste"],
+["Mesmo assim — 还是 háishi","还是 pode marcar que algo aconteceu apesar da situação anterior. Não confunda esse uso com 还是 em perguntas de escolha (“ou”).",[["Wǒ hěn máng, háishi qù le.","我很忙，还是去了。","Eu estava muito ocupada, mas mesmo assim fui."],["Nǐ hē chá háishi kāfēi?","你喝茶还是咖啡？","Você toma chá ou café?"]]]]]);
+REGRINHAS.push(["gram-palavras-parecidas","🔍 Palavras parecidas que confundem","Algumas palavras têm traduções próximas em português, mas ocupam lugares diferentes ou expressam nuances distintas. Compare sempre dentro de frases.",[
+["再 zài × 又 yòu — de novo","再 costuma apontar para uma repetição futura ou ainda não realizada; 又 normalmente indica que algo se repetiu ou ocorreu novamente. Há usos especiais, então observe o contexto.",[["Qǐng zài shuō yí biàn.","请再说一遍。","Por favor, diga mais uma vez."],["Tā yòu lái le.","他又来了。","Ele veio de novo." ]]],
+["二 èr × 两 liǎng — dois","二 aparece em números, sequências e leitura de algarismos; 两 é muito comum antes de classificadores e substantivos para contar duas unidades.",[["èr yuè","二月","fevereiro (mês dois)"],["liǎng ge rén","两个人","duas pessoas"],["èrshí","二十","vinte"]]],
+["还是 háishi × 或者 huòzhě — ou","还是 é muito comum em perguntas que oferecem opções. 或者 costuma aparecer em afirmações para apresentar alternativas.",[["Nǐ hē chá háishi kāfēi?","你喝茶还是咖啡？","Você toma chá ou café?"],["Wǒ hē chá huòzhě kāfēi dōu kěyǐ.","我喝茶或者咖啡都可以。","Posso tomar chá ou café."]]],
+["会 huì × 能 néng × 可以 kěyǐ","会 costuma indicar habilidade aprendida ou possibilidade; 能, capacidade/condições; 可以, permissão ou possibilidade aceitável. A explicação completa está na regra própria dessas três palavras.",[["Wǒ huì yóuyǒng.","我会游泳。","Sei nadar."],["Wǒ jīntiān néng qù.","我今天能去。","Hoje consigo ir."],["Wǒ kěyǐ jìnqù ma?","我可以进去吗？","Posso entrar?"]]]]]);
+
+REGRINHAS.push(["gram-correlativas","🧠 Estruturas avançadas para conectar ideias","No mandarim intermediário e avançado, algumas expressões aparecem em pares. Aprender o par completo ajuda a entender a lógica e a posição de cada parte da frase.",[
+["不但……而且…… — não só... mas também...","Use para acrescentar uma segunda informação, geralmente mais forte ou surpreendente. 不但 introduz a primeira ideia e 而且 apresenta a segunda.",[["Tā bùdàn huì shuō Zhōngwén, érqiě huì xiě Hànzì.","他不但会说中文，而且会写汉字。","Ele não só sabe falar chinês, como também sabe escrever caracteres." ]],"不但 + ideia 1， 而且 + ideia 2"],
+["即使……也…… — mesmo que... ainda assim...","Apresenta uma hipótese ou situação extrema e mostra que o resultado não muda.",[["Jíshǐ xiàyǔ, wǒ yě huì qù.","即使下雨，我也会去。","Mesmo que chova, eu ainda vou." ]],"即使 + condição， 也 + resultado"],
+["既然……就…… — já que... então...","Usada quando a primeira parte é tratada como um fato conhecido ou aceito, e a segunda apresenta uma consequência ou decisão.",[["Jìrán nǐ yǒu shíjiān, jiù bāng wǒ ba.","既然你有时间，就帮我吧。","Já que você tem tempo, então me ajude." ]],"既然 + fato， 就 + consequência"],
+["除了……以外…… — além de... / exceto...","Pode acrescentar algo a um conjunto ou excluir algo dele. O sentido depende do contexto e de palavras como 还 (hái, também/ainda) ou 都 (dōu, todos).",[["Chúle Zhōngwén yǐwài, tā hái xué Yīngyǔ.","除了中文以外，他还学英语。","Além de chinês, ele também estuda inglês."],["Chúle tā yǐwài, dàjiā dōu lái le.","除了他以外，大家都来了。","Com exceção dele, todos vieram."]]]]]);
+
+REGRINHAS.push(["gram-qiangdiao","✨ Ênfase: 是……的、连……都 e até mesmo","Essas construções destacam uma informação específica ou mostram que algo surpreendente também está incluído. Elas ajudam a dar nuance à frase.",[
+["是……的 — destacar circunstâncias de uma ação","É muito usada para destacar detalhes de uma ação já conhecida, como quando, onde, como ou por quem ela foi realizada. O 是 pode ser omitido em alguns contextos.",[["Wǒ shì zuótiān lái de.","我是昨天来的。","Foi ontem que eu vim."],["Tā shì zuò fēijī qù de.","他是坐飞机去的。","Foi de avião que ele foi."]],"Sujeito + 是 + detalhe destacado + verbo + 的"],
+["连……都/也…… — até mesmo","连 introduz um elemento extremo ou inesperado; 都 ou 也 aparece antes do verbo/adjetivo para completar a estrutura.",[["Tā tài máng le, lián fàn dōu méi chī.","他太忙了，连饭都没吃。","Ele estava tão ocupado que nem chegou a comer."],["Lián xiǎohái yě zhīdào.","连小孩也知道。","Até uma criança sabe."]],"连 + elemento destacado + 都/也 + predicado"],
+["Não traduza palavra por palavra","A função principal é dar foco e ênfase. Em português, a tradução pode mudar bastante para soar natural.",[["Zhè jiàn shì shì tā zuò de.","这件事是他做的。","Foi ele quem fez isso."],["Wǒ lián tā de míngzi dōu wàng le.","我连他的名字都忘了。","Eu até esqueci o nome dele."]]]]]);
+REGRINHAS.push(["gram-conectivos-formais","📖 Conectivos formais e de texto: 因此、此外、然而","Em textos, explicações e situações mais formais, aparecem conectivos que organizam o raciocínio. Eles ajudam a ligar parágrafos e apresentar causa, acréscimo ou contraste.",[
+["因此 yīncǐ — portanto, por isso","Apresenta uma consequência lógica. É mais formal que 所以 em muitos contextos.",[["Tiānqì bù hǎo, yīncǐ huódòng qǔxiāo le.","天气不好，因此活动取消了。","O tempo não está bom; portanto, a atividade foi cancelada."]]],
+["此外 cǐwài — além disso","Acrescenta uma informação nova, frequentemente em textos e explicações organizadas.",[["Cǐwài, wǒmen hái xūyào shíjiān.","此外，我们还需要时间。","Além disso, ainda precisamos de tempo."]]],
+["然而 rán'ér — entretanto, no entanto","Introduz contraste e costuma ter tom mais formal que 但是.",[["Tā hěn nǔlì, rán'ér hái méi chénggōng.","他很努力，然而还没成功。","Ele se esforça muito; no entanto, ainda não teve sucesso."]]],
+["Em que contexto usar?","所以 e 但是 são muito comuns na fala cotidiana. 因此, 此外 e 然而 aparecem bastante em textos, apresentações e explicações mais formais.",[["Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù.","因为下雨，所以我没去。","Como choveu, não fui."],["Yīncǐ, wǒ juédìng liúxià.","因此，我决定留下。","Portanto, decidi ficar."]]]]]);
+
+var REGRINHAS_GRUPOS=[
+["Aprender · Básico (HSK 1–2)",["gram-tempo-lugar","gram-sem-conjugacao","gram-adjetivo-sem-shi","gram-shi-you-zai","gram-bu-mei","gram-bu-bie","gram-perguntas","gram-perguntas-palavras","gram-classificadores","gram-quantidade","gram-modificador-antes","part-fim-frase","part-aspecto","tres-de","gram-hui-neng-keyi","gram-xiang-yao-yinggai"]],
+["Aprender · Elementar (HSK 3)",["gram-bi-jiao","gram-conectivos","gram-frequencia","gram-direcao","gram-reduplicacao","gram-shijian","gram-palavras-parecidas"]],
+["Aprender · Intermediário (HSK 4)",["gram-ba-bei","gram-jieguo","gram-ruguo-suiran"]],
+["Aprender · Avançado (HSK 5–6)",["gram-correlativas","gram-qiangdiao","gram-conectivos-formais"]],
+["Consultar · Pronúncia e escrita",["escapam","silaba","tons","sopro","familias","vogais","finais","nng","izumbido","yw","erhua","sandhi"]],
+["Consultar · Colas e métodos de estudo",["cola","jeito-estudar"]]
+];
+var regModo='indice',regFiltro='',regQuizIndice=0,regQuizEscolha=null,regQuizAcertos=0,regQuizRespondidas=0;
+var REG_QUIZ=[
+{q:'Qual estrutura pergunta “Você vai ou não vai?”',o:['你去吗？','你去不去？','你不去吗？'],a:1,e:'A-não-A repete o verbo com 不 no meio: 去不去。'},
+{q:'Qual frase diz “Eu não fui” (ação passada não realizada)?',o:['我不去。','我没去。','我别去。'],a:1,e:'没 (méi) nega uma ação que não aconteceu: 我没去。'},
+{q:'Qual opção pergunta “Onde fica o banheiro?”',o:['厕所在哪里？','厕所是什么？','厕所是谁？'],a:0,e:'哪里 (nǎlǐ) pergunta “onde”.'},
+{q:'Como dizer “duas pessoas”?',o:['二个人','两个人','两个人儿'],a:1,e:'两 (liǎng) é usado com frequência antes do classificador 个.'},
+{q:'Qual palavra costuma indicar habilidade aprendida, como saber nadar?',o:['可以','能','会'],a:2,e:'会 (huì) costuma indicar uma habilidade aprendida.'},
+{q:'Complete: “Se chover, não iremos.”',o:['因为下雨，所以不去','如果下雨，我们就不去','虽然下雨，但是不去'],a:1,e:'如果 apresenta a condição; 就 pode introduzir o resultado.'}
+];
+
 function regPorId(id){for(var i=0;i<REGRINHAS.length;i++)if(REGRINHAS[i][0]===id)return REGRINHAS[i];return null}
 function regGrupoDe(id){for(var i=0;i<REGRINHAS_GRUPOS.length;i++)if(REGRINHAS_GRUPOS[i][1].indexOf(id)>=0)return REGRINHAS_GRUPOS[i][0];return ''}
 function abrirRegrinha(id){regIndiceY=window.scrollY;regAberta=id;render();window.scrollTo(0,0)}
@@ -3044,11 +3101,24 @@ function regExemploHtml(e){
   +'<button type="button" class="s" onclick="speak(\''+esc(e[1])+'\',true)">🐢 Ouvir devagar</button>'
   +'<button type="button" class="ghost" onclick="speak(\''+esc(e[1])+'\')">🔊 Ouvir</button></div></div>';
 }
+function regAbrirModo(modo){regModo=modo;regAberta=null;regFiltro='';regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;render();window.scrollTo(0,0)}
+function regQuizResponder(i){if(regQuizEscolha!==null)return;regQuizEscolha=i;regQuizRespondidas++;if(i===REG_QUIZ[regQuizIndice].a)regQuizAcertos++;render()}
+function regQuizProxima(){if(regQuizIndice<REG_QUIZ.length-1){regQuizIndice++;regQuizEscolha=null;render();window.scrollTo(0,0)}else{regModo='quizfim';render();window.scrollTo(0,0)}}
+function regQuizRecomecar(){regAbrirModo('quiz')}
+function vRegQuiz(){
+  if(regModo==='quizfim')return '<div class="reg-voltar"><button type="button" onclick="regAbrirModo(\'indice\')">← Regrinhas</button><span>Prática concluída</span></div><div class="card center"><h2>🌸 Você terminou!</h2><p style="font-size:28px"><b>'+regQuizAcertos+' / '+REG_QUIZ.length+'</b></p><p class="mu">'+(regQuizAcertos===REG_QUIZ.length?'Perfeito! Você acertou todas.':regQuizAcertos>=4?'Muito bem! Revise as explicações das questões que errou.':'Bom começo! Volte às regras e tente mais uma vez.')+'</p><button type="button" onclick="regQuizRecomecar()">↻ Fazer novamente</button></div>';
+  var q=REG_QUIZ[regQuizIndice],h='<div class="reg-voltar"><button type="button" onclick="regAbrirModo(\'indice\')">← Regrinhas</button><span>Exercícios · '+(regQuizIndice+1)+' de '+REG_QUIZ.length+'</span></div>';
+  h+='<div class="card"><h2>✍️ Praticar gramática</h2><div class="progress"><i style="width:'+Math.round((regQuizIndice+(regQuizEscolha!==null?1:0))/REG_QUIZ.length*100)+'%"></i></div><h3 style="margin-top:16px">'+esc(q.q)+'</h3>';
+  h+=q.o.map(function(op,i){var cls='reg-linha';if(regQuizEscolha!==null&&i===q.a)cls+='';return '<button type="button" class="'+cls+'" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:'+(regQuizEscolha===null?'transparent':i===q.a?'#e7f0ec':i===regQuizEscolha?'#fff0e9':'transparent')+'" '+(regQuizEscolha!==null?'disabled':'')+' onclick="regQuizResponder('+i+')"><span class="reg-tit">'+esc(op)+'</span>'+(regQuizEscolha!==null&&i===q.a?' ✓':regQuizEscolha===i?' ✕':'')+'</button>'}).join('');
+  if(regQuizEscolha!==null){h+='<div class="reg-formula">'+(regQuizEscolha===q.a?'✅ Correto!':'💡 Vamos corrigir:')+' '+esc(q.e)+'</div><button type="button" onclick="regQuizProxima()">'+(regQuizIndice===REG_QUIZ.length-1?'Ver resultado':'Próxima questão →')+'</button>'}
+  h+='</div>';return h;
+}
 function vRegrinhas(){
+  if(regModo==='quiz'||regModo==='quizfim')return vRegQuiz();
   var aberta=regAberta?regPorId(regAberta):null;
   if(aberta){
     var i=REGRINHAS.indexOf(aberta),ant=REGRINHAS[i-1],prox=REGRINHAS[i+1];
-    var h='<div class="reg-voltar"><button type="button" onclick="voltarRegrinhas()">← Todas as regrinhas</button>'
+    var h='<div class="reg-voltar"><button type="button" onclick="voltarRegrinhas()">← Índice</button>'
     +'<span>'+esc(regGrupoDe(aberta[0]))+' · '+(i+1)+' de '+REGRINHAS.length+'</span></div>';
     h+='<div class="card" id="reg-'+aberta[0]+'"><h2>'+esc(aberta[1])+'</h2>';
     if(aberta[2])h+='<p class="mu">'+esc(aberta[2])+'</p>';
@@ -3056,38 +3126,22 @@ function vRegrinhas(){
       var x='<h3>'+esc(r[0])+'</h3>';
       if(r[3])x+='<div class="reg-formula">'+esc(r[3])+'</div>';
       x+='<p class="reg-txt">'+esc(r[1])+'</p>';
-      if(r[4]){
-        x+='<div class="reg-tabela-wrap"><table class="reg-tabela"><thead><tr>'
-        +r[4][0].map(function(c){return '<th>'+esc(c)+'</th>'}).join('')
-        +'</tr></thead><tbody>'
-        +r[4][1].map(function(linha){
-          return '<tr>'+linha.map(function(c,j){
-            return '<td>'+(j===1||j===2?tonePinyin(c):esc(c))+'</td>';
-          }).join('')+'</tr>';
-        }).join('')
-        +'</tbody></table></div>';
-      }
-      x+=r[2].map(regExemploHtml).join('');
-      return x;
+      if(r[4]){x+='<div class="reg-tabela-wrap"><table class="reg-tabela"><thead><tr>'+r[4][0].map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+r[4][1].map(function(linha){return '<tr>'+linha.map(function(c,j){return '<td>'+(j===1||j===2?tonePinyin(c):esc(c))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+      x+=r[2].map(regExemploHtml).join('');return x;
     }).join('');
-    h+='</div><div class="reg-nav">'
-    +(ant?'<button type="button" onclick="regVizinha(-1)">← Anterior<small>'+esc(ant[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')
-    +(prox?'<button type="button" onclick="regVizinha(1)">Próxima →<small>'+esc(prox[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')
-    +'</div>';
-    return h;
+    h+='</div><div class="reg-nav">'+(ant?'<button type="button" onclick="regVizinha(-1)">← Anterior<small>'+esc(ant[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+(prox?'<button type="button" onclick="regVizinha(1)">Próxima →<small>'+esc(prox[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+'</div>';return h;
   }
-  var h='<div class="card"><h2>📏 Regrinhas</h2>'
-  +'<p class="mu">Pronúncia e gramática, pra consultar quando travar numa palavra ou numa frase, Fānghuá — sem decorar tudo de uma vez. Toque numa regra pra abrir só ela; o botão de voltar traz você de volta pra este índice, no mesmo lugar. Pinyin em destaque (colorido por tom) pra ler e repetir, caractere ao lado só pra acostumar. As suas <b>Dicas guardadas</b> continuam no departamento Dicas; aqui é a referência completa.</p>';
+  var h='<div class="card"><h2>📏 Regrinhas</h2><p class="mu">Uma biblioteca para aprender gramática em etapas, consultar dúvidas e praticar. Os níveis são uma trilha didática aproximada: alguns assuntos aparecem em mais de um nível conforme o material e o programa de estudo.</p>';
+  h+='<div class="reg-nav"><button type="button" onclick="regAbrirModo(\'indice\')">📚 Aprender<small>do básico ao avançado</small></button><button type="button" onclick="regAbrirModo(\'quiz\')">✍️ Praticar<small>exercícios com explicação</small></button></div>';
+  h+='<label for="regBusca" class="mu" style="display:block;margin:8px 0 5px">🔎 Encontrar uma regra</label><div class="row"><input id="regBusca" type="search" value="'+esc(regFiltro)+'" placeholder="Ex.: 不, perguntas, tons..." style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\'){regFiltro=this.value;render()}"/><button type="button" class="ghost" onclick="regFiltro=document.getElementById(\'regBusca\').value;render()">Buscar</button></div>';
+  var filtro=(regFiltro||'').toLowerCase().trim(),total=0;
   REGRINHAS_GRUPOS.forEach(function(g){
-    h+='<p class="reg-grupo">'+esc(g[0])+'</p>';
-    h+=g[1].map(function(id){
-      var r=regPorId(id);if(!r)return '';
-      return '<button type="button" class="reg-linha" onclick="abrirRegrinha(\''+id+'\')">'
-      +'<span class="reg-tit">'+esc(r[1])+'</span><span class="reg-chev">›</span></button>';
-    }).join('');
+    var itens=g[1].map(regPorId).filter(function(r){return r&&(!filtro||(r[1]+' '+r[2]+' '+r[3].map(function(x){return x[0]+' '+x[1]+' '+JSON.stringify(x[2])}).join(' ')).toLowerCase().indexOf(filtro)>=0)});
+    if(!itens.length)return;total+=itens.length;h+='<p class="reg-grupo">'+esc(g[0])+'</p>';
+    h+=itens.map(function(r){return '<button type="button" class="reg-linha" onclick="abrirRegrinha(\''+r[0]+'\')"><span class="reg-tit">'+esc(r[1])+'</span><span class="reg-chev">›</span></button>'}).join('');
   });
-  h+='</div><div class="card"><p class="mu">Primeiro o ouvido percebe, depois a boca acompanha. 🌸 Arraste pro lado ou use a barra de baixo pra voltar; as Regrinhas moram no Mais, embaixo.</p></div>';
-  return h;
+  if(filtro&&!total)h+='<p class="mu">Nenhuma regra encontrada. Tente outra palavra ou parte do caractere.</p>';
+  h+='</div><div class="card"><p class="mu">🌸 Dica: aprenda uma regra por vez. Leia a explicação, ouça os exemplos e depois faça os exercícios. A trilha HSK é uma orientação de progressão, não uma lista oficial de correspondência rígida.</p></div>';return h;
 }
 function speakDica(i,slow){
   var segs=(DICAS[i].fala||'').split('。').filter(function(s){return s});
