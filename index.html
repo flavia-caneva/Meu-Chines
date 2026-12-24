@@ -883,6 +883,7 @@ function unirEstados(local,nuvem){
   if('planTaskChecks' in aa)aa.planTaskChecks=normPlan(aa.planTaskChecks);
   if('planTaskChecks' in bb)bb.planTaskChecks=normPlan(bb.planTaskChecks);
   var unido=unirValores(aa,bb,'');
+  unido.regPreferencias=unirRegPreferencias(aa.regPreferencias,bb.regPreferencias);
   /* Apagado num lado não ressuscita no outro: videosApagados (o mesmo
      tombstone do espaço) filtra a lista unida, sem apagar o resto. */
   if(unido&&Array.isArray(unido.videos)&&Array.isArray(unido.videosApagados)){
@@ -1170,10 +1171,10 @@ function vMais(){
   +'</div></div>'
   +'<div class="card" id="loginCard"><h2>☁️ Salvar na nuvem (opcional)</h2><p class="mu">Entre com o mesmo e-mail e senha do VivaBem para guardar progresso, favoritos e dicas na sua conta. Sem entrar, tudo fica salvo neste aparelho. Sem internet, o app continua funcionando e salvando aqui; a nuvem sincroniza quando a internet voltar.</p><div id="loginBox">'+loginBoxHTML()+'</div></div>'
   +'<div class="card"><h2>💾 Backup do progresso</h2><p class="mu">Guarde uma cópia do seu progresso num arquivo, ou junte um backup antigo ao atual — importar nunca apaga o que você já tem.</p><div class="row"><button type="button" onclick="exportarBackup()">⬇️ Exportar backup</button><label class="ghost" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;cursor:pointer">⬆️ Importar backup<input type="file" accept="application/json,.json" style="display:none" onchange="importarBackup(this)"></label></div></div>'
-  +'<div class="card"><p class="mu" style="margin:0">Versão 4.30 · Regrinhas recolhíveis e Vídeos só seus 🌸</p></div>';
+  +'<div class="card"><p class="mu" style="margin:0">Versão 4.31 · Estudo e Dicas aprimorados 🌸</p></div>';
 }
 var regAberta=null,regIndiceY=0; /* 4.27: regra aberta / posição do índice das Regrinhas */
-function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas'){regAberta=null;regModo='indice';regFiltro='';regNiveisAbertos={};}if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
+function go(t){if(window.recPararTudo)recPararTudo();tab=t;openLesson=null;openWord=null;if(t==='regrinhas'){regAberta=null;regModo='indice';regFiltro='';regFiltroFavoritos=false;regNiveisAbertos={};}if(t==='dicas')dicaAberta=null;if(t==='licao')openDaily=null;markDay();render();window.scrollTo(0,0)}
 /* deslize lateral (2.8): arrastar o dedo pro lado troca entre as partes
    principais, na mesma ordem do menu lateral (que continua igual).
    Só troca em gesto claramente horizontal, pra não brigar com a
@@ -2398,7 +2399,7 @@ function addDicaMinha(){
 function delDicaMinha(i){
   var d=S.dicasMinhas[i];if(!d)return;
   if(!confirm('Apagar esta dica guardada?'))return;
-  S.dicasMinhas.splice(i,1);
+  S.dicasMinhas.splice(i,1);dicaAberta=null;
   /* 4.23: tombstone sempre — por id, ou pela chave titulo|texto
      se a dica não tem id. 4.24: se ficou cópia igual sem id, o
      tombstone guarda quantas ficaram (restantes) — sem isso a
@@ -2598,7 +2599,7 @@ function apagarDicaFixa(i){
     +(o?' Sua edição dela também sai.':'')
     +' Se mudar de ideia, no fim das Dicas dá pra restaurar.'))return;
   var antigo=o&&o.audioId?{id:o.audioId,tam:o.audioTam||0}:null;
-  dicaFixaMapa()[d.id]={apagada:true,editadaEm:Date.now()};
+  dicaFixaMapa()[d.id]={apagada:true,editadaEm:Date.now()};dicaAberta=null;
   if(dicaFixaEditandoId===d.id){dicaFixaEditandoId=null;dicaFixaAudioEditEscolhido=null;dicaFixaAudioEditModo='atual'}
   var gravou=save();render();
   if(gravou&&antigo){
@@ -3085,7 +3086,10 @@ var REGRINHAS_GRUPOS=[
 ["Consultar · Pronúncia e escrita",["escapam","silaba","tons","sopro","familias","vogais","finais","nng","izumbido","yw","erhua","sandhi"]],
 ["Consultar · Colas e métodos de estudo",["cola","jeito-estudar"]]
 ];
-var regNiveisAbertos={};
+REGRINHAS.push.apply(REGRINHAS,[["gram-zai-you","再 e 又 — outra vez","再 indica uma repetição futura ou solicitada; 又 indica, em geral, que uma repetição já ocorreu.",[["Diferença","Use 再 para 'de novo' depois ou mais uma vez planejada. Use 又 para uma repetição observada. Também existe 又…又… para duas qualidades ao mesmo tempo.",[["míngtiān zài lái","明天再来。","Volte amanhã."],["tā yòu chídào le","他又迟到了。","Ele se atrasou novamente."],["yòu kuài yòu hǎo","又快又好","Rápido e bom"]],"再 + verbo (ação posterior) · 又 + verbo (repetição ocorrida)"]]],["gram-bu-dan","不但…而且… — não só… como também…","Acrescenta outra informação, normalmente mais forte ou importante.",[["Construção","Se o sujeito é o mesmo, geralmente vem antes de 不但. Quando os sujeitos são diferentes, 不但 pode aparecer antes do primeiro sujeito.",[["tā bùdàn huì shuō Hànyǔ, érqiě huì xiě Hànzì","他不但会说汉语，而且会写汉字。","Ele não só fala chinês, como também escreve caracteres."],["zhè běn shū bùdàn yǒuyòng, érqiě hěn yǒuqù","这本书不但有用，而且很有趣。","Este livro não só é útil, como também é interessante."]],"不但 A，而且 B"]]],["gram-jishi","即使…也… — mesmo que…","Expressa uma concessão hipotética: o resultado continua mesmo se uma condição acontecer.",[["Compare com 虽然","虽然 apresenta um fato tomado como verdadeiro; 即使 apresenta uma hipótese.",[["jíshǐ xiàyǔ, wǒ yě qù","即使下雨，我也去。","Mesmo que chova, eu vou."],["jíshǐ hěn máng, tā yě měitiān xuéxí","即使很忙，她也每天学习。","Mesmo que esteja muito ocupada, ela estuda todos os dias."]],"即使 + condição，也 + resultado"]]],["gram-wulun","无论…都… — independentemente de…","Indica que o resultado permanece em todas as alternativas.",[["Construção","Use 无论 com uma pergunta indireta, alternativas ou 哪/什么/怎么. 都 ou 也 vem na segunda parte.",[["wúlùn duō máng, wǒ dōu yào xuéxí","无论多忙，我都要学习。","Por mais ocupada que eu esteja, quero estudar."],["wúlùn nǐ zěnme juédìng, wǒ dōu zhīchí nǐ","无论你怎么决定，我都支持你。","Independentemente da sua decisão, eu apoio você."]],"无论 + alternativa，都 + resultado"]]],["gram-yue","越…越… — quanto mais… mais…","Relaciona duas mudanças graduais.",[["Construção","Pode relacionar verbo e resultado ou duas qualidades. 越来越 significa 'cada vez mais' sem precisar de duas condições.",[["yuè liànxí yuè shúliàn","越练习越熟练。","Quanto mais se pratica, mais habilidoso se fica."],["wǒ yuèláiyuè xǐhuan Hànyǔ","我越来越喜欢汉语。","Gosto cada vez mais de chinês."]],"越 A 越 B · 越来越 + adjetivo/verbo psicológico"]]],["gram-zhiyou","只有…才… — somente se…","Apresenta uma condição necessária.",[["Só se × desde que","只有 A 才 B: A é necessária para B. 只要 A 就 B: A é suficiente para B.",[["zhǐyǒu duō liànxí, cái néng jìnbù","只有多练习，才能进步。","Só praticando bastante é possível progredir."],["zhǐyào nǐ yuànyì, jiù kěyǐ kāishǐ","只要你愿意，就可以开始。","Desde que você queira, pode começar."]],"只有 A 才 B · 只要 A 就 B"]]],["gram-yibian","一边…一边… — enquanto…","Duas ações acontecem ao mesmo tempo, geralmente realizadas pela mesma pessoa.",[["Ações simultâneas","Use dois verbos compatíveis, não duas etapas sucessivas.",[["wǒ yìbiān tīng yīnyuè, yìbiān zuòfàn","我一边听音乐，一边做饭。","Eu ouço música enquanto preparo a comida."],["tā yìbiān tīng, yìbiān jì bǐjì","她一边听，一边记笔记。","Ela escuta e toma notas ao mesmo tempo."]],"一边 + verbo A，一边 + verbo B"]]],["gram-suozhi","所 + verbo — o que foi…","Estrutura mais formal que transforma a ação em modificador de um nome.",[["Na escrita","所 aparece antes do verbo e frequentemente antes de 的: 所学的知识, conhecimento aprendido. Não é necessário na conversa comum.",[["wǒ suǒ xué de zhīshi","我所学的知识","O conhecimento que aprendi."],["wǒmen suǒ miànlín de wèntí","我们所面临的问题","Os problemas que enfrentamos."]],"所 + verbo + 的 + nome"]]],["gram-yuqi","与其…不如… — em vez de… melhor…","Compara alternativas e apresenta uma preferência.",[["Construção","与其 introduz a opção menos desejável; 不如 introduz a opção preferida.",[["yǔqí děngdài, bùrú xiān kāishǐ","与其等待，不如先开始。","Em vez de esperar, é melhor começar logo."],["yǔqí bèi dāncí, bùrú liànxí jùzi","与其背单词，不如练习句子。","Em vez de decorar palavras, é melhor praticar frases."]],"与其 A，不如 B"]]],["gram-fandian","反而、却 — ao contrário, porém","Indicam quebra de expectativa. 反而 enfatiza um resultado contrário ao esperado; 却 marca contraste.",[["Nuance","Ambas aparecem antes do predicado. Não são apenas sinônimos de 但是: destacam o inesperado.",[["wǒ xiǎng ràng tā fàngsōng, tā fǎn'ér gèng jǐnzhāng le","我想让她放松，她反而更紧张了。","Eu quis deixá-la à vontade, mas ela acabou ficando mais tensa."],["tā hěn máng, què měitiān liànxí","她很忙，却每天练习。","Ela é muito ocupada, porém pratica todos os dias."]],"sujeito + 反而/却 + predicado"]]]]);
+REGRINHAS_GRUPOS[2][1].push('gram-zai-you','gram-yibian','gram-bu-dan','gram-yue');
+REGRINHAS_GRUPOS[3][1].push('gram-jishi','gram-wulun','gram-zhiyou','gram-suozhi','gram-yuqi','gram-fandian');
+var regNiveisAbertos={},regFiltroFavoritos=false,regImersao=false,regQuizAtual=[],regQuizTitulo='',regQuizVoltar=null;
 var regModo='indice',regFiltro='',regQuizIndice=0,regQuizEscolha=null,regQuizAcertos=0,regQuizRespondidas=0;
 var REG_QUIZ=[
 {q:'Qual estrutura pergunta “Você vai ou não vai?”',o:['你去吗？','你去不去？','你不去吗？'],a:1,e:'A-não-A repete o verbo com 不 no meio: 去不去。'},
@@ -3106,8 +3110,8 @@ function regVizinha(d){
   regAberta=REGRINHAS[j][0];render();window.scrollTo(0,0);
 }
 function regExemploHtml(e){
-  return '<div class="reg-ex"><span class="pinyin">'+tonePinyin(e[0])+'</span> <span class="hanzi">'+esc(e[1])+'</span>'
-  +'<p>'+esc(e[2])+'</p><div class="row">'
+  return '<div class="reg-ex">'+(regImersao?'':'<span class="pinyin">'+tonePinyin(e[0])+'</span> ')+'<span class="hanzi">'+esc(e[1])+'</span>'
+  +(regImersao?'':'<p>'+esc(e[2])+'</p>')+'<div class="row">'
   +'<button type="button" class="s" onclick="speak(\''+esc(e[1])+'\',true)">🐢 Ouvir devagar</button>'
   +'<button type="button" class="ghost" onclick="speak(\''+esc(e[1])+'\')">🔊 Ouvir</button></div></div>';
 }
@@ -3119,26 +3123,70 @@ function regAlternarNivel(i){
   botao.setAttribute('aria-expanded',String(abrir));
   if(!(regFiltro||'').trim())regNiveisAbertos[i]=abrir;
 }
-function regComecarAprender(){
-  regModo='indice';regAberta=null;regFiltro='';regNiveisAbertos[0]=true;
-  render();
-  var inicio=document.getElementById('reg-nivel-botao-0');
-  if(inicio&&inicio.scrollIntoView)inicio.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function regAbrirModo(modo){regModo=modo;regAberta=null;regFiltro='';regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;render();window.scrollTo(0,0)}
-function regQuizResponder(i){if(regQuizEscolha!==null)return;regQuizEscolha=i;regQuizRespondidas++;if(i===REG_QUIZ[regQuizIndice].a)regQuizAcertos++;render()}
-function regQuizProxima(){if(regQuizIndice<REG_QUIZ.length-1){regQuizIndice++;regQuizEscolha=null;render();window.scrollTo(0,0)}else{regModo='quizfim';render();window.scrollTo(0,0)}}
-function regQuizRecomecar(){regAbrirModo('quiz')}
+
+function unirRegPreferencias(a,b){var o={};[a,b].forEach(function(m){Object.keys(m||{}).forEach(function(k){var v=m[k];if(v&&(!o[k]||(v.ts||0)>=(o[k].ts||0)))o[k]=v})});return o}
+function regPref(id){return (S.regPreferencias||{})[id]||{nivel:'novo',fav:false}}
+function regSalvarPref(id,nivel,fav){S.regPreferencias=S.regPreferencias||{};var p=regPref(id);S.regPreferencias[id]={nivel:nivel||p.nivel,fav:fav==null?!!p.fav:fav,ts:Date.now()};save();render()}
+function regRotulo(p){return p.nivel==='aprendida'?'✅ Aprendida':p.nivel==='revisar'?'↻ Revisar':p.nivel==='estudo'?'Em estudo':'Nova'}
+function regAlternarImersao(){regImersao=!regImersao;var y=window.scrollY;render();window.scrollTo(0,y)}
+function regTodasExemplos(r){return r[3].reduce(function(a,sec){return a.concat(sec[2]||[])},[]).filter(function(e){return e&&e.length>=3&&e[1]&&e[2]})}
+function regQuestao(id,i,ex,alternativas){var op=[ex[2]].concat(alternativas).filter(function(t,j,a){return a.indexOf(t)===j}).slice(0,3);var pos=(i+id.length)%op.length;op.splice(pos,0,op.shift());return {id:id+'-'+i,regra:id,q:'O que significa: '+ex[1]+' ?',o:op,a:op.indexOf(ex[2]),e:ex[0]+' — '+ex[2]+' · '+(regPorId(id)||[])[1]}}
+var REG_ALVO={
+'gram-perguntas':[['Qual é a pergunta A-não-A?', ['你去不去？','你去吗？','你不去。'],0,'Repita 去 com 不 no meio. Não acrescente 吗.'],['Qual forma pergunta se você está ocupada?',['你忙不忙？','你忙了。','你忙不是？'],0,'Adjetivo + 不 + adjetivo.']],
+'gram-bu-mei':[['Complete a frase “Eu não fui”.',['我没去。','我不去。','我去吗？'],0,'没 nega ação não realizada.']],
+'gram-ba-bei':[['Qual frase destaca o livro como objeto da ação?',['我把书放在桌子上。','我被书放在桌子上。','书放把在桌子上。'],0,'把 + objeto + verbo + resultado/lugar.']],
+'gram-zai-you':[['“Volte amanhã” usa qual palavra?',['再','又','已经'],0,'再 indica a repetição futura.']],
+'gram-zhiyou':[['Complete: 只有努力，___能进步。',['才','就','又'],0,'只有…才… apresenta uma condição necessária.']],
+'gram-yue':[['Complete: 越练习，___熟练。',['越','也','再'],0,'越…越… liga duas mudanças graduais.']],
+'gram-wulun':[['无论多忙，我___要学习。',['都','才','把'],0,'无论…都… expressa todas as possibilidades.']],
+'gram-jishi':[['即使下雨，我___去。',['也','才','把'],0,'即使…也… é uma concessão hipotética.']]
+};
+function regQuestoes(id){var r=regPorId(id);if(!r)return[];var alvo=(REG_ALVO[id]||[]).map(function(q,i){var pos=(i+id.length)%q[1].length,op=q[1].slice();var certa=op[q[2]];op.splice(pos,0,op.splice(q[2],1)[0]);return {id:id+'-a'+i,regra:id,q:q[0],o:op,a:op.indexOf(certa),e:q[3]}});
+  var ex=regTodasExemplos(r),pool=REGRINHAS.reduce(function(a,x){return a.concat(regTodasExemplos(x).slice(0,4))},[]);var candidatos=ex.slice(0,3).map(function(e,i){var alt=ex.concat(pool).filter(function(x){return x[2]!==e[2]});var outras=[];for(var j=0;j<alt.length&&outras.length<2;j++){var t=alt[(j+i*7)%alt.length][2];if(outras.indexOf(t)<0)outras.push(t)}return regQuestao(id,i,e,outras)});return alvo.concat(candidatos)}
+function regEventos(){return Array.isArray(S.regEventos)?S.regEventos:[]}
+function regErrosAtivos(){var m={};regEventos().forEach(function(e){if(e&&e.qid&&e.q&&(!m[e.qid]||e.ts>=m[e.qid].ts))m[e.qid]=e});return Object.values(m).filter(function(e){return !e.ok}).sort(function(a,b){return b.ts-a.ts})}
+function regIniciarQuestoes(id){regQuizVoltar=id||null;regQuizAtual=id?regQuestoes(id):REG_QUIZ.map(function(q,i){return Object.assign({id:'geral-'+i,regra:null},q)});regQuizTitulo=id?(regPorId(id)||[])[1]:'Prática geral';regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;regModo='quiz';render();window.scrollTo(0,0)}
+function regReverErros(){var es=regErrosAtivos();if(!es.length)return;regQuizVoltar=null;regQuizAtual=es.map(function(e){return e.q});regQuizTitulo='Revisão dos erros';regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;regModo='quiz';render();window.scrollTo(0,0)}
+function regVoltarQuiz(){var id=regQuizVoltar;regModo='indice';regAberta=id||null;render();window.scrollTo(0,0)}
+function regQuizResponder(i){if(regQuizEscolha!==null)return;var q=regQuizAtual[regQuizIndice];if(!q)return;regQuizEscolha=i;regQuizRespondidas++;var ok=i===q.a;if(ok)regQuizAcertos++;
+ S.regEventos=regEventos();var agora=Date.now();S.regEventos.push({id:'reg-'+agora+'-'+Math.random().toString(36).slice(2,8),qid:q.id,q:q,ok:ok,escolha:i,ts:agora});save();render()}
+function regQuizProxima(){if(regQuizIndice<regQuizAtual.length-1){regQuizIndice++;regQuizEscolha=null;render();window.scrollTo(0,0)}else{regModo='quizfim';render();window.scrollTo(0,0)}}
+function regQuizRecomecar(){regQuizIndice=0;regQuizEscolha=null;regQuizAcertos=0;regQuizRespondidas=0;regModo='quiz';render();window.scrollTo(0,0)}
 function vRegQuiz(){
-  if(regModo==='quizfim')return '<div class="reg-voltar"><button type="button" onclick="regAbrirModo(\'indice\')">← Regrinhas</button><span>Prática concluída</span></div><div class="card center"><h2>🌸 Você terminou!</h2><p style="font-size:28px"><b>'+regQuizAcertos+' / '+REG_QUIZ.length+'</b></p><p class="mu">'+(regQuizAcertos===REG_QUIZ.length?'Perfeito! Você acertou todas.':regQuizAcertos>=4?'Muito bem! Revise as explicações das questões que errou.':'Bom começo! Volte às regras e tente mais uma vez.')+'</p><button type="button" onclick="regQuizRecomecar()">↻ Fazer novamente</button></div>';
-  var q=REG_QUIZ[regQuizIndice],h='<div class="reg-voltar"><button type="button" onclick="regAbrirModo(\'indice\')">← Regrinhas</button><span>Exercícios · '+(regQuizIndice+1)+' de '+REG_QUIZ.length+'</span></div>';
-  h+='<div class="card"><h2>✍️ Praticar gramática</h2><div class="progress"><i style="width:'+Math.round((regQuizIndice+(regQuizEscolha!==null?1:0))/REG_QUIZ.length*100)+'%"></i></div><h3 style="margin-top:16px">'+esc(q.q)+'</h3>';
-  h+=q.o.map(function(op,i){var cls='reg-linha';if(regQuizEscolha!==null&&i===q.a)cls+='';return '<button type="button" class="'+cls+'" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:'+(regQuizEscolha===null?'transparent':i===q.a?'#e7f0ec':i===regQuizEscolha?'#fff0e9':'transparent')+'" '+(regQuizEscolha!==null?'disabled':'')+' onclick="regQuizResponder('+i+')"><span class="reg-tit">'+esc(op)+'</span>'+(regQuizEscolha!==null&&i===q.a?' ✓':regQuizEscolha===i?' ✕':'')+'</button>'}).join('');
-  if(regQuizEscolha!==null){h+='<div class="reg-formula">'+(regQuizEscolha===q.a?'✅ Correto!':'💡 Vamos corrigir:')+' '+esc(q.e)+'</div><button type="button" onclick="regQuizProxima()">'+(regQuizIndice===REG_QUIZ.length-1?'Ver resultado':'Próxima questão →')+'</button>'}
-  h+='</div>';return h;
+  if(regModo==='quizfim')return '<div class="reg-voltar"><button type="button" onclick="regVoltarQuiz()">← Voltar</button><span>Prática concluída</span></div><div class="card center"><h2>🌸 Você terminou!</h2><p style="font-size:28px"><b>'+regQuizAcertos+' / '+regQuizAtual.length+'</b></p><p class="mu">Os erros ficam no caderno para você revisar.</p><div class="row"><button type="button" onclick="regVoltarQuiz()">Voltar às regras</button><button class="ghost" onclick="regQuizRecomecar()">↻ Praticar de novo</button></div></div>';
+  var q=regQuizAtual[regQuizIndice];if(!q)return '<div class="card"><p>Não há questões disponíveis.</p><button onclick="regVoltarQuiz()">Voltar</button></div>';
+  var h='<div class="reg-voltar"><button type="button" onclick="regVoltarQuiz()">← Voltar</button><span>'+esc(regQuizTitulo)+' · '+(regQuizIndice+1)+' de '+regQuizAtual.length+'</span></div>';
+  h+='<div class="card"><h2>✍️ Praticar</h2><div class="progress"><i style="width:'+Math.round((regQuizIndice+(regQuizEscolha!==null?1:0))/regQuizAtual.length*100)+'%"></i></div><h3>'+esc(q.q)+'</h3>';
+  h+=q.o.map(function(op,i){return '<button type="button" class="reg-linha" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:'+(regQuizEscolha===null?'transparent':i===q.a?'#e7f0ec':i===regQuizEscolha?'#fff0e9':'transparent')+'" '+(regQuizEscolha!==null?'disabled':'')+' onclick="regQuizResponder('+i+')"><span class="reg-tit">'+esc(op)+'</span>'+(regQuizEscolha!==null&&i===q.a?' ✓':regQuizEscolha===i?' ✕':'')+'</button>'}).join('');
+  if(regQuizEscolha!==null)h+='<div class="reg-formula">'+(regQuizEscolha===q.a?'✅ Correto!':'💡 Vamos corrigir:')+' '+esc(q.e)+'</div><button type="button" onclick="regQuizProxima()">'+(regQuizIndice===regQuizAtual.length-1?'Ver resultado':'Próxima questão →')+'</button>';
+  return h+'</div>';
 }
+function regAbrirExtra(modo){regModo=modo;regAberta=null;render();window.scrollTo(0,0)}
+function regExtraVoltar(){regModo='indice';regAberta=null;render();window.scrollTo(0,0)}
+function vRegErros(){var es=regErrosAtivos(),de=(S.ditadoEvents||[]).filter(function(e){return e.resultado==='errou'}).slice(-8).reverse(),wr=Object.entries((S.escrita||{}).porChar||{}).filter(function(x){return x[1].ultima<7}).slice(0,12);
+ var h='<div class="reg-voltar"><button onclick="regExtraVoltar()">← Regrinhas</button><span>Caderno de erros</span></div><div class="card"><h2>📓 Gramática</h2><p class="mu">'+es.length+' questões para rever</p>'+(es.length?'<button onclick="regReverErros()">Praticar os erros</button>':'<p>Nenhum erro de gramática pendente.</p>');es.forEach(function(e){h+='<div class="reg-ex"><b>'+esc(e.q.q)+'</b><p>Sua resposta: '+esc(e.q.o[e.escolha]||'')+'</p><p>Correta: '+esc(e.q.o[e.q.a])+'</p><p class="mu">'+esc(e.q.e)+'</p></div>'});h+='</div><div class="card"><h2>🎧 Ditados recentes</h2>'+(de.length?de.map(function(e){return '<div class="reg-ex">'+esc(e.zh)+' <button class="ghost" onclick="speak(\''+esc(e.zh)+'\')">Ouvir</button></div>'}).join(''):'<p class="mu">Nenhum erro registrado.</p>')+'<button class="s" onclick="go(\'estudos\')">Treinar ditados</button></div><div class="card"><h2>✍️ Escrita para revisar</h2>'+(wr.length?wr.map(function(x){return '<div class="reg-ex"><span class="hanzi">'+esc(x[0])+'</span> · última nota '+esc(x[1].ultima)+'</div>'}).join(''):'<p class="mu">Nenhum caractere com nota recente abaixo de 7.</p>')+'<button class="ghost" onclick="go(\'treino\')">Treino de caracteres</button></div><div class="card"><h2>📖 Vocabulário</h2><button class="ghost" onclick="go(\'dificeis\')">Rever palavras difíceis</button></div>';return h}
+var REG_DIALOGOS=[
+ {titulo:'Apresentação',linhas:[['A','nǐ hǎo, nǐ jiào shénme míngzi?','你好，你叫什么名字？','Olá, como você se chama?'],['B','wǒ jiào Fānghuá, nǐ ne?','我叫芳华，你呢？','Eu me chamo Fanghua, e você?'],['A','hěn gāoxìng rènshi nǐ','很高兴认识你。','Prazer em conhecer você.']]},
+ {titulo:'No trabalho',linhas:[['A','nǐ jīntiān máng bu máng?','你今天忙不忙？','Você está ocupada hoje?'],['B','wǒ yǒudiǎnr máng','我有点儿忙。','Estou um pouco ocupada.'],['A','nǐ jǐ diǎn xiàbān?','你几点下班？','A que horas você sai do trabalho?'],['B','wǒ wǔ diǎn xiàbān','我五点下班。','Saio às cinco.']]},
+ {titulo:'Na loja',linhas:[['A','zhè ge duōshao qián?','这个多少钱？','Quanto custa isto?'],['B','sānshí kuài','三十块。','Trinta yuans.'],['A','kěyǐ piányi yìdiǎnr ma?','可以便宜一点儿吗？','Pode fazer um pouco mais barato?']]},
+ {titulo:'No hospital',linhas:[['A','nǐ nǎlǐ bù shūfu?','你哪里不舒服？','Onde você está se sentindo mal?'],['B','wǒ de dùzi téng','我的肚子疼。','Estou com dor de barriga.'],['A','qǐng zài zhèlǐ děng yíxià','请在这里等一下。','Por favor, espere um pouco aqui.']]},
+ {titulo:'Viagem',linhas:[['A','qǐngwèn, dìtiězhàn zài nǎlǐ?','请问，地铁站在哪里？','Com licença, onde fica a estação de metrô?'],['B','yìzhí zǒu, ránhòu yòu zhuǎn','一直走，然后右转。','Siga em frente e depois vire à direita.'],['A','xièxie','谢谢！','Obrigada!']]}
+];
+var regDialogoIdx=0,regDialogoLinha=0,regLabIdx=0,regLabFonte='dialogo',regLabEx=null;
+function regMudarDialogo(i){regDialogoIdx=i;regDialogoLinha=0;render()}
+function regMudarLinha(d){var n=REG_DIALOGOS[regDialogoIdx].linhas.length;regDialogoLinha=(regDialogoLinha+d+n)%n;render()}
+function regLabFrase(e){return '<div class="card"><div class="hanzi" style="font-size:27px;line-height:1.6">'+esc(e[1])+'</div>'+(regImersao?'':'<p class="pinyin">'+tonePinyin(e[0])+'</p><p>'+esc(e[2])+'</p>')+'<div class="row"><button class="s" onclick="speak(\''+esc(e[1])+'\',true)">🐢 Modelo devagar</button><button class="ghost" onclick="speak(\''+esc(e[1])+'\')">🔊 Modelo</button></div>'+recControls(e[1])+(recGravacoes[e[1]]?'<button class="ghost" onclick="regExportarVoz()">⬇️ Baixar minha gravação</button>':'')+'<p class="mu">Compare os sons e tons com a gravação. A voz fica apenas neste aparelho até você escolher exportá-la; não há nota automática.</p></div>'}
+function regExportarVoz(){var e=regModo==='dialogo'?REG_DIALOGOS[regDialogoIdx].linhas[regDialogoLinha].slice(1):regLabFrases()[regLabIdx];if(!e)return;var g=recGravacoes[e[1]];if(!g||!g.url)return;var a=document.createElement('a');a.href=g.url;a.download='mandarim-'+Date.now()+((g.tipo||'').indexOf('mp4')>=0?'.m4a':(g.tipo||'').indexOf('ogg')>=0?'.ogg':'.webm');document.body.appendChild(a);a.click();a.remove()}
+function regLabFrases(){if(regLabEx)return regLabEx;return REG_DIALOGOS.reduce(function(a,d){return a.concat(d.linhas.map(function(x){return x.slice(1)}))},[])}
+function regLabRegra(id){regLabIdx=0;regLabEx=regTodasExemplos(regPorId(id));regAbrirExtra('lab')}
+function regLabInicio(){regLabIdx=0;regLabEx=null;regAbrirExtra('lab')}
+function regLabMover(d){var n=regLabFrases().length;if(n)regLabIdx=(regLabIdx+d+n)%n;render()}
+function vRegLab(){var ex=regLabFrases(),e=ex[regLabIdx];return '<div class="reg-voltar"><button onclick="regExtraVoltar()">← Regrinhas</button><span>Laboratório de pronúncia</span></div><div class="card"><h2>🎙️ Ouvir, gravar e comparar</h2><button class="ghost" onclick="regAlternarImersao()">'+(regImersao?'Mostrar pinyin e tradução':'Ocultar pinyin e tradução')+'</button><div class="row"><button class="ghost" onclick="regLabMover(-1)">← Anterior</button><span>'+ (regLabIdx+1)+' / '+ex.length+'</span><button class="ghost" onclick="regLabMover(1)">Próxima →</button></div></div>'+(e?regLabFrase(e):'')}
+function vRegDialogo(){var d=REG_DIALOGOS[regDialogoIdx],l=d.linhas[regDialogoLinha];return '<div class="reg-voltar"><button onclick="regExtraVoltar()">← Regrinhas</button><span>Conversação</span></div><div class="card"><h2>💬 Diálogos</h2><select onchange="regMudarDialogo(+this.value)">'+REG_DIALOGOS.map(function(x,i){return '<option value="'+i+'"'+(i===regDialogoIdx?' selected':'')+'>'+esc(x.titulo)+'</option>'}).join('')+'</select><p class="mu">Pratique os papéis A e B. Ouça a fala e grave sua resposta.</p><button class="ghost" onclick="regAlternarImersao()">'+(regImersao?'Mostrar pinyin e tradução':'Ocultar pinyin e tradução')+'</button><div class="row"><button class="ghost" onclick="regMudarLinha(-1)">← Anterior</button><b>Fala '+l[0]+' · '+(regDialogoLinha+1)+'/'+d.linhas.length+'</b><button class="ghost" onclick="regMudarLinha(1)">Próxima →</button></div></div>'+regLabFrase(l.slice(1))}
+
 function vRegrinhas(){
   if(regModo==='quiz'||regModo==='quizfim')return vRegQuiz();
+  if(regModo==='erros')return vRegErros();if(regModo==='lab')return vRegLab();if(regModo==='dialogo')return vRegDialogo();
   var aberta=regAberta?regPorId(regAberta):null;
   if(aberta){
     var i=REGRINHAS.indexOf(aberta),ant=REGRINHAS[i-1],prox=REGRINHAS[i+1];
@@ -3146,6 +3194,8 @@ function vRegrinhas(){
     +'<span>'+esc(regGrupoDe(aberta[0]))+' · '+(i+1)+' de '+REGRINHAS.length+'</span></div>';
     h+='<div class="card" id="reg-'+aberta[0]+'"><h2>'+esc(aberta[1])+'</h2>';
     if(aberta[2])h+='<p class="mu">'+esc(aberta[2])+'</p>';
+    var p=regPref(aberta[0]),id=aberta[0];
+    h+='<div class="row"><button class="ghost" onclick="regSalvarPref(\''+id+'\',null,'+(!p.fav)+')">'+(p.fav?'⭐ Favorita':'☆ Favoritar')+'</button><button class="ghost" onclick="regAlternarImersao()">'+(regImersao?'Mostrar tradução e pinyin':'Modo imersão')+'</button></div><label class="mu">Progresso desta regra</label><select onchange="regSalvarPref(\''+id+'\',this.value,null)">'+[['novo','Nova'],['estudo','Em estudo'],['aprendida','Aprendida'],['revisar','Preciso revisar']].map(function(v){return '<option value="'+v[0]+'"'+(p.nivel===v[0]?' selected':'')+'>'+v[1]+'</option>'}).join('')+'</select><div class="row"><button onclick="regIniciarQuestoes(\''+id+'\')">✍️ Praticar esta regra</button><button class="ghost" onclick="regLabRegra(\''+id+'\')">🎙️ Pronúncia dos exemplos</button></div>';
     h+=aberta[3].map(function(r){
       var x='<h3>'+esc(r[0])+'</h3>';
       if(r[3])x+='<div class="reg-formula">'+esc(r[3])+'</div>';
@@ -3156,18 +3206,19 @@ function vRegrinhas(){
     h+='</div><div class="reg-nav">'+(ant?'<button type="button" onclick="regVizinha(-1)">← Anterior<small>'+esc(ant[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+(prox?'<button type="button" onclick="regVizinha(1)">Próxima →<small>'+esc(prox[1])+'</small></button>':'<span class="reg-nav-vazio"></span>')+'</div>';return h;
   }
   var h='<div class="card"><h2>📏 Regrinhas</h2><p class="mu">Uma biblioteca para aprender gramática em etapas, consultar dúvidas e praticar. Os níveis são uma trilha didática aproximada: alguns assuntos aparecem em mais de um nível conforme o material e o programa de estudo.</p>';
-  h+='<div class="reg-nav"><button type="button" onclick="regComecarAprender()">📚 Aprender<small>abrir o nível básico</small></button><button type="button" onclick="regAbrirModo(\'quiz\')">✍️ Praticar<small>exercícios com explicação</small></button></div>';
+  var aprendidas=REGRINHAS.filter(function(r){return regPref(r[0]).nivel==='aprendida'}).length;
+  h+='<p class="mu">'+aprendidas+' de '+REGRINHAS.length+' regras aprendidas</p><div class="progress"><i style="width:'+Math.round(aprendidas/REGRINHAS.length*100)+'%"></i></div><div class="reg-nav"><button type="button" onclick="regIniciarQuestoes(null)">✍️ Praticar<small>exercícios gerais</small></button><button type="button" onclick="regAbrirExtra(\'erros\')">📓 Erros<small>'+regErrosAtivos().length+' questões para rever</small></button></div><div class="reg-nav"><button type="button" onclick="regAbrirExtra(\'dialogo\')">💬 Conversação</button><button type="button" onclick="regLabInicio()">🎙️ Pronúncia</button></div><button class="ghost" onclick="regFiltroFavoritos=!regFiltroFavoritos;render()">'+(regFiltroFavoritos?'⭐ Mostrar todas':'☆ Somente favoritas')+'</button>';
   h+='<label for="regBusca" class="mu" style="display:block;margin:8px 0 5px">🔎 Encontrar uma regra</label><div class="row"><input id="regBusca" type="search" value="'+esc(regFiltro)+'" placeholder="Ex.: 不, perguntas, tons..." style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\'){regFiltro=this.value;render()}"/><button type="button" class="ghost" onclick="regFiltro=document.getElementById(\'regBusca\').value;render()">Buscar</button></div>';
   var filtro=(regFiltro||'').toLowerCase().trim(),total=0;
   REGRINHAS_GRUPOS.forEach(function(g,i){
-    var itens=g[1].map(regPorId).filter(function(r){return r&&(!filtro||(r[1]+' '+r[2]+' '+r[3].map(function(x){return x[0]+' '+x[1]+' '+JSON.stringify(x[2])}).join(' ')).toLowerCase().indexOf(filtro)>=0)});
+    var itens=g[1].map(regPorId).filter(function(r){return r&&(!regFiltroFavoritos||regPref(r[0]).fav)&&(!filtro||(r[1]+' '+r[2]+' '+r[3].map(function(x){return x[0]+' '+x[1]+' '+JSON.stringify(x[2])}).join(' ')).toLowerCase().indexOf(filtro)>=0)});
     if(!itens.length)return;total+=itens.length;
-    var aberto=!!filtro||!!regNiveisAbertos[i];
-    h+='<section class="reg-nivel"><button type="button" class="reg-nivel-titulo" id="reg-nivel-botao-'+i+'" aria-controls="reg-nivel-painel-'+i+'" aria-expanded="'+aberto+'" onclick="regAlternarNivel('+i+')"><span class="reg-nivel-nome">'+esc(g[0])+'</span><span class="reg-nivel-total">'+itens.length+(itens.length===1?' regra':' regras')+'</span><span class="reg-nivel-seta" aria-hidden="true">⌄</span></button><div class="reg-nivel-conteudo" id="reg-nivel-painel-'+i+'"'+(aberto?'':' hidden')+'>';
-    h+=itens.map(function(r){return '<button type="button" class="reg-linha" onclick="abrirRegrinha(\''+r[0]+'\')"><span class="reg-tit">'+esc(r[1])+'</span><span class="reg-chev">›</span></button>'}).join('');
+    var aberto=!!filtro||regFiltroFavoritos||!!regNiveisAbertos[i];
+    h+='<section class="reg-nivel"><button type="button" class="reg-nivel-titulo" id="reg-nivel-botao-'+i+'" aria-controls="reg-nivel-painel-'+i+'" aria-expanded="'+aberto+'" onclick="regAlternarNivel('+i+')"><span class="reg-nivel-nome">'+esc(g[0].replace(/^Aprender · /,''))+'</span><span class="reg-nivel-total">'+itens.length+(itens.length===1?' regra':' regras')+'</span><span class="reg-nivel-seta" aria-hidden="true">⌄</span></button><div class="reg-nivel-conteudo" id="reg-nivel-painel-'+i+'"'+(aberto?'':' hidden')+'>';
+    h+=itens.map(function(r){return '<button type="button" class="reg-linha" onclick="abrirRegrinha(\''+r[0]+'\')"><span class="reg-tit">'+esc(r[1])+' <small class="mu" style="display:block">'+regRotulo(regPref(r[0]))+(regPref(r[0]).fav?' · ⭐':'')+'</small></span><span class="reg-chev">›</span></button>'}).join('');
     h+='</div></section>';
   });
-  if(filtro&&!total)h+='<p class="mu">Nenhuma regra encontrada. Tente outra palavra ou parte do caractere.</p>';
+  if((filtro||regFiltroFavoritos)&&!total)h+='<p class="mu">Nenhuma regra encontrada. Tente outra palavra ou altere o filtro.</p>';
   h+='</div><div class="card"><p class="mu">🌸 Dica: aprenda uma regra por vez. Leia a explicação, ouça os exemplos e depois faça os exercícios. A trilha HSK é uma orientação de progressão, não uma lista oficial de correspondência rígida.</p></div>';return h;
 }
 function speakDica(i,slow){
@@ -3175,33 +3226,32 @@ function speakDica(i,slow){
   var uniq=[];segs.forEach(function(s){if(uniq[uniq.length-1]!==s)uniq.push(s)});
   speakAll(uniq,slow);
 }
+var dicaAberta=null,dicaBusca='';
+function dicaAbrirIndividual(tipo,i){dicaAberta={tipo:tipo,i:i};render();window.scrollTo(0,0)}
+function dicaVoltarIndice(){dicaAberta=null;dicaEditandoId=null;dicaFixaEditandoId=null;notaEditandoId=null;render();window.scrollTo(0,0)}
 function vDicas(){
-  S.dicasMinhas=S.dicasMinhas||[];dicaFixaMapa();
-  migrarAnotacoesParaDicas(S); /* 4.26: anotação mora aqui */
-  S.notes=Array.isArray(S.notes)?S.notes:[];
+  S.dicasMinhas=S.dicasMinhas||[];dicaFixaMapa();migrarAnotacoesParaDicas(S);S.notes=Array.isArray(S.notes)?S.notes:[];
   var fixasVisiveis=DICAS.map(function(d,i){return {d:d,i:i}}).filter(function(x){return !dicaFixaApagada(x.d)});
   var fixasApagadas=DICAS.map(function(d,i){return {d:d,i:i}}).filter(function(x){return dicaFixaApagada(x.d)});
   setTimeout(dicaAudioCarregarPlayers,0);
-  var h=''
-  +'<div class="card"><h2>💡 Dicas guardadas</h2><p class="mu">Seu cantinho das dicas e anotações que você for pegando — tudo num lugar só, com áudio pra ouvir quando quiser rever. Você mesma pode guardar outras aqui embaixo, quantas vezes quiser — e é só pedir pra Muse guardar as próximas também.</p></div>'
-  +'<div class="card indice"><h2>📑 Índice das dicas</h2><p class="mu">Toque num título pra pular direto pra dica.</p>'
-  +S.dicasMinhas.map(function(d,i){return '<button class="ghost" onclick="document.getElementById(\'dica-minha-'+i+'\').scrollIntoView({behavior:\'smooth\'})">✍️ '+esc(d.titulo)+'</button>'}).join('')
-  +S.notes.map(function(n,i){return '<button class="ghost" onclick="document.getElementById(\'nota-dica-'+i+'\').scrollIntoView({behavior:\'smooth\'})">📝 '+esc(notaTitulo(n))+'</button>'}).join('')
-  +fixasVisiveis.map(function(x){return '<button class="ghost" onclick="document.getElementById(\'dica-fixa-'+x.i+'\').scrollIntoView({behavior:\'smooth\'})">💡 '+esc(dicaFixaTitulo(x.d))+'</button>'}).join('')
-  +'</div>'
-  +'<div class="card"><h2>💬 Perguntar pra Muse</h2><p class="mu">Bateu uma dúvida no meio do estudo? Escreva aqui e toque no botão: sua pergunta é copiada e a Muse abre pra você colar e enviar, sem perder o fio.</p><textarea id="duvidaMuse" rows="3" placeholder="Ex.: como falo “plantão da noite” em chinês?"></textarea><button onclick="perguntarMuse()">💬 Copiar e abrir a Muse</button></div>'
-  +'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button type="button" class="anexar" onclick="document.getElementById(\'dicaAudioArquivo\').click()">🎧 Anexar áudio</button><input type="file" id="dicaAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioDica(this)"><div class="anexado" id="dicaAudioAnexado" style="display:none"></div><div class="aviso-audio" id="dicaAudioAviso" style="display:none"></div><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">O áudio fica guardado junto da dica, neste aparelho, e funciona sem internet. Quando você entrar na sua conta com internet, ele sincroniza com o outro app, igual ao resto — sem precisar guardar nos dois. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>'
-  +S.dicasMinhas.map(cartaoDicaMinha).join('');
-  h+=S.notes.map(cartaoNotaDica).join(''); /* 4.26: anotações, editáveis aqui */
-  h+=fixasVisiveis.map(function(x){return cartaoDicaFixa(x.d,x.i)}).join('');
-  if(fixasApagadas.length){
-    h+='<div class="card"><h2>🗑️ Dicas apagadas por você</h2><p class="mu">Estas saíram da lista e não voltam sozinhas na sincronização. Se mudar de ideia, restaure a que quiser. 🌸</p>'
-    +fixasApagadas.map(function(x){
-      return '<div class="row"><span style="flex:1">'+esc(x.d.titulo)+'</span>'
-      +'<button type="button" class="ghost" onclick="restaurarDicaFixaApagada('+x.i+')">↩️ Restaurar</button></div>';
-    }).join('')
-    +'</div>';
+  if(dicaAberta){var a=dicaAberta,conteudo='';
+    if(a.tipo==='minha'&&S.dicasMinhas[a.i])conteudo=cartaoDicaMinha(S.dicasMinhas[a.i],a.i);
+    if(a.tipo==='nota'&&S.notes[a.i])conteudo=cartaoNotaDica(S.notes[a.i],a.i);
+    if(a.tipo==='fixa'&&DICAS[a.i]&&!dicaFixaApagada(DICAS[a.i]))conteudo=cartaoDicaFixa(DICAS[a.i],a.i);
+    if(conteudo)return '<div class="reg-voltar"><button type="button" onclick="dicaVoltarIndice()">← Dicas</button><span>Minha biblioteca</span></div>'+conteudo;
+    dicaAberta=null;
   }
+  function linha(tipo,i,t){if(dicaBusca&&strip(t).indexOf(strip(dicaBusca))<0)return '';return '<button type="button" class="reg-linha" onclick="dicaAbrirIndividual(\''+tipo+'\','+i+')"><span class="reg-tit">'+esc(t)+'</span><span class="reg-chev">›</span></button>'}
+  var h='<div class="card"><h2>💡 Dicas guardadas</h2><p class="mu">Toque em uma dica para ler, ouvir ou editar. As demais ficam recolhidas.</p><label class="mu" for="dicaBusca">Buscar por título</label><div class="row"><input id="dicaBusca" type="search" value="'+esc(dicaBusca)+'" placeholder="Ex.: tons, pinyin..." onkeydown="if(event.key===\'Enter\'){dicaBusca=this.value;render()}" style="flex:1;min-width:0"><button class="ghost" onclick="dicaBusca=document.getElementById(\'dicaBusca\').value;render()">Buscar</button></div>';
+  var minas=S.dicasMinhas.map(function(d,i){return linha('minha',i,d.titulo||'Minha dica')}).join('');
+  var notas=S.notes.map(function(n,i){return linha('nota',i,notaTitulo(n))}).join('');
+  var fixas=fixasVisiveis.map(function(x){return linha('fixa',x.i,dicaFixaTitulo(x.d))}).join('');
+  if(minas)h+='<p class="reg-grupo">Minhas dicas</p>'+minas;
+  if(notas)h+='<p class="reg-grupo">Anotações</p>'+notas;
+  if(fixas)h+='<p class="reg-grupo">Dicas de estudo</p>'+fixas;
+  if(!minas&&!notas&&!fixas)h+='<p class="mu">Nenhuma dica encontrada.</p>';
+  h+='</div>'+'<div class="card"><h2>✍️ Guardar uma dica minha</h2><input id="dicaTitulo" placeholder="Título da dica (ex.: som do an)"><textarea id="dicaTexto" rows="4" placeholder="Escreva a dica do seu jeitinho..."></textarea><button type="button" class="anexar" onclick="document.getElementById(\'dicaAudioArquivo\').click()">🎧 Anexar áudio</button><input type="file" id="dicaAudioArquivo" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm" hidden onchange="anexarAudioDica(this)"><div class="anexado" id="dicaAudioAnexado" style="display:none"></div><div class="aviso-audio" id="dicaAudioAviso" style="display:none"></div><button onclick="addDicaMinha()">💡 Guardar esta dica</button><p class="mu">O áudio fica guardado junto da dica, neste aparelho, e funciona sem internet. Quando você entrar na sua conta com internet, ele sincroniza com o outro app, igual ao resto — sem precisar guardar nos dois. Áudio de até 3 MB (mais ou menos 2 minutos de gravação).</p></div>';
+  if(fixasApagadas.length){h+='<details class="card"><summary>🗑️ Dicas apagadas por você</summary>'+fixasApagadas.map(function(x){return '<div class="row"><span style="flex:1">'+esc(x.d.titulo)+'</span><button type="button" class="ghost" onclick="restaurarDicaFixaApagada('+x.i+')">↩️ Restaurar</button></div>'}).join('')+'</details>'}
   return h;
 }
 
@@ -3263,7 +3313,7 @@ function apagarCustom(i){
 function apagarNota(i){
   var n=S.notes[i];if(!n)return;
   if(!confirm('Apagar esta dica guardada?'))return;
-  S.notes.splice(i,1);
+  S.notes.splice(i,1);dicaAberta=null;
   var restantes=n.id?0:S.notes.filter(function(x){return !x.id&&chaveNota(x)===chaveNota(n)}).length;
   registrarTombstoneLista(n,'notesApagadas',chaveNota,restantes);
   notaEditandoId=null;notaAudioEditEscolhido=null;notaAudioEditRemover=false;
@@ -4661,7 +4711,7 @@ function recGravar(key){
       var blob=new Blob(atual.chunks,{type:recorder.mimeType||mime||'audio/webm'});
       if(!blob.size){recMsg[key]='A gravação ficou vazia. Tente de novo, falando pertinho do celular.';recRender();return}
       if(recGravacoes[key]&&recGravacoes[key].url)URL.revokeObjectURL(recGravacoes[key].url);
-      recGravacoes[key]={url:URL.createObjectURL(blob)};
+      recGravacoes[key]={url:URL.createObjectURL(blob),tipo:blob.type};
       recMsg[key]='Gravado! Ouça sua voz e compare com o modelo. 🌸';
       recSalvarLocal(key,blob);
       recRender();
@@ -4722,7 +4772,7 @@ function recCarregarLocal(){
     tx.oncomplete=function(){
       var chaves=reqChaves.result||[],vals=reqVals.result||[],mudou=false;
       chaves.forEach(function(k,i){
-        if(vals[i]&&!recGravacoes[k]){recGravacoes[k]={url:URL.createObjectURL(vals[i])};mudou=true}
+        if(vals[i]&&!recGravacoes[k]){recGravacoes[k]={url:URL.createObjectURL(vals[i]),tipo:vals[i].type};mudou=true}
       });
       if(mudou)recRender();
     };
