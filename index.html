@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.40">
+<meta name="app-version" content="4.41">
 <meta name="theme-color" content="#f8f5ee">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -566,6 +566,8 @@ function unirValores(a,b,caminho){
     var rb=typeof b.restantes==='number'?b.restantes:0;
     return unirClonar(ra<=rb?a:b);
   }
+  /* Sessões complementares são imutáveis: nunca combine pontuação de registros conflitantes. */
+  if(caminho==='chatgptSessoes[]'&&unirEhObj(a)&&unirEhObj(b))return unirClonar(JSON.stringify(a)<=JSON.stringify(b)?a:b);
   if(Array.isArray(a)&&Array.isArray(b))return unirArrays(a,b,caminho);
   if(unirEhObj(a)&&unirEhObj(b)){
     var out={},k;
@@ -5917,6 +5919,59 @@ window.cursoToolToggle=function(id,b){openTools[id]=!!b};
 window.cursoTarget=function(k){if(k==='review')go('srs');else if(k==='lesson'){var l=nextLesson();courseOpen(l.id,'resume')}else if(k==='listen')cursoStudyJump(planMins()===30?'ditadoCard':'shadowCard');else if(k==='tones')go('tons');else if(k==='paper'){var l=nextLesson();courseOpen(l.id,'paper')}else if(k==='dialogue'){go('regrinhas');regAbrirExtra('dialogo')}};
 window.cursoRegErros=function(){go('regrinhas');regAbrirExtra('erros')};
 function development(){var last={};evs().filter(function(e){return e.kind==='answer'}).sort(function(a,b){return a.ts-b.ts||String(a.id).localeCompare(String(b.id))}).forEach(function(e){last[e.qid]=e});var arr=Object.values(last),kinds=[['vocab','Vocabulário'],['leitura','Leitura de caracteres'],['gramatica','Gramática'],['escuta','Compreensão auditiva']];var h=kinds.map(function(k){var a=arr.filter(function(e){return e.skill===k[0]}),ok=a.filter(function(e){return e.ok}).length;return '<div class="curso-dev"><div class="row"><span style="flex:1">'+k[1]+'</span><span class="mu">'+(a.length?ok+'/'+a.length+' corretas':'Sem exercícios ainda')+'</span></div>'+(a.length?'<div class="progress"><i style="width:'+Math.round(100*ok/a.length)+'%"></i></div>':'')+'</div>'}).join('');var p=lessons().filter(function(l){return flag('paper',l.id)}).length,o=lessons().filter(function(l){return flag('oral',l.id)}).length;return h+'<p class="mu">Escrita no papel: '+p+' aulas praticadas · Fala: '+o+' aulas praticadas (marcação pessoal, sem nota automática).</p>'}
+/* ChatGPT bridge: opt-in, offline capable; never exports tokens, notes or recordings. */
+function mcChatParse(raw, validIds, today){
+  if(typeof raw!=='string'||raw.length>4096)throw Error('Resultado muito grande.');
+  var x=JSON.parse(raw),keys=['schema','id','date','lessonId','skills','correct','total','minutes'];
+  if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==keys.length||!keys.every(function(k){return Object.prototype.hasOwnProperty.call(x,k)}))throw Error('Formato de resultado inválido.');
+  if(x.schema!=='meu-chines-chat-result-v1'||typeof x.id!=='string'||!/^chat-[A-Za-z0-9_-]{8,80}$/.test(x.id))throw Error('Identificador inválido.');
+  if(typeof x.date!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date+'T00:00:00Z'))||new Date(x.date+'T00:00:00Z').toISOString().slice(0,10)!==x.date||x.date>today)throw Error('Data inválida ou futura.');
+  if(typeof x.lessonId!=='string'||validIds.indexOf(x.lessonId)===-1)throw Error('Aula inexistente.');
+  var skills=['gramatica','vocabulario','leitura','escrita','escuta','conversacao','tons'];
+  if(!Array.isArray(x.skills)||!x.skills.length||x.skills.length>skills.length||new Set(x.skills).size!==x.skills.length||!x.skills.every(function(s){return skills.indexOf(s)!==-1}))throw Error('Habilidades inválidas.');
+  if(!Number.isInteger(x.total)||x.total<0||x.total>200||!Number.isInteger(x.correct)||x.correct<0||x.correct>x.total||!Number.isInteger(x.minutes)||x.minutes<1||x.minutes>180)throw Error('Pontuação ou duração inválida.');
+  return {id:x.id,date:x.date,lessonId:x.lessonId,skills:x.skills.slice(),correct:x.correct,total:x.total,minutes:x.minutes};
+}
+function mcChatAppend(state,record){
+  var list=state.chatgptSessoes;
+  if(list!=null&&!Array.isArray(list))throw Error('Histórico incompatível; faça backup e não sobrescreva.');
+  list=list||[];
+  var found=list.find(function(e){return e&&e.id===record.id});
+  if(found){if(JSON.stringify(found)!==JSON.stringify(record))throw Error('Identificador já usado com outro resultado.');return false}
+  state.chatgptSessoes=list.concat([record]);return true;
+}
+function mcChatContext(){
+  var ls=lessons(),n=nextLesson(),allDone=ls.every(function(l){return !!S.done[l.id]});
+  var valid=ls.map(function(l){return l.id}), recent=Array.isArray(S.chatgptSessoes)?S.chatgptSessoes.map(function(x){try{return mcChatParse(JSON.stringify({schema:'meu-chines-chat-result-v1',id:x.id,date:x.date,lessonId:x.lessonId,skills:x.skills,correct:x.correct,total:x.total,minutes:x.minutes}),valid,planHojeStr())}catch(e){return null}}).filter(Boolean).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,10):[];
+  var words=DATA.words||[],learning=words.filter(function(w){return S.wordStatus[w.zh]==='learning'}).slice(0,25);
+  return {schema:'meu-chines-chat-context-v1',date:planHojeStr(),course:ls.map(function(l){return {id:l.id,title:l.titulo,level:metas[l.id].nivel,completed:!!S.done[l.id]}}),focus:n?{id:n.id,title:n.titulo,level:metas[n.id].nivel,reviewOnly:allDone,words:n.palavras.map(function(w){return {pinyin:w[0],hanzi:w[1],meaning:w[2]}})}:null,practice:{minutes:planMins(),tasks:dayTasks(planMins()).map(function(t){return {key:t[0],label:t[1],minutes:t[2],completed:taskDone(t[0])}})},wordsLearning:learning.map(function(w){return {hanzi:w.zh,pinyin:w.pinyin,meaning:w.pt}}),knownByLevel:[1,2,3,4,5,6].map(function(k){return {level:k,known:conhecidasNivel(k),total:palavrasNivel(k).length}}),courseErrors:missed().slice(0,20).map(function(q){return {lessonId:q.lesson,skill:q.skill,prompt:q.prompt}}),chatSessions:recent.map(function(x){return {id:x.id,date:x.date,lessonId:x.lessonId,skills:x.skills,correct:x.correct,total:x.total,minutes:x.minutes}})};
+}
+window.mcChatExport=function(){
+  var data=mcChatContext(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='meu-chines-contexto.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1000);
+};
+window.mcChatImport=function(){
+  var el=document.getElementById('mcChatResult'),status=document.getElementById('mcChatStatus');
+  if(!el||!status)return;
+  try{
+    var ls=lessons(),rec=mcChatParse(el.value,ls.map(function(l){return l.id}),planHojeStr()),l=lesson(rec.lessonId);
+    if(!confirm('Registrar '+l.titulo+' — '+rec.date+' — '+rec.minutes+' min — '+(rec.total?rec.correct+'/'+rec.total+' corretas':'sem nota')+'? O resultado é complementar e não altera a conclusão da aula.'))return;
+    var before=S.chatgptSessoes;
+    if(!mcChatAppend(S,rec)){status.textContent='Este resultado já foi registrado.';return}
+    try{localStorage.setItem('meuChines',JSON.stringify(S))}catch(err){if(before===undefined)delete S.chatgptSessoes;else S.chatgptSessoes=before;status.textContent='Não foi possível confirmar o salvamento local. Exporte um backup e tente novamente.';return}
+    if(window.fbSave)window.fbSave(S);
+    el.value='';status.textContent='Resultado registrado neste aparelho. Se estiver conectada, o app tentará sincronizar com a nuvem.';var h=document.getElementById('mcChatHistory');if(h)h.innerHTML=mcChatHistory();
+  }catch(e){status.textContent=e instanceof SyntaxError?'Cole o JSON do resultado, sem formatação extra.':e.message}
+};
+function mcChatHistory(){
+  var a=Array.isArray(S.chatgptSessoes)?S.chatgptSessoes.filter(function(r){return r&&typeof r.id==='string'&&lesson(r.lessonId)}):[];
+  if(!a.length)return '<p class="mu">Nenhuma sessão complementar registrada.</p>';
+  return '<ul class="mc-history">'+a.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,10).map(function(r){return '<li><b>'+esc(lesson(r.lessonId).titulo)+'</b><small>'+esc(String(r.date))+' · '+esc(String(r.minutes))+' min · '+(r.total?esc(String(r.correct))+'/'+esc(String(r.total)):'sem nota')+'</small></li>'}).join('')+'</ul>';
+}
+window.mcChatPanel=function(){
+  return '<details class="curso-archive"><summary>Estudar com ChatGPT</summary><p class="mu">Envie apenas o contexto de estudos ao ChatGPT. O arquivo não inclui conta, senha, anotações ou gravações. Depois da aula, cole o resultado JSON e confirme. Não é uma conexão automática.</p><button type="button" class="s" onclick="mcChatExport()">Exportar contexto de estudos</button><label for="mcChatResult" class="mu">Resultado JSON recebido do ChatGPT</label><textarea id="mcChatResult" rows="4" maxlength="4096" placeholder="Cole aqui o resultado"></textarea><button type="button" class="ghost" onclick="mcChatImport()">Registrar sessão</button><p id="mcChatStatus" role="status" class="mu"></p><div id="mcChatHistory">'+mcChatHistory()+'</div></details>';
+};
+
 function dailyCard(){var n=planMins(),t=dayTasks(n),done=t.filter(function(x){return taskDone(x[0])}).length,bad=missed().length,weekly=newest(function(e){return e.kind==='assessment'&&e.scope==='weekly'&&e.week===weekKey()});var h='<div class="card curso-hero"><h2>🎯 Meu estudo de hoje</h2><p class="mu">Seu ritmo · '+done+' de '+t.length+' práticas</p><div class="curso-tabs">'+[10,15,30].map(function(v){return '<button type="button" class="'+(n===v?'selected':'ghost')+'" onclick="cursoDuracao('+v+')">'+v+' min</button>'}).join('')+'</div><div class="progress"><i style="width:'+Math.round(100*done/t.length)+'%"></i></div><div class="curso-task-list">'+t.map(function(x){return '<div class="curso-task"><label><input type="checkbox" '+(taskDone(x[0])?'checked':'')+' onchange="cursoTask(\''+x[0]+'\',this.checked)"><span><b>'+esc(x[1])+'</b><small>'+x[2]+' min</small></span></label>'+button('Abrir',"cursoTarget('"+x[0]+"')",'ghost')+'</div>'}).join('')+'</div></div>';
  h+='<div class="card"><details class="curso-archive" open><summary>📓 Revisão direcionada <span class="mu">'+bad+' erros das aulas</span></summary>'+(bad?button('Revisar erros das aulas',"cursoBegin('errors',null)"):'<p class="mu">Os erros dos seus exercícios aparecem aqui.</p>')+button('Caderno de erros de gramática e ditado','cursoRegErros()','ghost')+'</details></div><div class="card"><h2>🏁 Desafio semanal</h2><p class="mu">'+(weekly?'Nesta semana: '+weekly.score+' de '+weekly.total+' corretas.':'Uma avaliação curta com as aulas já realizadas; se ainda não concluiu nenhuma, começa pelas primeiras.')+'</p>'+button(weekly?'Refazer desafio':'Iniciar desafio',"cursoBegin('weekly',null)")+'</div><details class="card curso-group"><summary>Meu desenvolvimento</summary><div class="curso-list">'+development()+'</div></details>';return h}
 vInicio=function(){var ls=lessons(),n=ls.filter(function(l){return S.done[l.id]}).length,l=nextLesson(),p=planMins(),tasks=dayTasks(p),done=tasks.filter(function(t){return taskDone(t[0])}).length;return '<section class="plano-topo curso-home"><div class="plano-cab"><div><h2 class="plano-titulo">Nǐ hǎo, Fānghuá!</h2><p class="plano-sub">Um dia de cada vez.</p></div><div class="plano-xue" aria-hidden="true">学</div></div></section><div class="card curso-hero"><h2>📚 Curso de mandarim</h2><p class="mu">'+n+' de '+ls.length+' aulas concluídas</p><div class="progress"><i style="width:'+Math.round(100*n/ls.length)+'%"></i></div><div class="curso-focus"><small>Continue sua jornada</small><b>'+esc(l.titulo)+'</b>'+button('Continuar aula →',"cursoOpen('"+l.id+"','resume')")+'</div></div><div class="card"><h2>🎯 Estudo de hoje</h2><p class="mu">'+p+' minutos · '+done+' de '+tasks.length+' práticas marcadas</p><div class="progress"><i style="width:'+Math.round(100*done/tasks.length)+'%"></i></div><div style="margin-top:12px">'+button('Abrir Estudos',"go('estudos')")+'</div></div>'+vPalavraDia()};
@@ -5973,7 +6028,7 @@ function fold434(title,body){return '<details class="card curso-group"><summary>
 function menu434(){var dest=estudo.includes(tab)?'estudos':biblioteca.includes(tab)?'mais':tab;document.querySelectorAll('#barraBaixo button').forEach(function(b){var a=b.getAttribute('data-barra')===dest;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var g=document.getElementById('mc-settings');if(g)g.setAttribute('aria-pressed',String(tab==='config'))}
 atualizarMenu=menu434;
 vMais=function(){return head434('Biblioteca','Materiais de consulta e conteúdo complementar.')+'<div class="card mc-link-list">'+link434('regrinhas','Regrinhas','Gramática, pronúncia e tons','文')+link434('dicas','Dicas e anotações','Sua biblioteca pessoal e áudios','记')+link434('mapa','Radicais e pecinhas','Componentes, histórias e quebra-cabeça','字')+link434('hanzi','Biblioteca de caracteres','8.105 caracteres e 214 radicais','漢')+link434('videos','Vídeos salvos','Seu acervo de vídeos','看')+link434('situacoes','Situações reais','Doramas, compras e ambiente de saúde','话')+'</div>'};
-function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div></div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.40. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
+function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.41. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
 function situacoes434(){return head434('Situações reais','Frases e áudios contextualizados.')+'<div class="card mc-link-list">'+link434('dorama','Doramas','Reconhecer frases em séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Lojas e ambiente hospitalar','用')+'</div>'}
 function reviewnav(){return back434('estudos','Estudos')+head434('Revisão','Uma área para rever o que você aprendeu.')+'<div class="curso-tabs mc-segment">'+[['srs','Agendadas'],['revisao','Cartões'],['dificeis','Palavras difíceis'],['erroscurso','Erros']].map(function(x){return '<button type="button" class="'+(tab===x[0]?'selected':'ghost')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'}
 function review434(){if(tab==='srs')return reviewnav()+vSrs();if(tab==='revisao')return reviewnav()+vRevisaoCartoes();if(tab==='erroscurso')return reviewnav()+mc434Erros();return reviewnav()+oldDificeis()+fold434('Prática das expressões difíceis','<div class="estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>')}
