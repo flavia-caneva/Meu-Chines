@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.38">
+<meta name="app-version" content="4.39">
 <meta name="theme-color" content="#f8f5ee">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3671,12 +3671,26 @@ function quebraTocar(i){
 function quebraTentarDeNovo(){quebraSel=[];quebraEstado='';render()}
 function quebraVerResposta(){if(!quebraContou&&quebraIdx>=0){quebraContou=true;mapaContar(QUEBRA[quebraIdx][0],false)}quebraEstado='resposta';render()}
 function quebraProxima(){quebraNova();render();window.scrollTo(0,0)}
+var foneticasScript=null;
+function foneticasHTML(){
+  if(window.FON)return FON.html();
+  if(!foneticasScript){
+    foneticasScript=new Promise(function(ok,fail){var s=document.createElement('script');s.src='familias-foneticas.js';s.onload=ok;s.onerror=function(){s.remove();fail()};document.head.appendChild(s)});
+    foneticasScript.then(function(){if(tab==='mapa'&&mapaModo==='foneticas')render()}).catch(function(){foneticasScript=null;var e=document.getElementById('fonLoader');if(e)e.innerHTML='<p>Não foi possível abrir as famílias fonéticas. Na primeira visita, confira a conexão.</p><button type="button" onclick="render()">Tentar novamente</button>'});
+  }
+  return '<div class="card" id="fonLoader"><p role="status">Abrindo famílias fonéticas…</p></div>';
+}
+function mapaAbasFoneticas(){
+  return '<div class="mapa-abas" style="flex-wrap:wrap"><button class="'+(mapaModo==='mapa'?'':'s')+'" onclick="mapaModoIr(\'mapa\')">🗺️ Mapa</button>'
+    +'<button class="'+(mapaModo==='quebra'?'':'s')+'" onclick="mapaModoIr(\'quebra\')">🧩 Quebra-cabeça</button>'
+    +'<button class="'+(mapaModo==='foneticas'?'':'s')+'" onclick="mapaModoIr(\'foneticas\')">Famílias fonéticas</button></div>';
+}
 function vMapa(){
+  if(mapaModo==='foneticas')return mapaAbasFoneticas()+foneticasHTML();
   var h='<div class="card"><h2>🧩 Mapa das pecinhas</h2>'
    +'<p class="mu">Muitos caracteres têm um componente de significado e outro de som. Outros vieram de desenhos, tiveram a forma alterada ou ganharam novos sentidos. <b>Macete visual não é o mesmo que origem histórica.</b> 🌸</p>'
    +'<p class="mu">🌿 <b>Rodízio desta semana:</b> '+familiasDaSemana().map(function(f){return esc(f.peca)+' '+esc(f.titulo)}).join(' · ')+'. Toda segunda as famílias em destaque trocam, e o quebra-cabeça traz de volta o que você já montou, espaçadinho — acertou, demora mais pra voltar; escapou, volta amanhã.</p></div>'
-   +'<div class="mapa-abas"><button class="'+(mapaModo==='mapa'?'':'s')+'" onclick="mapaModoIr(\'mapa\')">🗺️ Mapa</button>'
-   +'<button class="'+(mapaModo==='quebra'?'':'s')+'" onclick="mapaModoIr(\'quebra\')">🧩 Quebra-cabeça</button></div>';
+   +mapaAbasFoneticas();
   if(mapaModo==='quebra')return h+vQuebra();
   var fam=null;
   PECINHAS.forEach(function(f){if(f.id===mapaFam)fam=f});
@@ -5965,7 +5979,7 @@ function fold434(title,body){return '<details class="card curso-group"><summary>
 function menu434(){var dest=estudo.includes(tab)?'estudos':biblioteca.includes(tab)?'mais':tab;document.querySelectorAll('#barraBaixo button').forEach(function(b){var a=b.getAttribute('data-barra')===dest;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var g=document.getElementById('mc-settings');if(g)g.setAttribute('aria-pressed',String(tab==='config'))}
 atualizarMenu=menu434;
 vMais=function(){return head434('Biblioteca','Materiais de consulta e conteúdo complementar.')+'<div class="card mc-link-list">'+link434('regrinhas','Regrinhas','Gramática, pronúncia e tons','文')+link434('dicas','Dicas e anotações','Sua biblioteca pessoal e áudios','记')+link434('mapa','Radicais e pecinhas','Componentes, histórias e quebra-cabeça','字')+link434('hanzi','Biblioteca de caracteres','8.105 caracteres e 214 radicais','漢')+link434('videos','Vídeos salvos','Seu acervo de vídeos','看')+link434('situacoes','Situações reais','Doramas, compras e ambiente de saúde','话')+'</div>'};
-function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div></div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.38. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
+function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div></div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.39. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
 function situacoes434(){return head434('Situações reais','Frases e áudios contextualizados.')+'<div class="card mc-link-list">'+link434('dorama','Doramas','Reconhecer frases em séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Lojas e ambiente hospitalar','用')+'</div>'}
 function reviewnav(){return back434('estudos','Estudos')+head434('Revisão','Uma área para rever o que você aprendeu.')+'<div class="curso-tabs mc-segment">'+[['srs','Agendadas'],['revisao','Cartões'],['dificeis','Palavras difíceis'],['erroscurso','Erros']].map(function(x){return '<button type="button" class="'+(tab===x[0]?'selected':'ghost')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'}
 function review434(){if(tab==='srs')return reviewnav()+vSrs();if(tab==='revisao')return reviewnav()+vRevisaoCartoes();if(tab==='erroscurso')return reviewnav()+mc434Erros();return reviewnav()+oldDificeis()+fold434('Prática das expressões difíceis','<div class="estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>')}
