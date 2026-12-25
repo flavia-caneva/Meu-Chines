@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.41">
+<meta name="app-version" content="4.42">
 <meta name="theme-color" content="#f8f5ee">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5968,8 +5968,20 @@ function mcChatHistory(){
   if(!a.length)return '<p class="mu">Nenhuma sessão complementar registrada.</p>';
   return '<ul class="mc-history">'+a.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,10).map(function(r){return '<li><b>'+esc(lesson(r.lessonId).titulo)+'</b><small>'+esc(String(r.date))+' · '+esc(String(r.minutes))+' min · '+(r.total?esc(String(r.correct))+'/'+esc(String(r.total)):'sem nota')+'</small></li>'}).join('')+'</ul>';
 }
+/* Companion results are append-only; remote records are validated exactly like manual ones. */
+window.mcChatMergeRemote=function(records){
+  var changed=false,ids=lessons().map(function(l){return l.id});
+  records.forEach(function(raw){try{
+    var x=JSON.parse(raw);
+    if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==7)return;
+    var r=mcChatParse(JSON.stringify({schema:'meu-chines-chat-result-v1',id:x.id,date:x.date,lessonId:x.lessonId,skills:x.skills,correct:x.correct,total:x.total,minutes:x.minutes}),ids,planHojeStr());
+    if(mcChatAppend(S,r))changed=true;
+  }catch(e){}});
+  if(changed){save();var h=document.getElementById('mcChatHistory');if(h)h.innerHTML=mcChatHistory()}
+  return changed;
+};
 window.mcChatPanel=function(){
-  return '<details class="curso-archive"><summary>Estudar com ChatGPT</summary><p class="mu">Envie apenas o contexto de estudos ao ChatGPT. O arquivo não inclui conta, senha, anotações ou gravações. Depois da aula, cole o resultado JSON e confirme. Não é uma conexão automática.</p><button type="button" class="s" onclick="mcChatExport()">Exportar contexto de estudos</button><label for="mcChatResult" class="mu">Resultado JSON recebido do ChatGPT</label><textarea id="mcChatResult" rows="4" maxlength="4096" placeholder="Cole aqui o resultado"></textarea><button type="button" class="ghost" onclick="mcChatImport()">Registrar sessão</button><p id="mcChatStatus" role="status" class="mu"></p><div id="mcChatHistory">'+mcChatHistory()+'</div></details>';
+  return '<details class="curso-archive"><summary>Estudar com ChatGPT</summary><p class="mu">Conecte uma única vez o seu Firebase ao plugin privado Meu Chinês. As sessões registradas pelo plugin aparecem aqui automaticamente quando o aplicativo estiver conectado à nuvem.</p><p><a href="https://meu-chines-integracao-privada.outstandingkitten256.chatgpt.site" target="_blank" rel="noopener noreferrer">Configurar conexão privada</a></p><details><summary>Alternativa manual (backup)</summary><p class="mu">Se a integração estiver indisponível, exporte seu contexto e importe os resultados da aula.</p><button type="button" class="s" onclick="mcChatExport()">Exportar contexto de estudos</button><label for="mcChatResult" class="mu">Resultado JSON recebido do ChatGPT</label><textarea id="mcChatResult" rows="4" maxlength="4096" placeholder="Cole aqui o resultado"></textarea><button type="button" class="ghost" onclick="mcChatImport()">Registrar sessão</button><p id="mcChatStatus" role="status" class="mu"></p></details><div id="mcChatHistory">'+mcChatHistory()+'</div></details>';
 };
 
 function dailyCard(){var n=planMins(),t=dayTasks(n),done=t.filter(function(x){return taskDone(x[0])}).length,bad=missed().length,weekly=newest(function(e){return e.kind==='assessment'&&e.scope==='weekly'&&e.week===weekKey()});var h='<div class="card curso-hero"><h2>🎯 Meu estudo de hoje</h2><p class="mu">Seu ritmo · '+done+' de '+t.length+' práticas</p><div class="curso-tabs">'+[10,15,30].map(function(v){return '<button type="button" class="'+(n===v?'selected':'ghost')+'" onclick="cursoDuracao('+v+')">'+v+' min</button>'}).join('')+'</div><div class="progress"><i style="width:'+Math.round(100*done/t.length)+'%"></i></div><div class="curso-task-list">'+t.map(function(x){return '<div class="curso-task"><label><input type="checkbox" '+(taskDone(x[0])?'checked':'')+' onchange="cursoTask(\''+x[0]+'\',this.checked)"><span><b>'+esc(x[1])+'</b><small>'+x[2]+' min</small></span></label>'+button('Abrir',"cursoTarget('"+x[0]+"')",'ghost')+'</div>'}).join('')+'</div></div>';
@@ -6028,7 +6040,7 @@ function fold434(title,body){return '<details class="card curso-group"><summary>
 function menu434(){var dest=estudo.includes(tab)?'estudos':biblioteca.includes(tab)?'mais':tab;document.querySelectorAll('#barraBaixo button').forEach(function(b){var a=b.getAttribute('data-barra')===dest;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var g=document.getElementById('mc-settings');if(g)g.setAttribute('aria-pressed',String(tab==='config'))}
 atualizarMenu=menu434;
 vMais=function(){return head434('Biblioteca','Materiais de consulta e conteúdo complementar.')+'<div class="card mc-link-list">'+link434('regrinhas','Regrinhas','Gramática, pronúncia e tons','文')+link434('dicas','Dicas e anotações','Sua biblioteca pessoal e áudios','记')+link434('mapa','Radicais e pecinhas','Componentes, histórias e quebra-cabeça','字')+link434('hanzi','Biblioteca de caracteres','8.105 caracteres e 214 radicais','漢')+link434('videos','Vídeos salvos','Seu acervo de vídeos','看')+link434('situacoes','Situações reais','Doramas, compras e ambiente de saúde','话')+'</div>'};
-function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.41. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
+function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.42. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
 function situacoes434(){return head434('Situações reais','Frases e áudios contextualizados.')+'<div class="card mc-link-list">'+link434('dorama','Doramas','Reconhecer frases em séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Lojas e ambiente hospitalar','用')+'</div>'}
 function reviewnav(){return back434('estudos','Estudos')+head434('Revisão','Uma área para rever o que você aprendeu.')+'<div class="curso-tabs mc-segment">'+[['srs','Agendadas'],['revisao','Cartões'],['dificeis','Palavras difíceis'],['erroscurso','Erros']].map(function(x){return '<button type="button" class="'+(tab===x[0]?'selected':'ghost')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'}
 function review434(){if(tab==='srs')return reviewnav()+vSrs();if(tab==='revisao')return reviewnav()+vRevisaoCartoes();if(tab==='erroscurso')return reviewnav()+mc434Erros();return reviewnav()+oldDificeis()+fold434('Prática das expressões difíceis','<div class="estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>')}
@@ -6084,7 +6096,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
    marcação daqui se somam, nenhuma apaga a outra. */
 const firebaseConfig={apiKey:"AIzaSyC1LC72HxyFa3RTHy1D8IzL_hfCCd7a6us",authDomain:"meu-projeto-de-saude.firebaseapp.com",projectId:"meu-projeto-de-saude",storageBucket:"meu-projeto-de-saude.firebasestorage.app",messagingSenderId:"638848839267",appId:"1:638848839267:web:3eb054f47b772bffa55256"};
 let fbApp=null,auth=null,db=null,uid=null,saveTimer=null,carregando=null,sincronizando=false,syncPendente=false;
-let signInWithEmailAndPassword,signOut,sendPasswordResetEmail,doc,getDoc,setDoc,deleteDoc;
+let signInWithEmailAndPassword,signOut,sendPasswordResetEmail,doc,getDoc,setDoc,deleteDoc,collection,onSnapshot,chatUnsubscribe=null;
 function fbMsg(t){var m=document.getElementById('fbMsg');if(m)m.textContent=t}
 function mostrarForm(){window.__fbUserEmail=null;var box=document.getElementById('loginBox');
   if(box&&!document.getElementById('fbEmail')&&window.loginFormHTML)box.innerHTML=window.loginFormHTML()}
@@ -6102,12 +6114,22 @@ async function carregarNuvem(){
       if(!fbApp)fbApp=mods[0].initializeApp(firebaseConfig);
       signInWithEmailAndPassword=mods[1].signInWithEmailAndPassword;
       signOut=mods[1].signOut;sendPasswordResetEmail=mods[1].sendPasswordResetEmail;
-      doc=mods[2].doc;getDoc=mods[2].getDoc;setDoc=mods[2].setDoc;deleteDoc=mods[2].deleteDoc;
+      doc=mods[2].doc;getDoc=mods[2].getDoc;setDoc=mods[2].setDoc;deleteDoc=mods[2].deleteDoc;collection=mods[2].collection;onSnapshot=mods[2].onSnapshot;
       db=mods[2].getFirestore(fbApp);
       auth=mods[1].getAuth(fbApp);
       mods[1].onAuthStateChanged(auth,function(user){
+        if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null}
         uid=user?user.uid:null;
-        if(user){mostrarEntrada(user.email);sincronizarNuvem()}
+        if(user){
+          mostrarEntrada(user.email);sincronizarNuvem();
+          // New records only: no broad queries, no deletion, no replacement of course data.
+          var sessionUid=user.uid;
+          if(collection&&onSnapshot)chatUnsubscribe=onSnapshot(collection(db,'users',sessionUid,'chinesChatSessions'),function(snapshot){
+            if(uid!==sessionUid||auth.currentUser?.uid!==sessionUid)return;
+            var records=snapshot.docChanges().filter(function(c){return c.type==='added'||c.type==='modified'}).map(function(c){return c.doc.data().record}).filter(function(x){return typeof x==='string'&&x.length<=4096});
+            if(records.length&&window.mcChatMergeRemote)window.mcChatMergeRemote(records);
+          },function(){/* offline or rules failure: existing sync stays independent */});
+        }
         else mostrarForm();
       });
       return true;
