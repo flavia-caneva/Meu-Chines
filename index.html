@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Chinês</title>
-<meta name="app-version" content="4.42">
+<meta name="app-version" content="4.43">
 <meta name="theme-color" content="#f8f5ee">
 <meta name="description" content="Meu Chinês — aulas e dicionário de mandarim para a Fānghuá 芳华">
 <meta name="mobile-web-app-capable" content="yes">
@@ -376,6 +376,39 @@ main{max-width:680px;margin:0 auto;padding:18px 16px calc(87px + env(safe-area-i
 @media(prefers-color-scheme:dark){:root{--bg:#18221e;--card:#222e28;--surface2:#2a3a33;--ink:#f1f0e6;--mu:#b5c0b6;--line:#3b4b43;--jade:#a4cbb6;--red:#7ba894;--red2:#6a9584}.mc-homehero{background:#305548}.mc-list-link{color:var(--ink)}.mc-today .curso-task label{color:var(--ink)}}
 @media print{.mc-paper434 .cad-quad{width:19mm;height:19mm}}
 
+</style>
+<style id="desktop-layout">
+/* Layout de notebook: mesma navegação e mesmo conteúdo, apenas para telas largas. */
+@media screen and (min-width:1024px){
+  :root{--mc-desktop-nav:224px;--mc-desktop-header:73px}
+  html{scroll-padding-top:88px;scroll-padding-bottom:24px}
+  body{min-height:100vh;padding-left:var(--mc-desktop-nav);padding-bottom:24px}
+  body>header{width:calc(100% + var(--mc-desktop-nav));margin-left:calc(-1 * var(--mc-desktop-nav));height:var(--mc-desktop-header);padding:0 28px!important;border-radius:0;box-sizing:border-box}
+  body>header .mc-brand h1{font-size:20px!important}
+  body>header .mc-brand p{font-size:12px}
+  #barraBaixo{top:var(--mc-desktop-header);right:auto;bottom:0;width:var(--mc-desktop-nav);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;padding:21px 12px 24px;background:var(--card);border-top:0;border-right:1px solid var(--line);box-shadow:none;overflow-y:auto;overscroll-behavior:contain;z-index:19}
+  #barraBaixo button{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex:0 0 auto;width:100%;min-width:0;min-height:52px;padding:9px 13px;border-radius:10px;color:var(--mu);font-size:15px;font-weight:650;letter-spacing:0;text-align:left;line-height:1.3}
+  #barraBaixo button span{display:grid!important;place-items:center;width:34px;height:34px;margin:0!important;font-size:21px;flex:0 0 34px}
+  #barraBaixo button.on{background:var(--surface2);color:var(--jade);font-weight:750;box-shadow:inset 3px 0 0 var(--jade)}
+  #barraBaixo button.on span{background:transparent}
+  #barraBaixo button:hover{background:var(--surface2);color:var(--jade)}
+  #app{width:100%;max-width:960px;margin:0 auto;padding:32px 30px 35px!important;min-width:0}
+  #app:has(>.mc-homehero),#app:has(>.palavra-card){max-width:1200px;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px;align-items:start}
+  #app:has(>.mc-homehero)>*,#app:has(>.palavra-card)>*{min-width:0;margin:0}
+  #app:has(>.mc-homehero)>.mc-homehero{grid-column:1;grid-row:1/span 2;align-self:stretch;min-height:275px;padding:30px}
+  #app:has(>.mc-homehero)>.mc-overview{grid-column:2;grid-row:1;min-height:125px;padding:20px}
+  #app:has(>.mc-homehero)>.mc-link-list{grid-column:2;grid-row:2}
+  #app:has(>.mc-homehero)>details{grid-column:1/-1}
+  #app:has(>.mc-homehero) .mc-homehero h2{font-size:clamp(28px,3vw,38px)}
+  #app:has(>.palavra-card){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app:has(>.palavra-card)>:not(.palavra-card){grid-column:1/-1}
+  #app:has(>.palavra-card)>.palavra-card{margin:0;overflow-wrap:anywhere;min-height:142px;contain-intrinsic-size:auto 168px}
+  #app .mc-pagehead h2{font-size:30px}
+  #app .mc-overview strong{font-size:30px}
+  #app .mapa-grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .card,#app details{min-width:0}
+  #app .reg-tabela-wrap{max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -6040,7 +6073,7 @@ function fold434(title,body){return '<details class="card curso-group"><summary>
 function menu434(){var dest=estudo.includes(tab)?'estudos':biblioteca.includes(tab)?'mais':tab;document.querySelectorAll('#barraBaixo button').forEach(function(b){var a=b.getAttribute('data-barra')===dest;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var g=document.getElementById('mc-settings');if(g)g.setAttribute('aria-pressed',String(tab==='config'))}
 atualizarMenu=menu434;
 vMais=function(){return head434('Biblioteca','Materiais de consulta e conteúdo complementar.')+'<div class="card mc-link-list">'+link434('regrinhas','Regrinhas','Gramática, pronúncia e tons','文')+link434('dicas','Dicas e anotações','Sua biblioteca pessoal e áudios','记')+link434('mapa','Radicais e pecinhas','Componentes, histórias e quebra-cabeça','字')+link434('hanzi','Biblioteca de caracteres','8.105 caracteres e 214 radicais','漢')+link434('videos','Vídeos salvos','Seu acervo de vídeos','看')+link434('situacoes','Situações reais','Doramas, compras e ambiente de saúde','话')+'</div>'};
-function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.42. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
+function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte os dados ou junte uma cópia anterior ao progresso atual, sem apagar os registros existentes.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.43. A trilha usa o HSK clássico como referência didática; as atividades e notas são internas e não equivalem à certificação HSK oficial.</p></div>'}
 function situacoes434(){return head434('Situações reais','Frases e áudios contextualizados.')+'<div class="card mc-link-list">'+link434('dorama','Doramas','Reconhecer frases em séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Lojas e ambiente hospitalar','用')+'</div>'}
 function reviewnav(){return back434('estudos','Estudos')+head434('Revisão','Uma área para rever o que você aprendeu.')+'<div class="curso-tabs mc-segment">'+[['srs','Agendadas'],['revisao','Cartões'],['dificeis','Palavras difíceis'],['erroscurso','Erros']].map(function(x){return '<button type="button" class="'+(tab===x[0]?'selected':'ghost')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'}
 function review434(){if(tab==='srs')return reviewnav()+vSrs();if(tab==='revisao')return reviewnav()+vRevisaoCartoes();if(tab==='erroscurso')return reviewnav()+mc434Erros();return reviewnav()+oldDificeis()+fold434('Prática das expressões difíceis','<div class="estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>')}
