@@ -43,6 +43,21 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.goto(url);await page.waitForFunction(()=>typeof window.fbIn==='function');
   assert.equal(await page.evaluate(()=>mcScope),'guest');
   assert.equal(await page.evaluate(()=>!!S.done.legacyOnly),false);
+  // Mobile dictionary shows the real bridge vocabulary without changing classic level counts.
+  await page.setViewportSize({width:393,height:873});
+  await page.evaluate(()=>go('dicionario'));
+  await page.getByRole('button',{name:'HSK 7–9',exact:true}).click();
+  await page.getByRole('heading',{name:'Ponte avançada · HSK 7–9'}).waitFor();
+  assert.equal(await page.locator('.palavra-card').count(),25);
+  await page.locator('.palavra-card').filter({hasText:'论证'}).click();
+  assert.ok(await page.locator('.card').filter({hasText:'论证'}).count());
+  await page.evaluate(()=>{openWord=null;go('provinha')});
+  await page.getByText('Ponte HSK 7–9',{exact:true}).waitFor({state:'attached'});
+  await page.evaluate(()=>go('caderno'));
+  await page.locator('select').filter({has:page.locator('option[value="7"]')}).selectOption('7');
+  assert.equal(await page.evaluate(()=>cadLista().length),25);
+  await page.evaluate(()=>{cadNivel=1;go('inicio')});
+
   await page.evaluate(async()=>{
    S.done.guestOnly=true;save();
    const put=(name,store,key,value,keyPath)=>new Promise((resolve,reject)=>{let req=indexedDB.open(name,1);req.onupgradeneeded=()=>{if(keyPath)req.result.createObjectStore(store,{keyPath});else req.result.createObjectStore(store)};req.onerror=()=>reject(req.error);req.onsuccess=()=>{let db=req.result,tx=db.transaction(store,'readwrite'),st=tx.objectStore(store);if(keyPath)st.put(value);else st.put(value,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)}});
