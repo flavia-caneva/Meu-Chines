@@ -4,6 +4,7 @@ on:
     branches:
       - auditoria-etapa-1-2026-12-26
       - auditoria-etapa-2-2026-12-26
+      - correcao-ponte-hsk-2026-12-26
   workflow_dispatch:
 permissions:
   contents: read

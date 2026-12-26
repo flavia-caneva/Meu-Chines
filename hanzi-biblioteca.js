@@ -20,7 +20,7 @@ function load(){
  return pending;
 }
 function chunk(i){const j=Math.floor(i/500);if(!parts.has(j))parts.set(j,get(file(j)).catch(e=>{parts.delete(j);throw e}));return parts.get(j)}
-function back(){return '<button class="ghost mc-back" type="button" onclick="go(\'mais\')">← Biblioteca</button>'}
+function back(){return '<button class="ghost mc-back" type="button" onclick="go(\'dicionario\')">← Palavras</button>'}
 function title(){return back()+'<div class="mc-pagehead"><h2>Biblioteca de caracteres</h2><p class="mu">8.105 caracteres padronizados e 214 radicais. Consulta independente do curso HSK.</p></div>'}
 function button(label,fn,active){return '<button type="button" class="'+(active?'':'ghost')+'" onclick="'+fn+'">'+E(label)+'</button>'}
 function stop(){if(typeof TRAC!=='undefined'&&TRAC&&TRAC.boxId==='hanziStroke')tracFechar()}
@@ -94,7 +94,7 @@ function wordExamples(c){
 }
 function showChar(i){
  if(!base||!base.chars[i])return;stop();choice=i;selectedRad=-1;let token=++epoch,r=base.chars[i],a=$('app');
- a.innerHTML=title()+button('← Resultados','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:76px;line-height:1.25">'+E(r[0])+'</div><div class="pinyin" style="font-size:24px">'+E(r[1])+'</div><p>'+E(r[5]||'Tradução em português ainda não revisada')+'</p><p class="mu">Grupo '+leve(i)+' · '+(r[3]?r[3]+' traços':'traços não confirmados')+(r[2]?' · radical: '+E(r[2]):' · radical não confirmado')+'</p><div class="row" style="justify-content:center">'+button('Ouvir','HZ.audio('+i+')',false)+button('Ver ordem dos traços','HZ.trace('+i+')',false)+'</div><p class="mu">O áudio do aparelho pode escolher outra leitura em caracteres polifônicos; ouça palavras em contexto.</p><div id="hanziStroke"></div></div>'+
+ a.innerHTML=title()+button('← Resultados','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:76px;line-height:1.25">'+E(r[0])+'</div><div class="pinyin" style="font-size:24px">'+E(r[1])+'</div><p>'+E(r[5]||'Tradução em português ainda não revisada')+'</p><p class="mu">Grupo '+leve(i)+' · '+(r[3]?r[3]+' traços':'traços não confirmados')+(r[2]?' · radical: '+E(r[2]):' · radical não confirmado')+'</p><div class="row" style="justify-content:center">'+button('Ouvir','HZ.audio('+i+')',false)+button('Ver ordem dos traços','HZ.trace('+i+')',false)+button('Ver palavras com este caractere','HZ.words('+i+')',false)+'</div><p class="mu">O áudio do aparelho pode escolher outra leitura em caracteres polifônicos; ouça palavras em contexto.</p><div id="hanziStroke"></div></div>'+
  (r[4]?'<div class="card"><h3>Formas tradicionais relacionadas</h3><p class="hanzi" style="font-size:26px">'+E(r[4])+'</p><p class="mu">Correspondências variam pelo sentido; o próprio caractere simplificado também pode existir na escrita tradicional.</p></div>':'')+'<div id="hzDetail" class="card"><p class="mu">Carregando composição gráfica…</p></div>'+wordExamples(r[0])+'<div class="card"><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?page=worddict&amp;wdqb='+encodeURIComponent(r[0])+'">Consultar também em dicionário externo</a></div>';
  chunk(i).then(arr=>{
   if(token!==epoch||!$('hzDetail'))return;
@@ -123,6 +123,7 @@ window.HZ={
  page(d){page+=d;drawList();$('hzResults').scrollIntoView({block:'start'})},open:showChar,rad:showRad,
  back(){list($('app'));window.scrollTo(0,0)},clearRad(){radical=-1;page=0;list($('app'))},
  useRad(i){mode='chars';query='';radical=i;level=0;stroke='';page=0;list($('app'))},
+ words(i){if(window.mcSearchWords)window.mcSearchWords(base.chars[i][0])},
  audio(i){speak(base.chars[i][0])},radAudio(i){speak(base.radicals[i][0])},
  trace(i){const r=base.chars[i];tracAbrir('hanziStroke',r[0],'ver',{chars:[r[0]],pinyin:r[1],pt:r[5],word:{zh:r[0],pinyin:r[1],pt:r[5]}})},
  download, async clearCache(){if(downloading)return;if(!confirm('Liberar apenas os arquivos da biblioteca de caracteres? Seu progresso e as aulas não serão apagados.'))return;try{await caches.delete(CACHE);parts.clear();if($('hzOffline'))$('hzOffline').textContent='Arquivos da biblioteca liberados. O curso e seu progresso continuam guardados.'}catch(_){if($('hzOffline'))$('hzOffline').textContent='Não foi possível liberar o armazenamento.'}},
