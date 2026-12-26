@@ -13,7 +13,7 @@ function env(){
  const el={value:''},status={textContent:''},history={innerHTML:''};
  const ls=[{id:'tons',titulo:'Tons',palavras:[]},{id:'perguntas',titulo:'Perguntas',palavras:[['ma','吗','partícula']]}];
  const ctx={S:state,lessons:()=>ls,nextLesson:()=>ls[1],lesson:id=>ls.find(x=>x.id===id),metas:{tons:{nivel:1},perguntas:{nivel:1}},DATA:{words:[{zh:'你',pinyin:'nǐ',pt:'você'}]},planHojeStr:()=> '2026-12-25',planMins:()=>15,dayTasks:()=>[['lesson','Aula',5]],taskDone:()=>false,conhecidasNivel:()=>1,palavrasNivel:()=>[1,2],missed:()=>[],esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),document:{getElementById:id=>({'mcChatResult':el,'mcChatStatus':status,'mcChatHistory':history}[id])},confirm:()=>approved,localStorage:{setItem:(key,v)=>{if(fail)throw Error('full');assert.equal(key,'meuChines');saved=JSON.parse(v)}},window:{fbSave:()=>cloud++}};
- vm.createContext(ctx);vm.runInContext(code,ctx);
+ ctx.mcWriteState=s=>ctx.localStorage.setItem('meuChines',JSON.stringify(s));ctx.mcStateBlocked=false;ctx.mcSwitching=false;vm.createContext(ctx);vm.runInContext(code,ctx);
  return {ctx,state,el,status,history,ls, get saved(){return saved},get cloud(){return cloud},deny(){approved=false},fail(){fail=true}};
 }
 const result={schema:'meu-chines-chat-result-v1',id:'chat-20261225-test',date:'2026-12-25',lessonId:'perguntas',skills:['gramatica'],correct:4,total:5,minutes:12};
