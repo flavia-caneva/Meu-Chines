@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - auditoria-etapa-1-2026-12-26
+      - auditoria-etapa-2-2026-12-26
   workflow_dispatch:
 permissions:
   contents: read
