@@ -61,11 +61,11 @@ test('fila de revisão não introduz vocabulário de aula ainda não estudada, m
 });
 function syncEnv(cloud,changeAccount=false){
  let writes=[],localWrites=0;
- const ctx={uid:'a',db:{},auth:{currentUser:{uid:'a'}},sincronizando:false,syncPendente:false,doc:(_db,...p)=>p.join('/'),localStorage:{getItem:()=>JSON.stringify({done:{a:true}}),setItem:()=>localWrites++},document:{activeElement:null},window:{S:{done:{a:true}}}};
+ const ctx={uid:'a',db:{},auth:{currentUser:{uid:'a'}},sincronizando:false,syncPendente:false,doc:(_db,...p)=>p.join('/'),localStorage:{getItem:()=>JSON.stringify({done:{a:true}}),setItem:()=>localWrites++},document:{activeElement:null,getElementById:()=>null},window:{S:{done:{a:true}},mcScopeMatches:()=>true,mcScopedKey:k=>k,mcWriteState:()=>localWrites++}};
  vm.createContext(ctx);let start=html.indexOf('function estadoValido('),end=html.indexOf('function importarBackup(',start);vm.runInContext(html.slice(start,end),ctx);
  ctx.window.estadoValido=ctx.estadoValido;ctx.window.unirEstados=(a,b)=>({...a,...b,done:{...a.done,...b.done}});ctx.window.garantirCamposEstado=x=>x;
  ctx.runTransaction=async(_db,fn)=>fn({get:async()=>{if(changeAccount){ctx.uid='b';ctx.auth.currentUser.uid='b'}return {exists:()=>true,data:()=>({state:cloud})}},set:(ref,v)=>writes.push({ref,v})});
- start=html.indexOf('async function sincronizarNuvem(');end=html.indexOf('window.fbSync=',start);vm.runInContext(html.slice(start,end),ctx);
+ start=html.indexOf('function syncStatus(');end=html.indexOf('window.fbSync=',start);vm.runInContext(html.slice(start,end),ctx);
  return {ctx,writes,get localWrites(){return localWrites}};
 }
 test('transação une estado remoto e local na conta capturada',async()=>{
