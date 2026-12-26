@@ -55,7 +55,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>{openWord=null;go('provinha')});
   await page.getByText('Ponte HSK 7–9',{exact:true}).waitFor({state:'attached'});
   await page.evaluate(()=>go('caderno'));
-  await page.locator('select').filter({has:page.locator('option[value="7"]')}).selectOption('7');
+  await page.getByRole('combobox').filter({has:page.getByRole('option',{name:'Ponte HSK 7–9',exact:true})}).selectOption('7');
   assert.equal(await page.evaluate(()=>cadLista().length),25);
   await page.evaluate(()=>{cadNivel=1;go('regrinhas')});
   await page.getByRole('button',{name:/Ponte avançada.*HSK 7–9/}).click();
