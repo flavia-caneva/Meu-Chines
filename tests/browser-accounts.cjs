@@ -93,11 +93,11 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   for(let i=0;i<12;i++)await page.getByRole('button',{name:'Ainda não sei'}).click();
   for(let i=0;i<4;i++)await page.getByRole('button',{name:'Não consegui ouvir'}).click();
   assert.equal(await page.evaluate(()=>S.diagnosticEvents.length),1);
-  assert.equal(await page.getByText('Resultado do diagnóstico').isVisible(),true);
+  await page.getByRole('heading',{name:'Resultado do diagnóstico'}).waitFor({state:'visible',timeout:5000}).catch(e=>{throw Error('Diagnóstico não renderizado: '+errors.join('; ')+' '+e.message)});
   await page.evaluate(()=>go('conversacao'));await page.getByRole('button',{name:/Pedir um café/}).click();
   for(let i=0;i<3;i++){await page.getByRole('button',{name:'Conferir modelo'}).click();await page.getByRole('button',{name:'Consegui sem ajuda'}).click()}
   assert.equal(await page.evaluate(()=>S.conversationEvents.length),1);
-  assert.equal(await page.getByText('Conversa concluída').isVisible(),true);
+  await page.getByRole('heading',{name:'Conversa concluída'}).waitFor({state:'visible',timeout:5000}).catch(e=>{throw Error('Conversa não renderizada: '+errors.join('; ')+' '+e.message)});
   assert.deepEqual(errors,[]);
   // Real service worker with guest data: cached app loads and saves after network goes offline.
   const offline=await browser.newContext({serviceWorkers:'allow'});

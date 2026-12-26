@@ -39,3 +39,8 @@ test('falha de armazenamento não grava nem envia o resultado e avisa',()=>{
 test('embaralhamento não altera opções originais ou resposta correta',()=>{
  const {ctx:c}=setup(),orig=[0,1,2,3],out=json(c.mcShuffle(orig,()=>0));assert.deepEqual(orig,[0,1,2,3]);assert.deepEqual(out,[1,2,3,0]);assert.deepEqual(out.sort(),orig);
 });
+
+test('relatório com erros encontra aulas pelo catálogo público sem depender de função privada',()=>{
+ const {ctx:c}=setup();c.DATA={lessons:[{id:'familia',titulo:'Família'}]};c.esc=String;c.link434=()=>'';const a=Object.fromEntries(c.MC_DIAG_ITEMS.map(q=>[q.id,0]));a.v1=1;
+ const h=c.mcDiagReport({answers:a});assert.match(h,/Resultado do diagnóstico/);assert.match(h,/Família/);assert.match(h,/Rever aula/);
+});
