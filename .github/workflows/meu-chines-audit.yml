@@ -1,0 +1,27 @@
+name: Meu Chines - auditoria (sem publicacao)
+on:
+  push:
+    branches:
+      - auditoria-etapa-1-2026-12-26
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Testes de regressao
+        run: node --test tests/*.test.cjs
+      - name: Instalar navegador de teste
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Testar contas ficticias no Chromium
+        run: node tests/browser-accounts.cjs
