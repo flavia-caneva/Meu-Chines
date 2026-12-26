@@ -17,7 +17,7 @@ const fireModule=`
 export function getFirestore(){return {}}
 export function doc(db,...p){return p.join('/')}
 export function collection(db,...p){return p.join('/')}
-export function onSnapshot(){return ()=>{}}
+export function onSnapshot(ref,cb){window.mockSnapshots=window.mockSnapshots||{};window.mockSnapshots[ref]=cb;return ()=>{delete window.mockSnapshots[ref]}}
 export async function getDoc(ref){let s=localStorage.getItem('mock-cloud:'+ref);return {exists:()=>s!==null,data:()=>JSON.parse(s)}}
 export async function setDoc(ref,v){localStorage.setItem('mock-cloud:'+ref,JSON.stringify(v))}
 export async function deleteDoc(ref){localStorage.removeItem('mock-cloud:'+ref)}
@@ -54,6 +54,11 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.locator('#fbEntrar').click();
   await page.waitForFunction(()=>mcScope==='uid:alice'&&S.done.aliceOnly);
   assert.equal(await page.evaluate(()=>!!S.done.guestOnly||!!S.done.legacyOnly),false);
+  await page.waitForFunction(()=>window.mockSnapshots?.['users/alice/chinesPaperReviews']);
+  await page.evaluate(()=>{const r={id:'paperchat-alice-test',date:hojeStr(),char:'你',mode:'copia',evidence:'foto',criteria:{forma:2,proporcao:1,posicao:2,tracos:null,legibilidade:1},observation:'Ajustar espaço'};const cb=window.mockSnapshots['users/alice/chinesPaperReviews'];window.mockOldPaperCallback=cb;cb({docChanges:()=>[{type:'added',doc:{data:()=>({record:JSON.stringify(r)})}}]});});
+  await page.waitForFunction(()=>S.paperChatEvaluations?.length===1);
+  assert.equal(await page.evaluate(()=>S.done.aliceOnly),true);
+
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('meuChines')).done.legacyOnly),true);
   await page.evaluate(()=>{S.done.aliceNew=true;save();mapaSalvar({dia:hojeStr(),hist:{爱:{etapa:2}}});return recDb().then(db=>{db.close()})});
   await page.evaluate(()=>go('config'));
@@ -64,6 +69,10 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.locator('#fbEmail').fill('bob@example.invalid');await page.locator('#fbPass').fill('mock');
   await page.locator('#fbEntrar').click();
   await page.waitForFunction(()=>mcScope==='uid:bob'&&S.done.bobOnly);
+  assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length||0),0);
+  await page.evaluate(()=>window.mockOldPaperCallback({docChanges:()=>[{type:'added',doc:{data:()=>({record:'{}'})}}]}));
+  assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length||0),0);
+
   assert.equal(await page.evaluate(()=>!!S.done.aliceOnly||!!S.done.aliceNew||!!S.done.guestOnly||!!S.done.legacyOnly),false);
   assert.equal(await page.evaluate(()=>!!mapaEstado().hist['爱']),false);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('meuChines:v1:uid:alice')).done.aliceNew),true);
@@ -82,6 +91,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>go('config'));
   await page.locator('#fbEmail').fill('alice@example.invalid');await page.locator('#fbPass').fill('mock');await page.locator('#fbEntrar').click();
   await page.waitForFunction(()=>mcScope==='uid:alice'&&S.done.aliceNew);
+  assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length),1);
   await page.evaluate(()=>go('config'));
   await page.evaluate(()=>window.mcRecoverPrevious('legacy'));
   assert.equal(await page.evaluate(()=>!!S.done.legacyOnly),false);
