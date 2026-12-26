@@ -6,7 +6,7 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v68';
+const CACHE='meu-chines-v69';
 const HANZI_CACHE='meu-chines-hanzi-v1';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js'];
 self.addEventListener('install',e=>{
