@@ -21,3 +21,8 @@ test('ponte avançada inclui palavras reais, não reclassifica níveis existente
  c.mcRegisterBridgeWords(words,course);assert.equal(words.filter(w=>w.mcBridge).length,25);assert.equal(words[0].hsk,5);assert.equal(words[0].pt,'opinião');assert.equal(words[1].hsk,1);assert.equal(words.filter(w=>w.hsk===7).length,24);
  c.mcRegisterBridgeWords(words,course);assert.equal(words.filter(w=>w.mcBridge).length,25);assert.equal(words.length,26);
 });
+test('notas de provas são filtradas por mês sem alterar o histórico',()=>{
+ const c=vm.createContext({});vm.runInContext(html.slice(html.indexOf('function mcExamHistoryRows('),html.indexOf('function mcExamCalendarHistory(')),c);
+ const rows=[{data:'2026-11-01',nota:7,tentativa:1},{data:'2026-11-02',nota:8,tentativa:2},{data:'2026-12-03',nota:9}];
+ const result=c.mcExamHistoryRows(rows,'2026-11');assert.equal(result.length,2);assert.equal(result[0].nota,8);assert.equal(rows[0].nota,7);
+});

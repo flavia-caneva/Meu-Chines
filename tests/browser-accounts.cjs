@@ -46,6 +46,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   // Mobile dictionary shows the real bridge vocabulary without changing classic level counts.
   await page.setViewportSize({width:393,height:873});
   await page.evaluate(()=>go('dicionario'));
+  assert.equal(await page.locator('.palavra-card').count(),0);
   await page.getByRole('button',{name:'HSK 7–9',exact:true}).click();
   await page.getByRole('heading',{name:'Ponte avançada · HSK 7–9'}).waitFor();
   assert.equal(await page.locator('.palavra-card').count(),25);
@@ -56,7 +57,15 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>go('caderno'));
   await page.locator('select').filter({has:page.locator('option[value="7"]')}).selectOption('7');
   assert.equal(await page.evaluate(()=>cadLista().length),25);
-  await page.evaluate(()=>{cadNivel=1;go('inicio')});
+  await page.evaluate(()=>{cadNivel=1;go('regrinhas')});
+  await page.getByRole('button',{name:/Ponte avançada.*HSK 7–9/}).click();
+  await page.getByRole('button',{name:/并非、未必/}).click();
+  await page.getByRole('heading',{name:/并非、未必/}).waitFor();
+  await page.evaluate(()=>go('estudos'));
+  await page.getByRole('heading',{name:'Prática',exact:true}).waitFor();
+  await page.getByText('Meu estudo de hoje',{exact:false}).first().waitFor({state:'attached'});
+  await page.evaluate(()=>go('inicio'));
+
 
   await page.evaluate(async()=>{
    S.done.guestOnly=true;save();
