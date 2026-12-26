@@ -47,6 +47,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.setViewportSize({width:393,height:873});
   await page.evaluate(()=>go('dicionario'));
   assert.equal(await page.locator('.palavra-card').count(),0);
+  await page.getByText('Filtrar por nível',{exact:true}).click();
   await page.getByRole('button',{name:'HSK 7–9',exact:true}).click();
   await page.getByRole('heading',{name:'Preparação avançada · HSK 7–9'}).waitFor();
   assert.ok(await page.locator('.palavra-card').count()>=25);
@@ -54,6 +55,16 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.ok(await page.locator('.card').filter({hasText:'论证'}).count());
   await page.evaluate(()=>{openWord=null;go('provinha')});
   await page.getByText('Preparação HSK 7–9',{exact:true}).waitFor({state:'attached'});
+  assert.equal(await page.locator('#mcPerformance').evaluate(e=>e.open),true);
+  assert.equal(await page.locator('#mcMonthResults').evaluate(e=>e.open),false);
+  await page.locator('#mcMonthResults > summary').click();
+  await page.locator('#mcExamMonth').waitFor();
+  assert.ok(await page.locator('#mcMonthResults').evaluate(e=>e.open));
+  await page.evaluate(()=>{S.provinhas=[{data:hojeStr(),tipo:'semanal',nota:8,acertos:8,total:10,tentativa:1,resultado:'aprovada'}];render()});
+  await page.locator('#mcMonthResults > summary').click();
+  await page.locator('.mc-exam-row').filter({hasText:'Prova semanal'}).waitFor();
+  assert.equal(await page.locator('.mc-exam-grade strong').textContent(),'8,0');
+  await page.evaluate(()=>{S.provinhas=[];render()});
   await page.evaluate(()=>go('caderno'));
   await page.getByRole('combobox').filter({has:page.getByRole('option',{name:'Ponte HSK 7–9',exact:true})}).selectOption('7');
   assert.ok(await page.evaluate(()=>cadLista().length)>=60);
@@ -67,7 +78,9 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.equal(await page.evaluate(()=>window.__curso433.lessons().length),49);
   assert.equal(await page.evaluate(()=>{const c=window.__curso433,l=c.lessons().find(x=>x.id==='av8-escuta-entrevista');return c.questions(l).filter(q=>q.id.endsWith('advanced-context')&&q.audio.length>50).length}),1);
   await page.evaluate(()=>go('estudos'));
-  await page.getByRole('heading',{name:'Prática',exact:true}).waitFor();
+  await page.getByText('Prática',{exact:true}).waitFor();
+  await page.getByText('Prática',{exact:true}).click();
+  await page.getByRole('button',{name:/Diagnóstico HSK 1/}).waitFor();
   await page.getByText('Meu estudo de hoje',{exact:false}).first().waitFor({state:'attached'});
   await page.evaluate(()=>go('inicio'));
 
