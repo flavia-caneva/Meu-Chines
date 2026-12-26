@@ -53,7 +53,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.locator('.palavra-card').filter({hasText:'论证'}).click();
   assert.ok(await page.locator('.card').filter({hasText:'论证'}).count());
   await page.evaluate(()=>{openWord=null;go('provinha')});
-  await page.getByText('Ponte HSK 7–9',{exact:true}).waitFor({state:'attached'});
+  await page.getByText('Preparação HSK 7–9',{exact:true}).waitFor({state:'attached'});
   await page.evaluate(()=>go('caderno'));
   await page.getByRole('combobox').filter({has:page.getByRole('option',{name:'Ponte HSK 7–9',exact:true})}).selectOption('7');
   assert.ok(await page.evaluate(()=>cadLista().length)>=60);
