@@ -55,7 +55,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.waitForFunction(()=>mcScope==='uid:alice'&&S.done.aliceOnly);
   assert.equal(await page.evaluate(()=>!!S.done.guestOnly||!!S.done.legacyOnly),false);
   await page.waitForFunction(()=>window.mockSnapshots?.['users/alice/chinesPaperReviews']);
-  await page.evaluate(()=>{const r={id:'paperchat-alice-test',date:hojeStr(),char:'你',mode:'copia',evidence:'foto',criteria:{forma:2,proporcao:1,posicao:2,tracos:null,legibilidade:1},observation:'Ajustar espaço'};const cb=window.mockSnapshots['users/alice/chinesPaperReviews'];window.mockOldPaperCallback=cb;cb({docChanges:()=>[{type:'added',doc:{data:()=>({record:JSON.stringify(r)})}}]});});
+  await page.evaluate(()=>{const r={id:'paperchat-alice-test',date:hojeStr(),char:'你',mode:'copia',evidence:'foto',criteria:{forma:2,proporcao:1,posicao:2,tracos:null,legibilidade:1},observation:'Ajustar espaço'};const cb=window.mockSnapshots['users/alice/chinesPaperReviews'];cb({docChanges:()=>[{type:'added',doc:{data:()=>({record:JSON.stringify(r)})}}]});});
   await page.waitForFunction(()=>S.paperChatEvaluations?.length===1);
   assert.equal(await page.evaluate(()=>S.done.aliceOnly),true);
 
@@ -70,7 +70,8 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.locator('#fbEntrar').click();
   await page.waitForFunction(()=>mcScope==='uid:bob'&&S.done.bobOnly);
   assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length||0),0);
-  await page.evaluate(()=>window.mockOldPaperCallback({docChanges:()=>[{type:'added',doc:{data:()=>({record:'{}'})}}]}));
+  await page.waitForFunction(()=>window.mockSnapshots?.['users/bob/chinesPaperReviews']);
+  assert.equal(await page.evaluate(()=>!!window.mockSnapshots['users/alice/chinesPaperReviews']),false);
   assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length||0),0);
 
   assert.equal(await page.evaluate(()=>!!S.done.aliceOnly||!!S.done.aliceNew||!!S.done.guestOnly||!!S.done.legacyOnly),false);
