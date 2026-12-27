@@ -1,4 +1,4 @@
-/* Meu Chinês 4.49 — offline de verdade, e leve.
+/* Meu Chinês 4.50 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v75';
+const CACHE='meu-chines-v76';
 const HANZI_CACHE='meu-chines-hanzi-v1';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js'];
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
