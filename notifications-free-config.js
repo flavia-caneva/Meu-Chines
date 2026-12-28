@@ -1,2 +1,2 @@
-// Set only the verified HTTPS Worker endpoint after deployment. Never put invitation or private keys here.
-window.MC_FREE_PUSH_URL='';
+// Public HTTPS endpoint; no private keys or activation code.
+window.MC_FREE_PUSH_URL='https://meu-chines-notificacoes.flaviacanevacerqueira.workers.dev';
