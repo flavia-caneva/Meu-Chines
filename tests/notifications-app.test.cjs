@@ -49,3 +49,16 @@ test('ativação preserva código e confirmação quando formulário é redesenh
  assert.equal(status2.textContent,'Notificações ativadas neste aparelho.');assert.match(window.mcPushPanel(),/Notificações ativadas neste aparelho/);
  const saved=JSON.parse(data.get(scope));assert.equal(saved.enabled,true);assert.equal(saved.prefs.activationInvite,undefined);
 });
+
+test('renova inscrição local em conflito só na ativação explícita, sem apagar conta alheia',async()=>{
+ const calls=[],storage=new Map(),mk=endpoint=>({toJSON:()=>({endpoint}),unsubscribe:async()=>{calls.push('unsubscribe');return true}});
+ const old=mk('old'),fresh=mk('fresh'),invite='A'.repeat(43);
+ const window={MC_FREE_PUSH_URL:'https://worker.example.workers.dev',mcScopedKey:k=>k,S:{},mcNotificationProjection:{local:()=>({day,dow:0}),build:()=>({daily:'Aula.'})},PushManager:true};
+ const ctx={window,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},navigator:{serviceWorker:{ready:Promise.resolve({scope:'https://example.test/Meu-Chines/',pushManager:{getSubscription:async()=>old,subscribe:async()=>{calls.push('subscribe');return fresh}}})}},location:{href:'https://example.test/Meu-Chines/'},URL,Notification:{permission:'granted'},document:{getElementById:()=>null},crypto:webcrypto,btoa,atob,Uint8Array,Date,fetch:async(url,opt)=>{const path=new URL(url).pathname,body=JSON.parse(opt.body);calls.push(path);const conflict=path==='/register'&&body.subscription.endpoint==='old';return {ok:!conflict,status:conflict?409:200,json:async()=>conflict?{error:'endpoint_conflict'}:{publicKey:'AA'}}}};
+ vm.runInNewContext(source('notifications-free-client.js'),ctx);
+ await assert.rejects(window.mcPushFree('enable',{zone:'America/Sao_Paulo'},()=>true),/N10/);
+ assert.equal(calls.includes('unsubscribe'),false);
+ await window.mcPushFree('enable',{zone:'America/Sao_Paulo',activationInvite:invite},()=>true);
+ assert.deepEqual(calls.slice(-5),['/config','/register','unsubscribe','subscribe','/register']);
+ assert.equal(calls.includes('/disable'),false);
+});
