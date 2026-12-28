@@ -6,13 +6,13 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v80';
+const CACHE='meu-chines-v81';
 const HANZI_CACHE='meu-chines-hanzi-v1';
 const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
-    ARQUIVOS.map(a=>c.add(a).catch(()=>{}))
+    ARQUIVOS.map(a=>c.add(new Request(new URL(a,self.location.href),{cache:'reload'})).catch(()=>{}))
   )).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
@@ -60,6 +60,17 @@ self.addEventListener('fetch',e=>{
       },2500);
     }));
     return;
+  }
+  // Arquivos de ativação: sempre consultar a rede quando disponível, sem reutilizar HTTP cache antigo.
+  if(/\/notifications(?:-free-config|-free-client|-projection)?\.js$/.test(url.pathname)){
+    e.respondWith(caches.open(CACHE).then(async cache=>{
+      const online=fetch(e.request,{cache:'reload'}).then(async r=>{
+        if(!r.ok)throw Error('network');
+        await cache.put(e.request,r.clone()).catch(()=>{});
+        return r;
+      });
+      try{return await online}catch(_){return await cache.match(e.request)||Response.error()}
+    }));return;
   }
   /* arquivos do próprio app: guardado primeiro, sem baixar de novo
      a cada abertura (a versão nova chega pela navegação + cache novo) */
