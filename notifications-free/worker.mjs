@@ -83,11 +83,24 @@ async function requestHandler(req,env){
  if(!old&&(!keyOk(data.invite)||await hash(data.invite)!==env.INVITE_HASH))return reply(403,{error:'invite'});
  let v;try{v=validate(data.prefs,data.subscription,data.projection)}catch{return reply(400,{error:'config'})}
  const endpointHash=await hash(v.subscription.endpoint);
+ // An existing subscription can belong to an isolated QA registration from this browser.
+ // A private invitation plus the identical subscription's encryption keys is required, and
+ // only an inactive QA registration (never a real schedule) can be migrated.
+ const collision=await db.prepare('SELECT * FROM devices WHERE endpoint_hash=? AND id<>?').bind(endpointHash,id).first();
+ if(collision){
+  let qa=false,same=false;
+  try{const p=JSON.parse(collision.prefs),sub=JSON.parse(collision.subscription);qa=Array.isArray(p.days)&&p.days.length===0&&types.every(k=>p.types?.[k]===false);same=sub.endpoint===v.subscription.endpoint&&sub.keys.p256dh===v.subscription.keys.p256dh&&sub.keys.auth===v.subscription.keys.auth}catch{}
+  if(!old&&qa&&same&&v.prefs.days.length>0){
+   const move=await db.prepare('UPDATE devices SET id=?,prefs=?,projection=?,updated=?,revision=revision+1,last_test=0 WHERE id=? AND revision=? AND endpoint_hash=?').bind(id,JSON.stringify(v.prefs),JSON.stringify(v.projection),now,collision.id,collision.revision,endpointHash).run();
+   if(move.meta.changes)return reply(200,{ok:true});
+  }
+  return reply(409,{error:'endpoint_conflict'});
+ }
  const r=await db.prepare(`INSERT INTO devices(id,endpoint_hash,subscription,prefs,projection,sent,updated,revision,last_test)
  SELECT ?,?,?,?,?,?, ?,1,0 WHERE EXISTS(SELECT 1 FROM devices WHERE id=?) OR (SELECT count(*) FROM devices)<10
  ON CONFLICT(id) DO UPDATE SET subscription=excluded.subscription,endpoint_hash=excluded.endpoint_hash,prefs=excluded.prefs,projection=excluded.projection,updated=excluded.updated,revision=revision+1 WHERE updated<=excluded.updated`)
  .bind(id,endpointHash,JSON.stringify(v.subscription),JSON.stringify(v.prefs),JSON.stringify(v.projection),'{}',now,id).run();
- return reply(r.meta.changes?200:409,{ok:!!r.meta.changes});
+ return reply(r.meta.changes?200:409,r.meta.changes?{ok:true}:{error:'limit'});
 }
 async function scheduled(env,now){
  const db=env.DB;
@@ -107,4 +120,4 @@ async function scheduled(env,now){
   }catch{console.warn('Lembrete não enviado');}
  }
 }
-export default {async fetch(req,env){try{return await requestHandler(req,env)}catch{return reply(500,{error:'server'})}},scheduled(event,env,ctx){ctx.waitUntil(scheduled(env,new Date(event.scheduledTime)))}};
+export default {async fetch(req,env){try{return await requestHandler(req,env)}catch(e){const reason=/UNIQUE constraint/i.test(String(e?.message))?'unique_constraint':/D1/i.test(String(e?.message))?'database':'unexpected';console.error('notification request failed',reason);return reply(reason==='unique_constraint'?409:500,{error:reason==='unique_constraint'?'endpoint_conflict':'server'})}},scheduled(event,env,ctx){ctx.waitUntil(scheduled(env,new Date(event.scheduledTime)))}};
