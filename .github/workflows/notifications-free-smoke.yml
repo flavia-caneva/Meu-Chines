@@ -1,7 +1,7 @@
 name: Notification release validation
 on:
   push:
-    branches: [feat/notificacoes-push]
+    branches: [feat/notificacoes-push, fix/ativacao-notificacoes]
   workflow_dispatch:
 permissions:
   contents: read
