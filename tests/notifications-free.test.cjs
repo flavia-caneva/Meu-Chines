@@ -17,3 +17,25 @@ test('Web Push aes128gcm: receptor independente decifra mensagem',async()=>{
  assert.equal(plain.at(-1),2);assert.deepEqual(JSON.parse(plain.subarray(0,-1)),payload);
 });
 test('schema isola identificadores e impede dois cadastros para o mesmo endpoint',()=>{const db=new DatabaseSync(':memory:');db.exec(require('node:fs').readFileSync('notifications-free/schema.sql','utf8'));const add=db.prepare('INSERT INTO devices VALUES(?,?,?,?,?,?,?,?,?)');add.run('a','x','{}','{}','{}','{}',1,1,0);assert.throws(()=>add.run('b','x','{}','{}','{}','{}',1,1,0));assert.equal(db.prepare('UPDATE devices SET revision=revision+1 WHERE id=? AND revision=?').run('a',1).changes,1);assert.equal(db.prepare('UPDATE devices SET revision=revision+1 WHERE id=? AND revision=?').run('a',1).changes,0);db.close()});
+
+test('registro real: migra apenas inscrição QA idêntica mediante convite e rejeita conflito de conta normal',async()=>{
+ const {default:worker,clock}=await load(),db=new DatabaseSync(':memory:');
+ db.exec(require('node:fs').readFileSync('notifications-free/schema.sql','utf8'));
+ const D1={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args)||null,run:async()=>({meta:db.prepare(sql).run(...args)})}}}}};
+ const invite='I'.repeat(43),hash=s=>require('node:crypto').createHash('sha256').update(s).digest('base64url'),env={DB:D1,INVITE_HASH:hash(invite)};
+ const p=prefs(),qa={...p,days:[],types:Object.fromEntries(Object.keys(p.types).map(k=>[k,false]))};
+ const pair=await webcrypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pub=Buffer.from(await webcrypto.subtle.exportKey('raw',pair.publicKey)).toString('base64url');
+ const sub={endpoint:'https://fcm.googleapis.com/fcm/send/qa-test',keys:{p256dh:pub,auth:Buffer.alloc(16,2).toString('base64url')}};
+ const projection={day:clock(new Date(),p.zone).day,content:{daily:'Aula de teste.'}};
+ const register=(token,prefs,subscription,code=invite)=>worker.fetch(new Request('https://worker.test/register',{method:'POST',headers:{Origin:'https://flavia-caneva.github.io',Authorization:'Bearer '+token},body:JSON.stringify({invite:code,prefs,subscription,projection})}),env);
+ const a='A'.repeat(43),b='B'.repeat(43),c='C'.repeat(43);
+ assert.equal((await register(a,qa,sub)).status,200);
+ assert.equal((await register(b,p,sub,'X'.repeat(43))).status,403);
+ const mismatch={...sub,keys:{...sub.keys,auth:Buffer.alloc(16,8).toString('base64url')}};
+ assert.equal((await register(b,p,mismatch)).status,409);
+ assert.equal((await register(b,p,sub)).status,200);
+ assert.equal(db.prepare('SELECT count(*) n FROM devices').get().n,1);
+ assert.equal(db.prepare('SELECT id FROM devices').get().id,hash(b));
+ const conflict=await register(c,p,sub);assert.equal(conflict.status,409);assert.equal((await conflict.json()).error,'endpoint_conflict');
+ assert.equal(db.prepare('SELECT id FROM devices').get().id,hash(b));db.close();
+});
