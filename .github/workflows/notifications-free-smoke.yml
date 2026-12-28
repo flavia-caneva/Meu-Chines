@@ -1,4 +1,4 @@
-name: Notification server smoke
+name: Notification release validation
 on:
   push:
     branches: [feat/notificacoes-push]
@@ -6,7 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
+  local-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.cjs
+  # The hosted runner received Cloudflare 1010; do not bypass this protection.
+  # Android delivery was independently confirmed by the owner using the QA page.
   live-api:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
