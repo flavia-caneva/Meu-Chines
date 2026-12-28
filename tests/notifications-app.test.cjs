@@ -19,10 +19,10 @@ test('cliente registra somente projeção, não o estado ou credenciais Firebase
  const window={MC_FREE_PUSH_URL:'https://worker.example.workers.dev',mcScopedKey:k=>k+':v1:uid:teste',S:state,mcNotificationProjection:{local:()=>({day,dow:0}),build:s=>{assert.equal(s,state);return {daily:'Aula hoje.'}}},PushManager:true};
  const ctx={window,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{serviceWorker:{ready:Promise.resolve({pushManager:{getSubscription:async()=>sub}})}},Notification:{permission:'granted'},document:{getElementById:()=>invite},crypto:webcrypto,btoa,atob,Uint8Array,Date,fetch:async(url,opt)=>{calls.push({path:new URL(url).pathname,headers:opt.headers,body:JSON.parse(opt.body)});return {ok:true,json:async()=>({publicKey:'AA'})}}};
  vm.runInNewContext(source('notifications-free-client.js'),ctx);
- await window.mcPushFree('enable',{zone:'America/Sao_Paulo'},()=>true);
+ await window.mcPushFree('enable',{zone:'America/Sao_Paulo',activationInvite:invite.value},()=>true);
  assert.ok(storage.has(key));const sent=calls.find(x=>x.path==='/register');
  assert.deepEqual(Object.keys(sent.body).sort(),['invite','prefs','projection','subscription']);
- assert.equal(sent.body.projection.content.daily,'Aula hoje.');assert.doesNotMatch(JSON.stringify(sent),/NÃO ENVIAR|uid:teste/);assert.equal(invite.value,'');
+ assert.equal(sent.body.projection.content.daily,'Aula hoje.');assert.equal(sent.body.invite,'A'.repeat(43));assert.equal(sent.body.prefs.activationInvite,undefined);assert.doesNotMatch(JSON.stringify(sent),/NÃO ENVIAR|uid:teste/);assert.equal(invite.value,'');
  await window.mcPushFree('disable',null,()=>true);
  assert.equal(calls.at(-2),'unsubscribe');assert.equal(calls.at(-1).path,'/disable');assert.equal(storage.has(key),false);
  await assert.rejects(window.mcPushFree('enable',{},()=>false),/Entre na sua conta/);
@@ -33,4 +33,19 @@ test('QA e outras navegações não substituem o cache offline do app',()=>{
  for(const path of ['/Meu-Chines/qa-notificacoes/','/Meu-Chines/qa-notificacoes/sw.js','/Outro-App/']) {
  let intercepted=false;events.fetch({request:{url:'https://example.test'+path,mode:'navigate',method:'GET'},respondWith:()=>intercepted=true});assert.equal(intercepted,false,path)
  }
+});
+test('ativação preserva código e confirmação quando formulário é redesenhado durante permissão',async()=>{
+ const data=new Map(),scope='mcPushPreferences:v1:uid:teste';
+ const status1={textContent:''},status2={textContent:''},invite={value:'Z'.repeat(43)};
+ const prefs={daily:'07:00',lesson:'19:30',review:'12:00',paper:'20:00',exam:'09:00',pending:'21:00',weekly:'18:00'};
+ const panel={open:true,querySelectorAll:s=>s==='button'?[]:[{dataset:{day:'1'}}],querySelector:s=>s.startsWith('[data-type')?{checked:true}:s.startsWith('[data-time')?{value:prefs[s.match(/"([^"]+)"/)[1]]}:s==='#mcPushWeekly'?{value:'0'}:s==='#mcPushQuietStart'?{value:'22:00'}:{value:'07:00'}};
+ const elements={mcPushPanel:panel,mcPushInvite:invite,mcPushStatus:status1,mcPushActionStatus:status2};
+ let cloudPrefs,htmlDuring,resolvePermission;const Notification={permission:'granted',requestPermission:()=>new Promise(r=>resolvePermission=r)};
+ const window={Notification,__fbUserEmail:'signed-in',mcScopedKey:k=>k+':v1:uid:teste',mcPushCloud:async(a,p)=>{assert.equal(a,'enable');cloudPrefs=p;htmlDuring=window.mcPushPanel()}};
+ const document={getElementById:id=>elements[id]};
+ vm.runInNewContext(source('notifications.js'),{window,document,Notification,navigator:{serviceWorker:{}},Intl,structuredClone,localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}});
+ const job=window.mcPushEnable();invite.value='';resolvePermission('granted');await job;
+ assert.equal(cloudPrefs.activationInvite,'Z'.repeat(43));assert.match(htmlDuring,/id="mcPushPanel" open/);assert.match(htmlDuring,/Ativar \/ salvar/);assert.doesNotMatch(htmlDuring,/Z{43}/);
+ assert.equal(status2.textContent,'Notificações ativadas neste aparelho.');assert.match(window.mcPushPanel(),/Notificações ativadas neste aparelho/);
+ const saved=JSON.parse(data.get(scope));assert.equal(saved.enabled,true);assert.equal(saved.prefs.activationInvite,undefined);
 });

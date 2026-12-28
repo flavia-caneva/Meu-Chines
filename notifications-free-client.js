@@ -12,6 +12,8 @@ async function api(path,secret,data={}){
  return result;
 }
 window.mcPushFree=function(action,prefs,current){
+ // Capture the private activation code before any network request or re-render.
+ const {activationInvite:invite,...schedule}=prefs||{};
  const run=async()=>{
   if(!current())throw Error('Entre na sua conta.');
   const k=secretKey();let secret=localStorage.getItem(k);const reg=await navigator.serviceWorker.ready;
@@ -24,7 +26,7 @@ window.mcPushFree=function(action,prefs,current){
   if(action==='test'){if(!secret)throw Error('Ative primeiro.');await api('/test',secret);return}
   if(!('PushManager' in window)||Notification.permission!=='granted')throw Error('Permita as notificações.');
   if(!window.mcNotificationProjection)throw Error('Atualize o aplicativo.');
-  const c=window.mcNotificationProjection.local(new Date(),prefs.zone);
+  const c=window.mcNotificationProjection.local(new Date(),schedule.zone);
   const projection={day:c.day,content:window.mcNotificationProjection.build(window.S,c.day,c.dow)};
   // Only today's notification text and schedule are transferred, never Firebase credentials or raw records.
   const conf=await api('/config',null);
@@ -33,8 +35,7 @@ window.mcPushFree=function(action,prefs,current){
   const sub=existing||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(conf.publicKey)});
   if(!current())throw Error('A conta mudou.');
   if(!secret){secret=b64(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(k,secret)}
-  const invite=document.getElementById('mcPushInvite')?.value.trim()||undefined;
-  try{await api('/register',secret,{prefs,subscription:sub.toJSON(),projection,invite})}
+  try{await api('/register',secret,{prefs:schedule,subscription:sub.toJSON(),projection,invite})}
   catch(e){throw e}
   if(!current())throw Error('A conta mudou.');
   const field=document.getElementById('mcPushInvite');if(field)field.value='';
