@@ -1,0 +1,53 @@
+name: Notification release validation
+on:
+  push:
+    branches: [feat/notificacoes-push]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.cjs
+  # The hosted runner received Cloudflare 1010; do not bypass this protection.
+  # Android delivery was independently confirmed by the owner using the QA page.
+  live-api:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify CORS, configuration, authentication, and D1 with synthetic data
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, secrets
+          base='https://meu-chines-notificacoes.flaviacanevacerqueira.workers.dev'
+          origin='https://flavia-caneva.github.io'
+          def req(path, expected, *, method='POST', o=origin, bearer=None):
+              headers={'Origin':o,'Content-Type':'application/json'}
+              if bearer: headers['Authorization']='Bearer '+bearer
+              request=urllib.request.Request(base+path, data=b'{}' if method=='POST' else None, headers=headers, method=method)
+              try: response=urllib.request.urlopen(request,timeout=25)
+              except urllib.error.HTTPError as e: response=e
+              status=response.status
+              payload=response.read()
+              assert status==expected, (path,status,expected, response.headers.get('Server'), response.headers.get('Access-Control-Allow-Origin'), payload[:300])
+              assert response.headers.get('Access-Control-Allow-Origin')==origin
+              print(path,method,status)
+              return json.loads(payload) if payload else {}
+          assert 'publicKey' in req('/config',200)
+          assert len(req('/config',200)['publicKey'])==87
+          req('/config',204,method='OPTIONS')
+          req('/config',403,o='https://example.com')
+          req('/register',401)
+          token=secrets.token_urlsafe(32)
+          assert req('/register',403,bearer=token)['error']=='invite'
+          assert req('/test',404,bearer=token)['error']=='device'
+          assert req('/disable',200,bearer=token)['ok']
+          PY

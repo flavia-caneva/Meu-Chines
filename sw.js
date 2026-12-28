@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v76';
+const CACHE='meu-chines-v79';
 const HANZI_CACHE='meu-chines-hanzi-v1';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js'];
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
@@ -25,6 +25,8 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   /* outros sites: direto, sem interceptar (leveza) */
   if(url.origin!==self.location.origin)return;
+  /* A página de QA tem inscrição própria e nunca entra no cache do app. */
+  if(/\/qa-notificacoes(?:\/|$)/.test(url.pathname))return;
   /* Biblioteca complementar: nunca pré-carregada. Cache próprio, sem tocar nas aulas. */
   if(/\/hanzi-(?:biblioteca\.js|index\.json|dados-\d{2}\.json|fontes\.txt)$/.test(url.pathname)){
     e.respondWith(caches.open(HANZI_CACHE).then(async cache=>{
@@ -38,8 +40,10 @@ self.addEventListener('fetch',e=>{
      guardado e a rede continua atualizando o cache em segundo plano.
      Sem guardado ainda (primeira visita), espera a rede mesmo. */
   if(e.request.mode==='navigate'){
+    const root=new URL('./',self.location.href);
+    if(url.pathname!==root.pathname&&url.pathname!==new URL('index.html',root).pathname)return;
     const rede=fetch(e.request).then(r=>{
-      const c=r.clone();caches.open(CACHE).then(cache=>cache.put('index.html',c));return r;
+      if(r.ok){const c=r.clone();caches.open(CACHE).then(cache=>cache.put('index.html',c));}return r;
     });
     e.respondWith(new Promise(resolve=>{
       let pronto=false;
@@ -68,4 +72,21 @@ self.addEventListener('fetch',e=>{
       return r;
     });
   }));
+});
+
+// Use the existing PWA worker; Firebase data-only messages avoid double display.
+self.addEventListener('notificationclick',e=>{
+  if(e.notification.data?.mc!==1)return;
+  e.stopImmediatePropagation();e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    const base=new URL('./',self.location.href).href;
+    const existing=cs.find(c=>{const u=new URL(c.url);return u.origin===self.location.origin&&(u.pathname===new URL(base).pathname||u.pathname===new URL('index.html',base).pathname)});
+    return existing?existing.focus():self.clients.openWindow(base);
+  }));
+});
+self.addEventListener('push',e=>{
+  if(!e.data)return;
+  let payload;try{payload=e.data.json()}catch{return}
+  if(payload?.mc!==1||typeof payload.body!=='string'||typeof payload.tag!=='string')return;
+  e.waitUntil(self.registration.showNotification('Meu Chinês',{body:payload.body.slice(0,400),tag:payload.tag.slice(0,100),icon:'icon-192.png',data:{mc:1}}));
 });
