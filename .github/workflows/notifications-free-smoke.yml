@@ -25,7 +25,7 @@ jobs:
               except urllib.error.HTTPError as e: response=e
               status=response.status
               payload=response.read()
-              assert status==expected, (path,status,expected)
+              assert status==expected, (path,status,expected, response.headers.get('Server'), response.headers.get('Access-Control-Allow-Origin'), payload[:300])
               assert response.headers.get('Access-Control-Allow-Origin')==origin
               print(path,method,status)
               return json.loads(payload) if payload else {}
