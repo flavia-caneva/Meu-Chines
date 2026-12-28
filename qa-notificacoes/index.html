@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Meu Chinês — teste de notificações</title>
+<style>*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;background:#f6f4f0;color:#252b28;margin:0;padding:24px}main{max-width:440px;margin:8vh auto;background:#fff;border:1px solid #e5e2dc;padding:25px;border-radius:20px;box-shadow:0 10px 35px #2f332510}h1{font-size:24px;line-height:1.25;margin:0 0 16px}label{display:block;font-weight:600;margin-top:18px}input,button{font:inherit;width:100%;border-radius:12px;padding:12px;margin-top:8px}input{border:1px solid #b6b9b3}button{border:0;background:#315d48;color:#fff;font-weight:600;cursor:pointer}button.secondary{background:#e9f0eb;color:#315d48}button:disabled{opacity:.55;cursor:default}#status{padding:12px;background:#f3f5f2;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#626b63}</style></head>
+<body><main><h1>Teste de notificações</h1><p>Envie um aviso de teste para este aparelho. Nenhum dado dos seus estudos será acessado ou modificado.</p><p id="status" role="status" aria-live="polite">Verificando conexão…</p><label for="invite">Código de ativação</label><input id="invite" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Cole o código recebido"><button id="test" disabled>Receber notificação de teste</button><button id="cleanup" class="secondary">Encerrar teste e desativar inscrição</button><small>Use o Chrome no Android. Depois de receber o aviso, encerre o teste. Este serviço é separado do aplicativo de estudos.</small></main>
+<script>
+'use strict';
+const base='https://meu-chines-notificacoes.flaviacanevacerqueira.workers.dev', $=id=>document.getElementById(id), status=t=>{$('status').textContent=t};
+let config, registration, busy=false;const key='mc-qa-device-secret-v1';
+const b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+async function api(path,token,data={}){
+ let response;try{response=await fetch(base+path,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)})}catch{throw Error('Falha de comunicação com o servidor (rede ou CORS).')}
+ let result;try{result=await response.json()}catch{throw Error('Servidor respondeu HTTP '+response.status+' sem dados válidos.')}
+ if(!response.ok)throw Error('Servidor respondeu HTTP '+response.status+' ('+(result.error||'falha')+').');
+ return result;
+}
+async function getReg(){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Este navegador não oferece Web Push.');
+ const expected=new URL('./',location.href).href;
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+ if(reg.scope!==expected)throw Error('Escopo da inscrição não corresponde ao teste.');
+ if(!reg.active){const w=reg.installing||reg.waiting; if(!w)throw Error('Componente de teste indisponível.'); await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Tempo de ativação excedido.')),15000); const check=()=>{if(w.state==='activated'){clearTimeout(t);resolve()}else if(w.state==='redundant'){clearTimeout(t);reject(Error('Falha ao ativar componente.'))}};w.addEventListener('statechange',check);check()})}
+ registration=reg;return reg;
+}
+function setBusy(v){busy=v;$('test').disabled=v||!config;$('cleanup').disabled=v}
+async function cleanup(){const token=sessionStorage.getItem(key);if(token){await api('/disable',token);sessionStorage.removeItem(key)}const reg=registration||await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);if(reg&&reg.scope===new URL('./',location.href).href){const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();await reg.unregister();registration=null}}
+$('cleanup').onclick=async()=>{if(busy)return;setBusy(true);try{await cleanup();status('Teste encerrado. Inscrição removida.')}catch(e){status('Não foi possível encerrar completamente: '+e.message)}finally{setBusy(false)}};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='MC_QA_RECEIVED'&&e.source?.scriptURL===new URL('./sw.js',location.href).href)status('Notificação recebida neste aparelho! Agora você pode encerrar o teste e informar o resultado.')});
+$('test').onclick=async()=>{if(busy)return;const invite=$('invite').value.trim();if(!/^[A-Za-z0-9_-]{43}$/.test(invite)){status('Cole o código de ativação fornecido.');return}setBusy(true);
+ try{
+ if(!('Notification' in window)||!('PushManager' in window))throw Error('Use um navegador compatível com notificações.');
+ if(await Notification.requestPermission()!=='granted')throw Error('Permissão de notificação não concedida.');
+ status('Preparando inscrição de teste…');
+ const reg=await getReg();let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(config.publicKey)});
+ const token=sessionStorage.getItem(key)||b64(crypto.getRandomValues(new Uint8Array(32)));sessionStorage.setItem(key,token);
+ const types=['daily','lesson','review','paper','exam','pending','weekly'],zone='America/Sao_Paulo',parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value])),day=parts.year+'-'+parts.month+'-'+parts.day;
+ const prefs={zone,days:[],weeklyDay:0,quietStart:'00:00',quietEnd:'00:00',times:Object.fromEntries(types.map(k=>[k,'12:00'])),types:Object.fromEntries(types.map(k=>[k,false]))};
+ await api('/register',token,{invite,prefs,subscription:sub.toJSON(),projection:{day,content:{}}});$('invite').value='';
+ await api('/test',token);status('Servidor aceitou o envio. Aguarde alguns segundos e confira as notificações do celular.');
+ }catch(e){status('Teste não concluído: '+e.message+' Você pode encerrar a inscrição e tentar novamente.')}finally{setBusy(false)}
+};
+(async()=>{try{config=await api('/config',null);if(typeof config.publicKey!=='string'||decode(config.publicKey).length!==65)throw Error('Chave pública de envio inválida.');status('Conexão com o servidor confirmada. Cole o código para iniciar.');$('test').disabled=false}catch(e){status('Conexão não confirmada: '+e.message+' Recarregue a página para verificar novamente.')}})();
+</script></body></html>
