@@ -47,6 +47,24 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.setViewportSize({width:393,height:873});
   await page.evaluate(()=>go('dicionario'));
   assert.equal(await page.locator('.palavra-card').count(),0);
+  // Real dictionary input, ranking and opening the supplemental card.
+  const beforeSearch=await page.evaluate(()=>JSON.stringify([S.done,S.known,S.fav,S.wordStatus,S.provinhas]));
+  for(const [term,zh,meaning] of [['shang','上','em cima'],['men','们','sufixo de plural'],['mén','门','porta'],['superior','上','superior']]){
+   await page.locator('#q').fill(term);
+   const result=page.locator('.palavra-card').first();
+   await page.waitForFunction(expected=>document.querySelector('.palavra-card .hanzi')?.textContent===expected,zh);
+   assert.match(await result.locator('.palavra-significado').textContent(),new RegExp(meaning));
+  }
+  await page.locator('#q').fill('men');
+  await page.waitForFunction(()=>document.querySelector('.palavra-card .hanzi')?.textContent==='们');
+  await page.locator('.palavra-card').first().click();
+  await page.getByRole('button',{name:'☆ Favoritar'}).waitFor();
+  assert.ok(await page.locator('.big').filter({hasText:'们'}).count());
+  assert.equal(await page.evaluate(()=>JSON.stringify([S.done,S.known,S.fav,S.wordStatus,S.provinhas])),beforeSearch);
+  await page.getByRole('button',{name:'← Voltar pras Palavras'}).click();
+  await page.locator('#q').fill('');
+  await page.waitForFunction(()=>document.querySelectorAll('.palavra-card').length===0);
+
   await page.getByText('Filtrar por nível',{exact:true}).click();
   await page.getByRole('button',{name:'HSK 7–9',exact:true}).click();
   await page.getByRole('heading',{name:'Preparação avançada · HSK 7–9'}).waitFor();
@@ -79,7 +97,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.equal(await page.evaluate(()=>{const c=window.__curso433,l=c.lessons().find(x=>x.id==='av8-escuta-entrevista');return c.questions(l).filter(q=>q.id.endsWith('advanced-context')&&q.audio.length>50).length}),1);
   await page.evaluate(()=>go('estudos'));
   await page.getByText('Prática',{exact:true}).waitFor();
-  await page.getByText('Prática',{exact:true}).click();
+  if(!await page.locator('#mcPratica').evaluate(e=>e.open))await page.getByText('Prática',{exact:true}).click();
   await page.getByRole('button',{name:/Diagnóstico HSK 1/}).waitFor();
   await page.getByText('Meu estudo de hoje',{exact:false}).first().waitFor({state:'attached'});
   await page.evaluate(()=>go('inicio'));
