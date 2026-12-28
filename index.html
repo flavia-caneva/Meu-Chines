@@ -6510,6 +6510,9 @@ window.addEventListener('offline',function(){atualizarAvisoOffline();if(!mcSwitc
 atualizarAvisoOffline();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){if(r&&r.update)r.update()}).catch(function(){})}
 </script>
+<script src="notifications-free-config.js"></script>
+<script src="notifications-projection.js"></script>
+<script src="notifications-free-client.js"></script>
 <script src="notifications.js"></script>
 <script type="module">
 /* Nuvem (3.3 + união 3.9): o formulário já vem pronto na tela; este
@@ -6550,7 +6553,7 @@ async function carregarNuvem(){
         if(window.mcSwitchAccount(user?user.uid:null))return;
         uid=user?user.uid:null;window.mcAuthGate(false);
         if(user){
-          mostrarEntrada(user.email);if(window.tab==='config'&&window.render)window.render();sincronizarNuvem().then(ok=>{if(ok&&uid===user.uid&&window.mcPushRefresh)window.mcPushRefresh()});
+          mostrarEntrada(user.email);if(window.tab==='config'&&window.render)window.render();sincronizarNuvem();
           // New records only: no broad queries, no deletion, no replacement of course data.
           var sessionUid=user.uid;
           if(collection&&onSnapshot)chatUnsubscribe=onSnapshot(collection(db,'users',sessionUid,'chinesChatSessions'),function(snapshot){
@@ -6600,7 +6603,7 @@ async function sincronizarNuvem(){
     var digitando=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName||'');
     if(JSON.stringify(window.S)!==antes&&!digitando&&window.render)window.render();
     if(window.dicasAudioSincronizar)window.dicasAudioSincronizar();
-    syncStatus('Progresso sincronizado.');return true;
+    syncStatus('Progresso sincronizado.');if(window.mcPushRefresh)window.mcPushRefresh();return true;
   }catch(e){syncStatus('Sincronização não confirmada. O progresso local continua preservado.');return false}
   finally{
     sincronizando=false;
@@ -6706,43 +6709,9 @@ window.fbAudioApagar=async function(audioId,tam){
     try{await deleteDoc(doc(db,'users',sessionUid,'chinesAudios',audioId+'_'+n))}catch(e){}
   }
 };
-let pushModules=null,pushMessaging=null,pushListener=null,pushOp=Promise.resolve();
 window.mcPushCloud=function(action,prefs){
-  const run=async()=>{
-    const sessionUid=uid;
-    function current(){return !!sessionUid&&uid===sessionUid&&auth?.currentUser?.uid===sessionUid&&window.mcScopeMatches(sessionUid)}
-    if(!current())throw Error('Entre na sua conta para configurar notificações.');
-    if(!pushModules)pushModules=Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js'),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js')]).catch(e=>{pushModules=null;throw e});
-    const [msg,fn]=await pushModules;if(!await msg.isSupported())throw Error('Notificações push indisponíveis neste navegador.');
-    if(!current())throw Error('A conta mudou.');
-    const functions=fn.getFunctions(fbApp,'us-central1'),call=(name,data)=>fn.httpsCallable(functions,name)(data);
-    const messaging=pushMessaging||(pushMessaging=msg.getMessaging(fbApp)),tokenKey=window.mcScopedKey('mcPushToken');
-    let token=localStorage.getItem(tokenKey);
-    if(action==='disable'){
-      if(token){await call('mcPushDisable',{token});if(!current())throw Error('A conta mudou.');}
-      await msg.deleteToken(messaging);localStorage.removeItem(tokenKey);return;
-    }
-    if(action==='test'){
-      if(!token)throw Error('Ative as notificações primeiro.');
-      await call('mcPushTest',{token});return;
-    }
-    if(!await sincronizarNuvem())throw Error('Não foi possível confirmar o progresso na nuvem.');
-    if(!current())throw Error('A conta mudou.');
-    const config=(await call('mcPushConfig',{})).data;
-    if(!config?.vapidKey)throw Error('Envio automático ainda não configurado no Firebase.');
-    const reg=await navigator.serviceWorker.ready;
-    const next=await msg.getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
-    if(!next||!current())throw Error('Não foi possível cadastrar este aparelho.');
-    if(token&&token!==next)await call('mcPushDisable',{token});
-    if(!current())throw Error('A conta mudou.');
-    // Keep token locally before registering, so sign-out can revoke even after a network timeout.
-    localStorage.setItem(tokenKey,next);
-    await call('mcPushRegister',{token:next,prefs});
-    if(!current())throw Error('A conta mudou.');
-    if(pushListener)pushListener();
-    pushListener=msg.onMessage(messaging,p=>{if(current()&&p.data?.mc==='1')reg.showNotification('Meu Chinês',{body:p.data.body,tag:p.data.tag,icon:'icon-192.png',data:{mc:1}}).catch(()=>{})});
-  };
-  const result=pushOp.then(run);pushOp=result.catch(()=>{});return result;
+  const sessionUid=uid;
+  return window.mcPushFree(action,prefs,()=>!!sessionUid&&uid===sessionUid&&auth?.currentUser?.uid===sessionUid&&window.mcScopeMatches(sessionUid));
 };
 window.addEventListener('online',function(){window.fbSync()});
 carregarNuvem();

@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS devices (
+  id TEXT PRIMARY KEY, endpoint_hash TEXT NOT NULL UNIQUE, subscription TEXT NOT NULL,
+  prefs TEXT NOT NULL, projection TEXT NOT NULL, sent TEXT NOT NULL, updated INTEGER NOT NULL,
+  revision INTEGER NOT NULL, last_test INTEGER NOT NULL DEFAULT 0
+);

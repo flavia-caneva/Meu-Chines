@@ -1,0 +1,4 @@
+.private-setup.json
+wrangler.toml
+.wrangler/
+.dev.vars
