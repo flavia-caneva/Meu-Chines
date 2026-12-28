@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v76';
+const CACHE='meu-chines-v77';
 const HANZI_CACHE='meu-chines-hanzi-v1';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js'];
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js','notifications.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
@@ -69,3 +69,22 @@ self.addEventListener('fetch',e=>{
     });
   }));
 });
+
+// Use the existing PWA worker; Firebase data-only messages avoid double display.
+self.addEventListener('notificationclick',e=>{
+  if(e.notification.data?.mc!==1)return;
+  e.stopImmediatePropagation();e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    const base=new URL('./',self.location.href).href;
+    const existing=cs.find(c=>c.url.startsWith(base));
+    return existing?existing.focus():self.clients.openWindow(base);
+  }));
+});
+try{
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  firebase.initializeApp({apiKey:"AIzaSyC1LC72HxyFa3RTHy1D8IzL_hfCCd7a6us",authDomain:"meu-projeto-de-saude.firebaseapp.com",projectId:"meu-projeto-de-saude",messagingSenderId:"638848839267",appId:"1:638848839267:web:3eb054f47b772bffa55256"});
+  firebase.messaging().onBackgroundMessage(p=>{
+    if(p.data?.mc!=='1')return;
+    return self.registration.showNotification('Meu Chinês',{body:String(p.data.body||'').slice(0,400),tag:p.data.tag,icon:'icon-192.png',data:{mc:1}});
+  });
+}catch(_){/* Offline support must remain functional if the messaging SDK is unavailable. */}

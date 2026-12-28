@@ -6245,7 +6245,7 @@ function fold434(title,body){return '<details class="card curso-group"><summary>
 function menu434(){var dest=estudo.includes(tab)?'estudos':biblioteca.includes(tab)?'mais':tab;document.querySelectorAll('#barraBaixo button').forEach(function(b){var a=b.getAttribute('data-barra')===dest;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var g=document.getElementById('mc-settings');if(g)g.setAttribute('aria-pressed',String(tab==='config'))}
 atualizarMenu=menu434;
 vMais=function(){return head434('Biblioteca','Materiais de consulta e conteúdo complementar.')+'<div class="card mc-link-list">'+link434('regrinhas','Regrinhas','Gramática, pronúncia e tons','文')+link434('dicas','Dicas e anotações','Sua biblioteca pessoal e áudios','记')+link434('mapa','Radicais e pecinhas','Componentes, histórias e quebra-cabeça','字')+link434('dicionario','Palavras e caracteres','Consulta por palavras e acesso à biblioteca de caracteres','漢')+link434('videos','Vídeos salvos','Seu acervo de vídeos','看')+'</div>'+fold434('Materiais complementares',link434('dorama','Doramas','Frases de séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Frases para lojas e ambiente hospitalar','用'))};
-function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte o progresso em JSON ou junte uma cópia anterior ao atual. O JSON não contém gravações de áudio nem arquivos de mídia; a recuperação local separada inclui esses dados.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+mcRecoveryPanel()+(window.mcChatPanel?window.mcChatPanel():'')+'</div><div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.50. As aulas de 1–6 usam uma referência didática aproximada; a ponte avançada para HSK 7–9 complementa leitura, escuta, escrita, tradução e fala. Não é o currículo oficial completo nem certificação HSK.</p></div>'}
+function config434(){return head434('Configurações','Sua conta e seus dados.')+'<div class="card" id="loginCard"><h2>Sincronização</h2><p class="mu">Use a mesma conta do VivaBem para sincronizar o progresso. Se não entrar, seus estudos ficam neste aparelho.</p><div id="loginBox">'+loginBoxHTML()+'</div></div><div class="card"><h2>Backup</h2><p class="mu">Exporte o progresso em JSON ou junte uma cópia anterior ao atual. O JSON não contém gravações de áudio nem arquivos de mídia; a recuperação local separada inclui esses dados.</p><div class="row"><button type="button" onclick="exportarBackup()">Exportar</button><label class="ghost mc-import">Importar<input type="file" accept="application/json,.json" hidden onchange="importarBackup(this)"></label></div>'+mcRecoveryPanel()+(window.mcChatPanel?window.mcChatPanel():'')+'</div>'+(window.mcPushPanel?window.mcPushPanel():'')+'<div class="card"><h2>Sobre o curso</h2><p class="mu">Meu Chinês · versão 4.50. As aulas de 1–6 usam uma referência didática aproximada; a ponte avançada para HSK 7–9 complementa leitura, escuta, escrita, tradução e fala. Não é o currículo oficial completo nem certificação HSK.</p></div>'}
 function situacoes434(){return head434('Situações reais','Frases e áudios contextualizados.')+'<div class="card mc-link-list">'+link434('dorama','Doramas','Reconhecer frases em séries históricas e de fantasia','剧')+link434('kit','Compras e trabalho','Lojas e ambiente hospitalar','用')+'</div>'}
 function reviewnav(){return back434('estudos','Estudos')+head434('Revisão','Uma área para rever o que você aprendeu.')+'<div class="curso-tabs mc-segment">'+[['srs','Revisão do dia'],['erroscurso','Erros'],['dificeis','Prática extra']].map(function(x){return '<button type="button" class="'+(tab===x[0]?'selected':'ghost')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'}
 function review434(){if(tab==='srs')return reviewnav()+vSrs();if(tab==='revisao')return reviewnav()+vRevisaoCartoes();if(tab==='erroscurso')return reviewnav()+mc434Erros();return reviewnav()+'<div class="card mc-link-list">'+link434('revisao','Cartões livres','Revisar sem alterar a fila agendada')+'</div>'+fold434('Palavras difíceis',oldDificeis())+fold434('Prática das expressões difíceis','<div class="estudos" id="lapidacaoCard">'+lapidacaoHTML()+'</div>')}
@@ -6510,6 +6510,7 @@ window.addEventListener('offline',function(){atualizarAvisoOffline();if(!mcSwitc
 atualizarAvisoOffline();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){if(r&&r.update)r.update()}).catch(function(){})}
 </script>
+<script src="notifications.js"></script>
 <script type="module">
 /* Nuvem (3.3 + união 3.9): o formulário já vem pronto na tela; este
    módulo só cuida de entrar/sair/sincronizar. O Firebase é carregado
@@ -6549,7 +6550,7 @@ async function carregarNuvem(){
         if(window.mcSwitchAccount(user?user.uid:null))return;
         uid=user?user.uid:null;window.mcAuthGate(false);
         if(user){
-          mostrarEntrada(user.email);if(window.tab==='config'&&window.render)window.render();sincronizarNuvem();
+          mostrarEntrada(user.email);if(window.tab==='config'&&window.render)window.render();sincronizarNuvem().then(ok=>{if(ok&&uid===user.uid&&window.mcPushRefresh)window.mcPushRefresh()});
           // New records only: no broad queries, no deletion, no replacement of course data.
           var sessionUid=user.uid;
           if(collection&&onSnapshot)chatUnsubscribe=onSnapshot(collection(db,'users',sessionUid,'chinesChatSessions'),function(snapshot){
@@ -6648,7 +6649,8 @@ window.fbOut=async function(){
  try{window.mcWriteState(window.S)}catch(e){if(!confirm('Não foi possível confirmar a gravação local. Sair mesmo assim?'))return}
  clearTimeout(saveTimer);await sincronizarNuvem();
  if(uid!==sessionUid||auth.currentUser?.uid!==sessionUid)return;
- try{await signOut(auth)}catch(e){fbMsg('Não foi possível sair. Tente novamente.')}
+ if(window.mcPushSignout&&!await window.mcPushSignout()){syncStatus('Desative as notificações com internet antes de sair, para evitar que esta conta receba avisos neste aparelho.');return}
+  try{await signOut(auth)}catch(e){fbMsg('Não foi possível sair. Tente novamente.')}
 };
 /* 🎧 Áudio das dicas na nuvem (4.12): documentos próprios em
    pedaços de até 600000 bytes binários (base64), fora do documento
@@ -6703,6 +6705,44 @@ window.fbAudioApagar=async function(audioId,tam){
     if(uid!==sessionUid||auth.currentUser?.uid!==sessionUid)return;
     try{await deleteDoc(doc(db,'users',sessionUid,'chinesAudios',audioId+'_'+n))}catch(e){}
   }
+};
+let pushModules=null,pushMessaging=null,pushListener=null,pushOp=Promise.resolve();
+window.mcPushCloud=function(action,prefs){
+  const run=async()=>{
+    const sessionUid=uid;
+    function current(){return !!sessionUid&&uid===sessionUid&&auth?.currentUser?.uid===sessionUid&&window.mcScopeMatches(sessionUid)}
+    if(!current())throw Error('Entre na sua conta para configurar notificações.');
+    if(!pushModules)pushModules=Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js'),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js')]).catch(e=>{pushModules=null;throw e});
+    const [msg,fn]=await pushModules;if(!await msg.isSupported())throw Error('Notificações push indisponíveis neste navegador.');
+    if(!current())throw Error('A conta mudou.');
+    const functions=fn.getFunctions(fbApp,'us-central1'),call=(name,data)=>fn.httpsCallable(functions,name)(data);
+    const messaging=pushMessaging||(pushMessaging=msg.getMessaging(fbApp)),tokenKey=window.mcScopedKey('mcPushToken');
+    let token=localStorage.getItem(tokenKey);
+    if(action==='disable'){
+      if(token){await call('mcPushDisable',{token});if(!current())throw Error('A conta mudou.');}
+      await msg.deleteToken(messaging);localStorage.removeItem(tokenKey);return;
+    }
+    if(action==='test'){
+      if(!token)throw Error('Ative as notificações primeiro.');
+      await call('mcPushTest',{token});return;
+    }
+    if(!await sincronizarNuvem())throw Error('Não foi possível confirmar o progresso na nuvem.');
+    if(!current())throw Error('A conta mudou.');
+    const config=(await call('mcPushConfig',{})).data;
+    if(!config?.vapidKey)throw Error('Envio automático ainda não configurado no Firebase.');
+    const reg=await navigator.serviceWorker.ready;
+    const next=await msg.getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
+    if(!next||!current())throw Error('Não foi possível cadastrar este aparelho.');
+    if(token&&token!==next)await call('mcPushDisable',{token});
+    if(!current())throw Error('A conta mudou.');
+    // Keep token locally before registering, so sign-out can revoke even after a network timeout.
+    localStorage.setItem(tokenKey,next);
+    await call('mcPushRegister',{token:next,prefs});
+    if(!current())throw Error('A conta mudou.');
+    if(pushListener)pushListener();
+    pushListener=msg.onMessage(messaging,p=>{if(current()&&p.data?.mc==='1')reg.showNotification('Meu Chinês',{body:p.data.body,tag:p.data.tag,icon:'icon-192.png',data:{mc:1}}).catch(()=>{})});
+  };
+  const result=pushOp.then(run);pushOp=result.catch(()=>{});return result;
 };
 window.addEventListener('online',function(){window.fbSync()});
 carregarNuvem();
