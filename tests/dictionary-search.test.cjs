@@ -118,3 +118,18 @@ test('abrir ficha de biblioteca a partir de Palavras e voltar, sem rede para car
  assert.match(app.innerHTML,/Radical Kangxi/);assert.match(app.innerHTML,/← Resultados/);
  box.window.HZ.back();assert.equal(box.tab,'dicionario');
 });
+
+test('revisão individual de caracteres: termos corrigidos e status preservados',()=>{
+ const {search,c}=setup();
+ const index=c.MC_HANZI_INDEX;
+ for(const [zh,py,pt] of [['姜','jiang1','gengibre'],['浪','lang4','onda'],['锡','xi1','estanho'],['键','jian4','tecla'],['泵','beng4','bomba'],['上','shang4','superior'],['们','men','plural']]){
+  const r=index.chars.find(x=>x[0]===zh);assert.ok(r[5].includes(pt),zh);
+  assert.ok(search(py).some(x=>x.w.zh===zh&&x.w.pt.includes(pt)),zh);
+  if(!['上','们'].includes(zh))assert.equal(r[6],'manual');
+ }
+ assert.equal(index.coverage.ptReference,index.chars.filter(r=>r[5]&&r[6]&&!['manual','curso'].includes(r[6])).length);
+ assert.equal(index.coverage.ptManual,index.chars.filter(r=>r[6]==='manual').length);
+ assert.equal(index.coverage.ptMissing,index.chars.filter(r=>!r[5]).length);
+ assert.ok(search('受伤').some(x=>x.w.zh==='受伤'&&x.w.pt.includes('sofrer ferimentos')));
+ assert.ok(search('消毒').some(x=>x.w.zh==='消毒'&&x.w.pt.includes('desinfetar')));
+});
