@@ -62,8 +62,30 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.ok(await page.locator('.big').filter({hasText:'们'}).count());
   assert.equal(await page.evaluate(()=>JSON.stringify([S.done,S.known,S.fav,S.wordStatus,S.provinhas])),beforeSearch);
   await page.getByRole('button',{name:'← Voltar pras Palavras'}).click();
+  await page.locator('#q').fill('怎');
+  await page.waitForFunction(()=>document.querySelector('.palavra-card .hanzi')?.textContent==='怎');
+  await page.locator('.palavra-card').first().click();
+  await page.getByText('Tradução em português ainda não revisada',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'← Resultados',exact:true}).click();
+  assert.equal(await page.locator('#q').inputValue(),'怎');
+  await page.locator('#q').fill('氵');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.palavra-card')).some(e=>e.textContent.includes('Radical')));
+  await page.locator('.palavra-card').filter({hasText:'Radical'}).first().click();
+  await page.getByText(/Radical Kangxi/).waitFor();
+  await page.getByRole('button',{name:'← Resultados',exact:true}).click();
   await page.locator('#q').fill('');
   await page.waitForFunction(()=>document.querySelectorAll('.palavra-card').length===0);
+  assert.ok(await page.evaluate(()=>[1,2,3,4,5,6,7,8,9].every(hskAberto)));
+  await page.getByText('Filtrar por nível',{exact:true}).click();
+  await page.getByRole('button',{name:'HSK 6',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelectorAll('.palavra-card').length>0);
+  await page.locator('.palavra-card').first().click();
+  await page.getByRole('button',{name:'Marcar "já sei"',exact:true}).waitFor();
+  await page.getByRole('button',{name:'← Voltar pras Palavras'}).click();
+  await page.locator('#q').fill('x');
+  await page.locator('#q').fill('');
+  await page.waitForFunction(()=>document.querySelectorAll('.palavra-card').length===0);
+
 
   await page.getByText('Filtrar por nível',{exact:true}).click();
   await page.getByRole('button',{name:'HSK 7–9',exact:true}).click();
