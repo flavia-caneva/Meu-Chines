@@ -53,7 +53,8 @@ function drawList(){
  let all=filtered(), pages=Math.max(1,Math.ceil(all.length/PAGE));page=Math.min(page,pages-1);
  let rows=all.slice(page*PAGE,(page+1)*PAGE).map(([r,i])=>{
  const label=mode==='rad'?r[2]:r[5]||'Sem definição localizada nas fontes';
- return '<button class="mc-list-link" type="button" onclick="HZ.'+(mode==='rad'?'rad':'open')+'('+i+')"><span class="mc-symbol" style="font-size:27px">'+E(r[0])+'</span><span><b>'+E(r[1])+'</b><small>'+E(label)+((mode!=='rad'&&r[6]&&r[6]!=='manual'&&r[6]!=='curso')?' · referência automática':'')+'</small></span><span class="mc-chevron" aria-hidden="true">›</span></button>';
+ const usage=mode==='chars'&&typeof mcUsageNote==='function'?mcUsageNote(r[0]):null;
+ return '<button class="mc-list-link" type="button" onclick="HZ.'+(mode==='rad'?'rad':'open')+'('+i+')"><span class="mc-symbol" style="font-size:27px">'+E(r[0])+'</span><span><b>'+E(r[1])+'</b><small>'+E(label)+(usage?' · '+E(usage.label):'')+((mode!=='rad'&&r[6]&&r[6]!=='manual'&&r[6]!=='curso')?' · referência automática':'')+'</small></span><span class="mc-chevron" aria-hidden="true">›</span></button>';
  }).join('');
  el.innerHTML='<p class="mu">'+fmt(all.length)+' '+(mode==='rad'?'radicais':'caracteres')+' · página '+(page+1)+' de '+pages+'</p>'+(rows?'<div class="card mc-link-list">'+rows+'</div>':'<div class="card"><p>Nenhum resultado. Tente outro termo ou remova os filtros.</p></div>')+(pages>1?'<div class="row" style="justify-content:space-between"><button class="ghost" type="button" '+(page===0?'disabled':'')+' onclick="HZ.page(-1)">← Anterior</button><button class="ghost" type="button" '+(page===pages-1?'disabled':'')+' onclick="HZ.page(1)">Próxima →</button></div>':'');
 }
@@ -95,7 +96,7 @@ function wordExamples(c){
 function showChar(i){
  if(!base||!base.chars[i])return;stop();choice=i;selectedRad=-1;let token=++epoch,r=base.chars[i],a=$('app');
  a.innerHTML=title()+button('← Resultados','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:76px;line-height:1.25">'+E(r[0])+'</div><div class="pinyin" style="font-size:24px">'+E(r[1])+'</div><p>'+E(r[5]||'Sem definição localizada nas fontes')+'</p>'+((r[6]&&r[6]!=='manual'&&r[6]!=='curso')?'<p class="mu">Tradução automática de referência, não revisada individualmente. Fonte: '+E(({mmh:'Make Me a Hanzi',cedict:'CC-CEDICT',unihan:'Unicode Unihan','cedict-context':'CC-CEDICT (sentido em contexto)',wiktionary:'Wiktionary'})[r[6]]||r[6])+(r[7]?' · original: '+E(r[7]):'')+'</p>':'')+'<p class="mu">Grupo '+leve(i)+' · '+(r[3]?r[3]+' traços':'traços não confirmados')+(r[2]?' · radical: '+E(r[2]):' · radical não confirmado')+'</p><div class="row" style="justify-content:center">'+button('Ouvir','HZ.audio('+i+')',false)+button('Ver ordem dos traços','HZ.trace('+i+')',false)+button('Ver palavras com este caractere','HZ.words('+i+')',false)+'</div><p class="mu">O áudio do aparelho pode escolher outra leitura em caracteres polifônicos; ouça palavras em contexto.</p><div id="hanziStroke"></div></div>'+
- (r[4]?'<div class="card"><h3>Formas tradicionais relacionadas</h3><p class="hanzi" style="font-size:26px">'+E(r[4])+'</p><p class="mu">Correspondências variam pelo sentido; o próprio caractere simplificado também pode existir na escrita tradicional.</p></div>':'')+'<div id="hzDetail" class="card"><p class="mu">Carregando composição gráfica…</p></div>'+wordExamples(r[0])+'<div class="card"><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?page=worddict&amp;wdqb='+encodeURIComponent(r[0])+'">Consultar também em dicionário externo</a></div>';
+ (r[4]?'<div class="card"><h3>Formas tradicionais relacionadas</h3><p class="hanzi" style="font-size:26px">'+E(r[4])+'</p><p class="mu">Correspondências variam pelo sentido; o próprio caractere simplificado também pode existir na escrita tradicional.</p></div>':'')+'<div id="hzDetail" class="card"><p class="mu">Carregando composição gráfica…</p></div>'+(typeof mcUsageCard==='function'?mcUsageCard(r[0]):'')+wordExamples(r[0])+'<div class="card"><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?page=worddict&amp;wdqb='+encodeURIComponent(r[0])+'">Consultar também em dicionário externo</a></div>';
  chunk(i).then(arr=>{
   if(token!==epoch||!$('hzDetail'))return;
   const d=arr[i%500]||[], ids=d[0];
@@ -131,8 +132,13 @@ window.HZ={
 };
 function renderLoaded(a){
  const pick=typeof window.mcTakeHanziPick==='function'?window.mcTakeHanziPick():null;
- if(pick&&pick.kind==='char'&&base.chars[pick.index]){fromSearch=true;showChar(pick.index);return}
- if(pick&&pick.kind==='rad'&&base.radicals[pick.index]){fromSearch=true;showRad(pick.index);return}
+ if(pick){
+  const map=pick.kind==='char'?byChar:pick.kind==='rad'?radMap:null;
+  const exact=map&&typeof pick.hanzi==='string'?map.get(pick.hanzi):undefined;
+  if(exact!==undefined){fromSearch=true;if(pick.kind==='char')showChar(exact);else showRad(exact);return}
+  choice=-1;selectedRad=-1;fromSearch=true;epoch++;
+  a.innerHTML=title()+'<div class="card"><p>Não foi possível localizar a ficha exata. Volte a Palavras e tente novamente.</p>'+button('← Palavras','HZ.back()',false)+'</div>';return;
+ }
  if(choice>=0)showChar(choice);else if(selectedRad>=0)showRad(selectedRad);else list(a);
 }
 window.hanziRender=function(a){

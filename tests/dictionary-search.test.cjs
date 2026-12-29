@@ -108,13 +108,13 @@ test('acesso HSK 1–9 não grava aprovação nem desbloqueio fictício',()=>{
 });
 test('abrir ficha de biblioteca a partir de Palavras e voltar, sem rede para carregar o índice',async()=>{
  const {c}=setup();
- const app={innerHTML:''},detail={innerHTML:''},calls=[];let pick={kind:'char',index:c.dicLibraryId('怎')};
+ const app={innerHTML:''},detail={innerHTML:''},calls=[];let pick={kind:'char',index:c.dicLibraryId('怎'),hanzi:'怎'};
  const box={MC_HANZI_INDEX:serial(c.MC_HANZI_INDEX),DATA:{words:[]},tab:'hanzi',document:{getElementById:id=>id==='app'?app:id==='hzDetail'?detail:null},window:{scrollTo(){},mcTakeHanziPick(){const r=pick;pick=null;return r}},fetch:async url=>{calls.push(url);throw Error('offline')},go(t){box.tab=t;box.window.HZ.leave()}};
  vm.createContext(box);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','hanzi-biblioteca.js'),'utf8'),box);
  box.window.hanziRender(app);await new Promise(resolve=>setImmediate(resolve));
  assert.match(app.innerHTML,/怎/);assert.match(app.innerHTML,/como; de que maneira/);assert.ok(!calls.includes('hanzi-index.json'));
  box.window.HZ.back();assert.equal(box.tab,'dicionario');
- box.tab='hanzi';pick={kind:'rad',index:c.MC_HANZI_INDEX.radicals.findIndex(r=>r[0]==='水')};box.window.hanziRender(app);
+ box.tab='hanzi';pick={kind:'rad',index:c.MC_HANZI_INDEX.radicals.findIndex(r=>r[0]==='水'),hanzi:'水'};box.window.hanziRender(app);
  assert.match(app.innerHTML,/Radical Kangxi/);assert.match(app.innerHTML,/← Resultados/);
  box.window.HZ.back();assert.equal(box.tab,'dicionario');
 });
@@ -166,4 +166,47 @@ test('auditoria digital: definições revisadas, leituras múltiplas e lacunas p
  }
  assert.ok(search('考量').some(x=>x.w.zh==='考量'&&x.w.pinyin==='kǎoliáng'));
  assert.equal(c.MC_HANZI_INDEX.coverage.pt,7995);assert.equal(c.MC_HANZI_INDEX.coverage.ptMissing,110);assert.equal(c.MC_HANZI_INDEX.coverage.ptReference,6446);
+});
+
+test('contexto lexical: 也 e 亦 distintos; outras notas por hanzi exato, com fontes',()=>{
+ const {c,search}=setup();
+ c.esc=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+ for(const [zh,py,term] of [['也','yě','cotidiano'],['亦','yì','literário'],['还','hái','continuidade'],['又','yòu','repetição'],['再','zài','repetição']]){
+  const note=c.mcUsageNote(zh);assert.ok(note&&note.sources.length);assert.match(note.py,new RegExp(py));assert.ok(note.zh.includes(zh));assert.ok(note.pt);
+  assert.match(c.mcUsageCard(zh),new RegExp(term));assert.match(c.mcUsageCard(zh),/https:\/\//);
+  assert.ok(search(zh).some(x=>x.w.zh===zh));
+ }
+ assert.match(c.mcUsageLabel('也'),/cotidiano/);assert.match(c.mcUsageLabel('亦'),/literário/);
+ assert.equal(c.mcUsageNote('也许'),null);assert.equal(c.mcUsageNote('toString'),null);assert.equal(c.mcUsageCard('人'),'');
+ const chars=c.MC_HANZI_INDEX.chars;
+ assert.equal(new Set(chars.map(r=>r[0])).size,8105);
+ chars.forEach((r,i)=>assert.equal(c.dicLibraryId(r[0]),i));
+ c.go=t=>assert.equal(t,'hanzi');
+ c.mcOpenLibraryResult('char',c.dicLibraryId('也'),'也');
+ assert.deepEqual(serial(c.window.mcTakeHanziPick()),{kind:'char',index:c.dicLibraryId('也'),hanzi:'也'});
+ assert.equal(c.window.mcTakeHanziPick(),null);
+});
+
+test('Biblioteca resolve por hanzi exato mesmo se o índice recebido estiver desatualizado',async()=>{
+ const {c}=setup(),app={innerHTML:''},detail={innerHTML:''};
+ let pick={kind:'char',index:c.dicLibraryId('亦'),hanzi:'也'};
+ const box={MC_HANZI_INDEX:serial(c.MC_HANZI_INDEX),DATA:{words:[]},tab:'hanzi',document:{getElementById:id=>id==='app'?app:id==='hzDetail'?detail:null},window:{scrollTo(){},mcTakeHanziPick(){const r=pick;pick=null;return r}},fetch:async()=>{throw Error('offline')},go(t){box.tab=t;box.window.HZ.leave()},mcUsageNote:c.mcUsageNote,mcUsageCard:zh=>'<div>Contexto '+zh+'</div>'};
+ vm.createContext(box);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','hanzi-biblioteca.js'),'utf8'),box);
+ box.window.hanziRender(app);await new Promise(resolve=>setImmediate(resolve));
+ assert.match(app.innerHTML,/font-size:76px;line-height:1.25">也<\/div>/);assert.match(app.innerHTML,/Contexto 也/);
+ pick={kind:'char',index:c.dicLibraryId('也'),hanzi:'亦'};box.window.hanziRender(app);
+ assert.match(app.innerHTML,/font-size:76px;line-height:1.25">亦<\/div>/);assert.match(app.innerHTML,/Contexto 亦/);
+ pick={kind:'char',index:c.dicLibraryId('也'),hanzi:'não existe'};box.window.hanziRender(app);
+ assert.match(app.innerHTML,/Não foi possível localizar a ficha exata/);assert.doesNotMatch(app.innerHTML,/font-size:76px/);
+ pick={kind:'rad',index:0,hanzi:'水'};box.window.hanziRender(app);assert.match(app.innerHTML,/font-size:70px">水<\/div>/);
+});
+
+test('ficha de Palavras inclui contexto sem alterar estado de estudo',()=>{
+ const {c}=setup();c.esc=s=>String(s);c.tonePinyin=s=>s;
+ c.S={known:{你:true},fav:{},done:{},wordStatus:{}};c.fichaTrac=()=>'';const before=serial(c.S);
+ vm.runInContext(html.slice(html.indexOf('function vFicha(i)'),html.indexOf('function showStrokes(',html.indexOf('function vFicha(i)'))),c);
+ const i=c.DATA.words.findIndex(w=>w.zh==='也');assert.ok(i>=0);
+ const result=c.vFicha(i);assert.match(result,/Uso e diferenças/);assert.match(result,/Uso cotidiano/);assert.match(result,/Ver detalhes na biblioteca/);
+ assert.deepEqual(serial(c.S),before);
+ assert.match(html,/mcUsageLabel\(x\.w\.zh\)/);
 });
