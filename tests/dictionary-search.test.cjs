@@ -210,3 +210,33 @@ test('ficha de Palavras inclui contexto sem alterar estado de estudo',()=>{
  assert.deepEqual(serial(c.S),before);
  assert.match(html,/mcUsageLabel\(x\.w\.zh\)/);
 });
+
+test('auditoria linguística: notas por identidade, exemplos e leituras alternativas',()=>{
+ const {c,search}=setup();c.esc=s=>String(s);
+ for(const zh of ['行','重','长','乐','着','了','的','地','得','看','会','能','可以','不','没','两','二','个','你','您','土','士','未','末']){
+  const n=c.mcUsageNote(zh);assert.ok(n&&n.sources.length&&n.examples.length,zh);
+  for(const e of n.examples){assert.ok(e.zh.includes(zh)&&e.py&&e.pt,zh)}
+  assert.match(c.mcUsageCard(zh),/Ouvir exemplo/);assert.ok(search(zh).some(x=>x.w.zh===zh),zh);
+ }
+ assert.equal(c.mcUsageNote('银行'),null);
+ for(const [zh,py,meaning] of [['行','hàng','fileira de árvores'],['着','zháo','resultado'],['着','zhuó','pousar'],['了','liǎo','entender'],['的','dī','táxi'],['看','kān','vigiar'],['会','kuài','contabilidade'],['没','mò','afundar']]){
+  const r=c.MC_HANZI_INDEX.chars.find(r=>r[0]===zh);assert.ok(r[1].includes(py)&&r[5].includes(meaning),zh);
+  assert.ok(search(py).some(x=>x.w.zh===zh&&x.rank<=1),zh+' '+py);
+  assert.ok(search(meaning).some(x=>x.w.zh===zh),meaning);
+ }
+ assert.match(c.mcUsageCard('行'),/银行/);assert.match(c.mcUsageCard('行'),/步行/);
+ assert.match(c.mcUsageNote('未').rule,/segundo horizontal/);assert.match(c.mcUsageNote('末').rule,/horizontal superior/);
+});
+
+test('inventário linguístico reproduzível, sem declarar revisão integral',()=>{
+ const cp=require('node:child_process'),root=path.join(__dirname,'..');
+ const actual=JSON.parse(cp.execFileSync(process.execPath,[path.join(root,'scripts/auditoria-linguistica.cjs')],{encoding:'utf8',maxBuffer:8*1024*1024}));
+ const documented=JSON.parse(fs.readFileSync(path.join(root,'docs/auditoria-linguistica-inventario.json'),'utf8'));
+ assert.deepEqual(actual,documented);
+ assert.equal(actual.caracteres.length,8105);
+ assert.ok(actual.caracteres.every(r=>r[3].includes('nota_contextual_consultada')||r[3].includes('contexto_pendente')));
+ assert.ok(actual.palavras.every(r=>r[4].includes('nota_contextual_consultada')||r[4].includes('contexto_pendente')));
+ assert.ok(actual.caracteres.find(r=>r[1]==='重')[3].includes('nota_contextual_consultada'));
+ assert.ok(actual.caracteres.find(r=>r[1]==='龘')?.[3].includes('contexto_pendente')||!actual.caracteres.some(r=>r[1]==='龘'));
+ assert.ok(actual.summary.sem_pt>0&&actual.summary.pt_referencia>0);
+});
