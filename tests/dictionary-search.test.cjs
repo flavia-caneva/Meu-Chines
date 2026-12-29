@@ -133,3 +133,25 @@ test('revisão individual de caracteres: termos corrigidos e status preservados'
  assert.ok(search('受伤').some(x=>x.w.zh==='受伤'&&x.w.pt.includes('sofrer ferimentos')));
  assert.ok(search('消毒').some(x=>x.w.zh==='消毒'&&x.w.pt.includes('desinfetar')));
 });
+
+test('auditoria Taranov: novas consultas em família e saúde sem nível fictício',()=>{
+ const {c,search}=setup();
+ for(const [zh,py,pt,tema] of [["出生日期","chūshēng rìqī","data de nascimento","Família e identificação"],["出生地","chūshēngdì","local de nascimento; lugar onde nasceu","Família e identificação"],["身高","shēngāo","altura de uma pessoa; estatura","Família e identificação"],["父母","fùmǔ","pais; pai e mãe","Família e identificação"],["孙女","sūnnǚ","neta; tradicionalmente, filha do filho","Família e identificação"],["堂兄弟","tángxiōngdì","primos homens, filhos de irmãos do pai","Família e identificação"],["表兄弟","biǎoxiōngdì","primos homens, filhos de irmãs do pai ou de irmãos e irmãs da mãe","Família e identificação"],["孩子们","háizimen","crianças; grupo de crianças","Família e identificação"],["胃炎","wèiyán","gastrite","Saúde e medicina"],["支气管炎","zhīqìguǎnyán","bronquite","Saúde e medicina"],["食物中毒","shíwù zhòngdú","intoxicação alimentar","Saúde e medicina"],["便秘","biànmì","constipação intestinal; prisão de ventre","Saúde e medicina"],["阑尾炎","lánwěiyán","apendicite","Saúde e medicina"],["糖尿病","tángniàobìng","diabetes mellitus; diabetes","Saúde e medicina"],["流感","liúgǎn","gripe; influenza","Saúde e medicina"]]){
+  const rows=search(zh).filter(x=>x.w.zh===zh&&!x.libraryKind);
+  assert.equal(rows.length,1,zh);assert.equal(rows[0].w.pinyin,py);assert.equal(rows[0].w.pt,pt);
+  assert.equal(rows[0].w.hsk,0);assert.equal(rows[0].w.tema,tema);
+  assert.ok(search(py).some(x=>x.w.zh===zh&&x.rank<=1));
+ }
+ assert.ok(search('孙子').some(x=>x.w.zh==='孙子'&&x.w.pt.includes('neto')&&!x.w.pt.includes('neto; filho')));
+ assert.ok(search('这么').length);assert.ok(search('么').some(x=>x.w.zh==='么'&&x.w.pt.includes('这么')));
+ assert.ok(search('便秘').some(x=>x.w.pinyin==='biànmì'));
+});
+test('deduplicação na consulta geral preserva acepções e filtros de estudo',()=>{
+ const {search}=setup();
+ assert.equal(search('上班').filter(x=>x.w.zh==='上班').length,1);
+ assert.equal(search('尝').filter(x=>x.w.zh==='尝').length,1);
+ assert.equal(search('发').filter(x=>x.w.zh==='发'&&x.w.pinyin==='fā').length,1);
+ assert.equal(search('花').filter(x=>x.w.zh==='花').length,2);
+ assert.ok(search('尝','3').some(x=>x.w.zh==='尝'));
+ assert.ok(search('尝','4').some(x=>x.w.zh==='尝'));
+});
