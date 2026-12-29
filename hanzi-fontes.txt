@@ -280,3 +280,30 @@ whether future versions of the GNU Lesser General Public License shall
 apply, that proxy's public statement of acceptance of any version is
 permanent authorization for you to choose that version for the
 Library.
+
+--- Complementação de significados (versão 4.54) ---
+Os significados são glossários de referência, não uma tradução contextual nem
+uma revisão linguística integral. As definições preexistentes foram preservadas.
+No hanzi-index.json (também embutido no index.html para consulta offline):
+[0–5] são os campos originais; [6] identifica a origem da nova tradução;
+[7], se presente, guarda a glosa de referência em inglês; [8], quando
+presente, identifica a revisão do Wiktionary. "manual" indica glossas
+conferidas nesta atualização; "curso" reaproveita glossas do próprio curso.
+"mmh", "cedict", "unihan", "cedict-context" e "wiktionary" indicam
+traduções automáticas de referência, claramente sinalizadas na interface.
+As glosas sem fonte confiável continuam vazias.
+
+mmh: Make Me a Hanzi, com a licença e atribuição acima; glosas traduzidas
+para português e adaptadas da base existente, sob LGPL v3 ou posterior.
+cedict / cedict-context: CC-CEDICT, MDBG, colaboradores do CC-CEDICT,
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+(espelho https://github.com/rhcarvalho/cedict, edição 2026-12-28).
+Glosas originais e suas traduções para português identificadas por esses
+códigos estão sob CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+unihan: Unicode Unihan 17.0.0, propriedade kDefinition,
+https://www.unicode.org/reports/tr38/ e https://www.unicode.org/license.txt
+Copyright © 1991-2025 Unicode, Inc. Licença Unicode, Inc.
+wiktionary: Wiktionary em inglês, comunidade de editores; glosas adaptadas
+da seção Chinese. CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Cada revisão original pode ser consultada em https://en.wiktionary.org/?oldid=ID
+usando o identificador [8] da linha correspondente.

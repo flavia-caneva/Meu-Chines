@@ -58,7 +58,7 @@ test('todos os níveis: entradas, índices e metas originais intactos; caractere
  assert.ok(additions.every(w=>w.zh&&w.pinyin&&w.pt&&w.hsk===0));
  const index=JSON.parse(fs.readFileSync(path.join(__dirname,'..','hanzi-index.json'),'utf8'));
  const have=new Set(words.map(w=>w.zh));
- assert.ok(index.chars.filter(r=>r[1]&&r[5]).every(r=>have.has(r[0])));
+ assert.ok(index.chars.filter(r=>r[1]&&r[5]).every(r=>have.has(r[0])||c.dicLibraryId(r[0])>=0));
  const before=words.length;c.mcRegisterDictionaryExtras(words,c.DATA.lessons);assert.equal(words.length,before);
  assert.equal(search('','1').length,150);
  assert.equal(search('','7').length,prior.filter(w=>w.mcBridge).length);
@@ -79,13 +79,21 @@ test('índice unificado: todos os 8.105 caracteres e 214 radicais, com as leitur
   for(const reading of r.index.pinyin.filter(Boolean))assert.ok(c.dicRank(r.index,reading,'x-not-hanzi',reading,reading,false)<=1);
  }
  assert.equal(c.dicLibraryId('怎'),index.chars.findIndex(r=>r[0]==='怎'));
- const word=search('怎').find(r=>r.w.zh==='怎');assert.equal(word.libraryKind,'char');assert.equal(word.w.pt,'');
+ const word=search('怎').find(r=>r.w.zh==='怎');assert.equal(word.libraryKind,'char');assert.equal(word.w.pt,'como; de que maneira');
  assert.ok(search('zen3').some(r=>r.w.zh==='怎'&&r.rank<=1));
  assert.ok(search('師').some(r=>r.w.zh==='师'&&r.libraryKind==='char'));
  assert.ok(search('氵').some(r=>r.libraryKind==='rad'&&r.w.zh==='水'));
  assert.ok(search('traço vertical').some(r=>r.libraryKind==='rad'&&r.w.zh==='丨'));
  assert.equal(search('上').filter(r=>r.w.zh==='上'&&r.libraryKind==='char').length,0);
- assert.ok(search('tradução em português ainda não revisada').every(r=>r.w.pt));
+ assert.ok(search('sem definição localizada nas fontes').every(r=>r.w.pt));
+ assert.equal(index.coverage.pt,index.chars.filter(r=>r[5]).length);
+ assert.equal(index.coverage.ptMissing,8105-index.coverage.pt);
+ assert.ok(index.coverage.pt>=7900);
+ for(const [hanzi,pinyin,meaning] of [['狠','hen3','cruel'],['痕','hen2','cicatriz'],['怎','zen3','como'],['上','shang','cima'],['们','men','plural']]){
+  assert.ok(search(pinyin).some(r=>r.w.zh===hanzi&&r.w.pt.includes(meaning)));
+  assert.ok(search(meaning).some(r=>r.w.zh===hanzi));
+ }
+ assert.ok(index.chars.filter(r=>r[6]&&r[6]!=='manual'&&r[6]!=='curso').every(r=>r[5]&&r[7]));
  assert.ok(search('','4').every(r=>!r.libraryKind));
  assert.ok(search('','7').every(r=>!r.libraryKind));
  assert.ok(search('','0').every(r=>!r.libraryKind));
@@ -104,7 +112,7 @@ test('abrir ficha de biblioteca a partir de Palavras e voltar, sem rede para car
  const box={MC_HANZI_INDEX:serial(c.MC_HANZI_INDEX),DATA:{words:[]},tab:'hanzi',document:{getElementById:id=>id==='app'?app:id==='hzDetail'?detail:null},window:{scrollTo(){},mcTakeHanziPick(){const r=pick;pick=null;return r}},fetch:async url=>{calls.push(url);throw Error('offline')},go(t){box.tab=t;box.window.HZ.leave()}};
  vm.createContext(box);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','hanzi-biblioteca.js'),'utf8'),box);
  box.window.hanziRender(app);await new Promise(resolve=>setImmediate(resolve));
- assert.match(app.innerHTML,/怎/);assert.match(app.innerHTML,/português ainda não revisada/);assert.ok(!calls.includes('hanzi-index.json'));
+ assert.match(app.innerHTML,/怎/);assert.match(app.innerHTML,/como; de que maneira/);assert.ok(!calls.includes('hanzi-index.json'));
  box.window.HZ.back();assert.equal(box.tab,'dicionario');
  box.tab='hanzi';pick={kind:'rad',index:c.MC_HANZI_INDEX.radicals.findIndex(r=>r[0]==='水')};box.window.hanziRender(app);
  assert.match(app.innerHTML,/Radical Kangxi/);assert.match(app.innerHTML,/← Resultados/);

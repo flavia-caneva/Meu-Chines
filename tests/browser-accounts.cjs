@@ -65,7 +65,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.locator('#q').fill('怎');
   await page.waitForFunction(()=>document.querySelector('.palavra-card .hanzi')?.textContent==='怎');
   await page.locator('.palavra-card').first().click();
-  await page.getByText('Tradução em português ainda não revisada',{exact:true}).waitFor();
+  await page.getByText('como; de que maneira',{exact:true}).waitFor();
   await page.getByRole('button',{name:'← Resultados',exact:true}).click();
   assert.equal(await page.locator('#q').inputValue(),'怎');
   await page.locator('#q').fill('氵');
