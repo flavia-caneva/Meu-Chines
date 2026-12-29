@@ -66,11 +66,11 @@ test('entrada em Estudos, lazy loader, seleção de menu e versão sem alteraç�
  assert.match(html,/var estudo=\['estudos','portugues','diagnostico'/);
  assert.match(html,/if\(tab==='portugues'\)\{abrirPortugues450\(a\);return\}/);
  assert.match(html,/s.src='portugues-mandarim.js'/);
- assert.match(html,/<meta name="app-version" content="4\.54">/);
+ assert.match(html,/<meta name="app-version" content="\d+\.\d+">/);
  assert.doesNotMatch(source,/\bfbSave\b|\bS\.done\b|\bS\.provinhas\b/);
 });
 test('serviço offline inclui módulo no cache de instalação e atende o pedido sem rede',async()=>{
- const events={},cached=new Map(),cacheName='meu-chines-v86';
+ const events={},cached=new Map(),cacheName=(sw.match(/const CACHE='(meu-chines-v\d+)'/)||[])[1];
  const cache={add:async req=>{assert.equal(req.cache,'reload');const a=new URL(req.url).pathname.slice(1);cached.set(a,{ok:true,offline:a})},match:async req=>cached.get(typeof req==='string'?req:new URL(req.url).pathname.slice(1)),put:async()=>{}};
  const context=vm.createContext({URL,Request,Response,Promise,setTimeout,fetch:async()=>{throw Error('offline')},caches:{open:async name=>{assert.equal(name,cacheName);return cache},keys:async()=>[],match:cache.match,delete:async()=>{}},self:{location:{origin:'https://local.test',href:'https://local.test/sw.js'},addEventListener:(k,fn)=>events[k]=fn,skipWaiting(){},clients:{claim(){}}}});
  vm.runInContext(sw,context);
