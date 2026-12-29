@@ -3,7 +3,7 @@
 'use strict';
 const ROOT='hanzi-', CACHE='meu-chines-hanzi-v1', PAGE=48;
 let base=null, pending=null, parts=new Map(), byChar=new Map(), radMap=new Map(), examples=null;
-let mode='chars', query='', level=0, radical=-1, stroke='', page=0, choice=-1, selectedRad=-1, epoch=0, downloading=false;
+let mode='chars', query='', level=0, radical=-1, stroke='', page=0, choice=-1, selectedRad=-1, epoch=0, downloading=false, fromSearch=false;
 const $=id=>document.getElementById(id), E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().replace(/u:|v/g,'ü').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ɡ/g,'g');
 const leve=i=>i<3500?1:i<6500?2:3;
@@ -13,7 +13,7 @@ const file=i=>ROOT+'dados-'+String(i).padStart(2,'0')+'.json';
 function get(url){return fetch(url).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})}
 function load(){
  if(base)return Promise.resolve(base);
- if(!pending)pending=get(ROOT+'index.json').then(v=>{
+ if(!pending)pending=(typeof MC_HANZI_INDEX!=='undefined'?Promise.resolve(MC_HANZI_INDEX):get(ROOT+'index.json')).then(v=>{
   if(!v||v.chars.length!==8105||v.radicals.length!==214)throw Error('Dados incompletos');
   base=v;v.chars.forEach((r,i)=>byChar.set(r[0],i));v.radicals.forEach((r,i)=>radMap.set(r[0],i));return v;
  }).finally(()=>pending=null);
@@ -105,7 +105,7 @@ function showChar(i){
 }
 function showRad(i){
  const r=base.radicals[i];if(!r)return;stop();choice=-1;selectedRad=i;epoch++;
- $('app').innerHTML=title()+button('← Radicais','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:70px">'+E(r[0])+'</div><div class="pinyin">'+E(r[1])+'</div><p>'+E(r[2])+'</p><p class="mu">Radical Kangxi '+(i+1)+(r[3]?' · variantes: '+E(r[3]):'')+'</p>'+button('Ouvir','HZ.radAudio('+i+')',false)+'</div><div class="card"><p>O radical é uma maneira de classificar caracteres. Ele pode dar pista de sentido, mas não é garantia do significado nem da pronúncia.</p>'+((r[0]==='阜'||r[0]==='邑')?'<p class="mu">A forma 阝 à esquerda corresponde a 阜; à direita, a 邑. A busca por forma gráfica pode retornar ambos.</p>':'')+(r[0]==='肉'?'<p class="mu">Em partes do corpo, a forma ⺼ ou 月 pode corresponder a 肉. A busca é pela forma registrada na fonte.</p>':'')+button('Ver caracteres relacionados','HZ.useRad('+i+')',true)+'</div>';
+ $('app').innerHTML=title()+button(fromSearch?'← Resultados':'← Radicais','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:70px">'+E(r[0])+'</div><div class="pinyin">'+E(r[1])+'</div><p>'+E(r[2])+'</p><p class="mu">Radical Kangxi '+(i+1)+(r[3]?' · variantes: '+E(r[3]):'')+'</p>'+button('Ouvir','HZ.radAudio('+i+')',false)+'</div><div class="card"><p>O radical é uma maneira de classificar caracteres. Ele pode dar pista de sentido, mas não é garantia do significado nem da pronúncia.</p>'+((r[0]==='阜'||r[0]==='邑')?'<p class="mu">A forma 阝 à esquerda corresponde a 阜; à direita, a 邑. A busca por forma gráfica pode retornar ambos.</p>':'')+(r[0]==='肉'?'<p class="mu">Em partes do corpo, a forma ⺼ ou 月 pode corresponder a 肉. A busca é pela forma registrada na fonte.</p>':'')+button('Ver caracteres relacionados','HZ.useRad('+i+')',true)+'</div>';
  window.scrollTo(0,0);
 }
 async function download(n){
@@ -121,17 +121,23 @@ window.HZ={
  mode(m){mode=m;query='';level=0;radical=-1;stroke='';page=0;list($('app'))},
  search(v){query=v;page=0;drawList()},level(v){level=Number(v);page=0;drawList()},stroke(v){stroke=v;page=0;drawList()},
  page(d){page+=d;drawList();$('hzResults').scrollIntoView({block:'start'})},open:showChar,rad:showRad,
- back(){list($('app'));window.scrollTo(0,0)},clearRad(){radical=-1;page=0;list($('app'))},
- useRad(i){mode='chars';query='';radical=i;level=0;stroke='';page=0;list($('app'))},
+ back(){if(fromSearch){choice=-1;selectedRad=-1;fromSearch=false;go('dicionario');return}list($('app'));window.scrollTo(0,0)},clearRad(){radical=-1;page=0;list($('app'))},
+ useRad(i){fromSearch=false;mode='chars';query='';radical=i;level=0;stroke='';page=0;list($('app'))},
  words(i){if(window.mcSearchWords)window.mcSearchWords(base.chars[i][0])},
  audio(i){speak(base.chars[i][0])},radAudio(i){speak(base.radicals[i][0])},
  trace(i){const r=base.chars[i];tracAbrir('hanziStroke',r[0],'ver',{chars:[r[0]],pinyin:r[1],pt:r[5],word:{zh:r[0],pinyin:r[1],pt:r[5]}})},
  download, async clearCache(){if(downloading)return;if(!confirm('Liberar apenas os arquivos da biblioteca de caracteres? Seu progresso e as aulas não serão apagados.'))return;try{await caches.delete(CACHE);parts.clear();if($('hzOffline'))$('hzOffline').textContent='Arquivos da biblioteca liberados. O curso e seu progresso continuam guardados.'}catch(_){if($('hzOffline'))$('hzOffline').textContent='Não foi possível liberar o armazenamento.'}},
- leave(){stop();epoch++}
+ leave(){stop();epoch++;if(fromSearch){choice=-1;selectedRad=-1}fromSearch=false}
 };
+function renderLoaded(a){
+ const pick=typeof window.mcTakeHanziPick==='function'?window.mcTakeHanziPick():null;
+ if(pick&&pick.kind==='char'&&base.chars[pick.index]){fromSearch=true;showChar(pick.index);return}
+ if(pick&&pick.kind==='rad'&&base.radicals[pick.index]){fromSearch=true;showRad(pick.index);return}
+ if(choice>=0)showChar(choice);else if(selectedRad>=0)showRad(selectedRad);else list(a);
+}
 window.hanziRender=function(a){
- if(base){if(choice>=0)showChar(choice);else if(selectedRad>=0)showRad(selectedRad);else list(a);return}
+ if(base){renderLoaded(a);return}
  let token=++epoch;a.innerHTML=title()+'<div class="card"><p role="status">Carregando o índice da biblioteca…</p></div>';
- load().then(()=>{if(token===epoch&&tab==='hanzi')list(a)}).catch(()=>{if(token===epoch&&tab==='hanzi')a.innerHTML=title()+'<div class="card"><p>Não foi possível carregar a biblioteca. Na primeira visita, é necessário ter internet.</p>'+button('Tentar novamente','render()',false)+'</div>'})
+ load().then(()=>{if(token===epoch&&tab==='hanzi')renderLoaded(a)}).catch(()=>{if(token===epoch&&tab==='hanzi')a.innerHTML=title()+'<div class="card"><p>Não foi possível carregar a biblioteca. Na primeira visita, é necessário ter internet.</p>'+button('Tentar novamente','render()',false)+'</div>'})
 };
 })();

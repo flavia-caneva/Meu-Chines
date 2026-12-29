@@ -1,4 +1,4 @@
-/* Meu Chinês 4.52 — offline de verdade, e leve.
+/* Meu Chinês 4.53 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v84';
+const CACHE='meu-chines-v85';
 const HANZI_CACHE='meu-chines-hanzi-v1';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js'];
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=453'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
@@ -27,13 +27,13 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==self.location.origin)return;
   /* A página de QA tem inscrição própria e nunca entra no cache do app. */
   if(/\/qa-notificacoes(?:\/|$)/.test(url.pathname))return;
-  /* Biblioteca complementar: nunca pré-carregada. Cache próprio, sem tocar nas aulas. */
+  /* A busca usa o índice embutido. O código das fichas é pré-carregado; detalhes continuam opcionais. */
   if(/\/hanzi-(?:biblioteca\.js|index\.json|dados-\d{2}\.json|fontes\.txt)$/.test(url.pathname)){
-    e.respondWith(caches.open(HANZI_CACHE).then(async cache=>{
+    e.respondWith(caches.open(CACHE).then(async current=>{const local=await current.match(e.request);if(local)return local;return caches.open(HANZI_CACHE).then(async cache=>{
       const hit=await cache.match(e.request);if(hit)return hit;
       const r=await fetch(e.request);if(r.ok)try{await cache.put(e.request,r.clone())}catch(_){}
       return r;
-    }));return;
+    });}));return;
   }
   /* abrir o app: rede primeiro (pega versão nova), mas com timeout
      curto (4.25): rede lenta não segura a abertura — em 2,5 s cai pro
