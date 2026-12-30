@@ -1,0 +1,24 @@
+const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs');
+const code=fs.readFileSync('hanzi-logica.js','utf8');
+const data={words:[{zh:'人',pinyin:'rén',pt:'pessoa',hsk:1},{zh:'日',pinyin:'rì',pt:'dia',hsk:1},{zh:'女儿',pinyin:'nǚ ér',pt:'filha',hsk:1},{zh:'上',pinyin:'shàng',pt:'acima',hsk:1},{zh:'休息',pinyin:'xiūxi',pt:'descansar',hsk:2},{zh:'难',pinyin:'nán',pt:'difícil',hsk:3},{zh:'罕',pinyin:'hǎn',pt:'raro',hsk:1}]};
+const index={chars:[['上','shàng','一',3,'','acima'],['人','rén','人',2,'','pessoa'],['日','rì','日',4,'','dia'],['女','nǚ','女',3,'','mulher'],['儿','ér','儿',2,'','criança'],['休','xiū','亻',6,'','descansar','manual'],['难','nán','隹',10,'','difícil'],['罕','hǎn','冖',7,'','raro','mmh']]};
+let time='2026-12-30T12:00:00',scope='guest',level=1,storage=new Map();
+class FakeDate extends Date{constructor(...a){super(...(a.length?a:[time]))}}
+const ctx={Date:FakeDate,DATA:data,MC_HANZI_INDEX:index,S:{known:{}},nivelAtual:()=>level,mcScopedKey:k=>k+':'+scope,hojeStr:d=>(d||new FakeDate()).toISOString().slice(0,10),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},render(){},mapaModoIr(){}};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+const H=ctx.HanziLogic,k=()=>('meuChinesHanziMinuto:'+scope),state=()=>JSON.parse(storage.get(k()));
+let html=H.daily();assert.match(html,/Hanzi do dia/);assert.equal(state().daily,'人');assert.match(html,/rén/);assert.match(html,/Macete visual/);assert.match(html,/Próximo Hanzi/);
+H.daily();assert.equal(state().hist['人'].seen,1);
+H.rateMinute('good','人');assert.equal(state().hist['人'].next,'2027-01-02');assert.equal(state().hist['人'].stage,1);
+H.rateMinute('good','人');assert.equal(state().hist['人'].stage,1);
+H.minuteAction('new');assert.equal(state().current,'日');assert.equal(state().daily,'人');H.rateMinute('again','日');assert.equal(state().hist['日'].next,'2026-12-31');
+H.minuteAction('daily');assert.equal(state().current,'人');
+time='2026-12-31T12:00:00';H.daily();assert.equal(state().daily,'女');assert.equal(state().current,'女');
+H.minuteAction('review');assert.equal(state().current,'日');H.rateMinute('good','日');assert.equal(state().hist['日'].next,'2027-01-03');assert.equal(state().hist['日'].seen,2);
+H.minuteAction('new');assert.equal(state().current,'上');H.minuteAction('new');assert.equal(state().current,'儿');H.minuteAction('new');assert.equal(state().current,'儿');assert.ok(!state().hist['罕']);assert.ok(!state().hist['休']);
+time='2027-01-02T12:00:00';H.daily();assert.match(H.daily(),/Revisão espaçada/);assert.ok(['人','女','上','儿'].includes(state().current));
+level=2;H.minuteAction('new');assert.equal(state().current,'休');assert.ok(!state().hist['难']);
+scope='alice';H.daily();assert.equal(state().daily,'休');assert.equal(Object.keys(state().hist).length,1);scope='guest';assert.ok(Object.keys(state().hist).length>1);
+const old='meuChinesHanziLogica:guest';storage.set(old,JSON.stringify({'forest':{ok:true,next:'2027-01-04'}}));H.start();assert.match(H.quiz(),/Desafio de lógica/);assert.equal(JSON.parse(storage.get(old)).forest.ok,true);
+scope='broken';storage.set(k(),'not json');assert.match(H.daily(),/não serão substituídos/);assert.equal(storage.get(k()),'not json');
+console.log('OK: rotação, persistência, virada diária, revisão, intervalo, filtros HSK, fontes, isolamento, legado e proteção de dados');
