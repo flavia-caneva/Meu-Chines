@@ -22,3 +22,18 @@ scope='alice';H.daily();assert.equal(state().daily,'休');assert.equal(Object.ke
 const old='meuChinesHanziLogica:guest';storage.set(old,JSON.stringify({'forest':{ok:true,next:'2027-01-04'}}));H.start();assert.match(H.quiz(),/Desafio de lógica/);assert.equal(JSON.parse(storage.get(old)).forest.ok,true);
 scope='broken';storage.set(k(),'not json');assert.match(H.daily(),/não serão substituídos/);assert.equal(storage.get(k()),'not json');
 console.log('OK: rotação, persistência, virada diária, revisão, intervalo, filtros HSK, fontes, isolamento, legado e proteção de dados');
+
+// Regression: all nine historical questions answered today must never alternate.
+scope='loop';time='2027-01-05T12:00:00';level=1;
+const lk='meuChinesHanziLogica:'+scope;
+const legacy=Object.fromEntries(H.questions.map(q=>[q[0],{ok:true,last:'2027-01-05',next:'2027-01-08'}]));
+storage.set(lk,JSON.stringify(legacy));
+H.start();let prompts=new Set();
+for(let i=0;i<5;i++){const page=H.quiz();const prompt=page.match(/<\/p><p>([^<]+)<\/p>/)?.[1];assert.ok(prompt);assert.ok(!prompts.has(prompt));prompts.add(prompt);assert.ok(!H.questions.some(q=>q[1]===prompt));H.record(0);H.next()}
+assert.equal(prompts.size,5);assert.match(H.quiz(),/Tudo revisado por hoje/);
+H.start();assert.match(H.quiz(),/Tudo revisado por hoje/);assert.equal(Object.keys(JSON.parse(storage.get(lk))).length,14);
+for(const [id,r] of Object.entries(legacy))assert.deepEqual(JSON.parse(storage.get(lk))[id],r);
+time='2027-01-06T12:00:00';H.start();assert.match(H.quiz(),/Desafio de lógica/);assert.ok(!H.quiz().includes(H.questions[0][1]));
+scope='no-data';let orig=ctx.DATA;ctx.DATA={words:[]};H.start();const fixed=new Set();for(let i=0;i<9;i++){const page=H.quiz(),prompt=page.match(/<\/p><p>([^<]+)<\/p>/)?.[1];assert.ok(prompt&&!fixed.has(prompt));fixed.add(prompt);H.record(0);H.next()}assert.match(H.quiz(),/Tudo revisado por hoje/);ctx.DATA=orig;
+scope='corrupt-logic';storage.set('meuChinesHanziLogica:corrupt-logic','invalid');H.start();H.record(0);assert.match(H.quiz(),/não pôde ser salvo/);H.next();assert.equal(storage.get('meuChinesHanziLogica:corrupt-logic'),'invalid');
+console.log('OK: regressão do loop, 5 perguntas novas, conclusão, revisão, histórico legado preservado, banco vazio e dados corrompidos');
