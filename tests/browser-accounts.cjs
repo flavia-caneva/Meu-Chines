@@ -160,7 +160,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>go('config'));
   await page.locator('#fbEmail').fill('alice@example.invalid');await page.locator('#fbPass').fill('mock');
   await page.locator('#fbEntrar').click();
-  await page.waitForFunction(()=>mcScope==='uid:alice'&&S.done.aliceOnly);
+  await page.waitForFunction(()=>typeof mcScope!=='undefined'&&typeof S!=='undefined'&&mcScope==='uid:alice'&&S.done.aliceOnly);
   assert.equal(await page.evaluate(()=>!!S.done.guestOnly||!!S.done.legacyOnly),false);
   await page.waitForFunction(()=>window.mockSnapshots?.['users/alice/chinesPaperReviews']);
   await page.evaluate(()=>{const r={id:'paperchat-alice-test',date:hojeStr(),char:'你',mode:'copia',evidence:'foto',criteria:{forma:2,proporcao:1,posicao:2,tracos:null,legibilidade:1},observation:'Ajustar espaço'};const cb=window.mockSnapshots['users/alice/chinesPaperReviews'];cb({docChanges:()=>[{type:'added',doc:{data:()=>({record:JSON.stringify(r)})}}]});});
@@ -171,12 +171,12 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>{S.done.aliceNew=true;save();mapaSalvar({dia:hojeStr(),hist:{爱:{etapa:2}}});return recDb().then(db=>{db.close()})});
   await page.evaluate(()=>go('config'));
   await page.locator('button', {hasText:'Sair'}).click();
-  await page.waitForFunction(()=>mcScope==='guest'&&S.done.guestOnly);
+  await page.waitForFunction(()=>typeof mcScope!=='undefined'&&typeof S!=='undefined'&&mcScope==='guest'&&S.done.guestOnly);
   assert.equal(await page.evaluate(()=>!!S.done.aliceNew),false);
   await page.evaluate(()=>go('config'));
   await page.locator('#fbEmail').fill('bob@example.invalid');await page.locator('#fbPass').fill('mock');
   await page.locator('#fbEntrar').click();
-  await page.waitForFunction(()=>mcScope==='uid:bob'&&S.done.bobOnly);
+  await page.waitForFunction(()=>typeof mcScope!=='undefined'&&typeof S!=='undefined'&&mcScope==='uid:bob'&&S.done.bobOnly);
   assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length||0),0);
   await page.waitForFunction(()=>window.mockSnapshots?.['users/bob/chinesPaperReviews']);
   assert.equal(await page.evaluate(()=>!!window.mockSnapshots['users/alice/chinesPaperReviews']),false);
@@ -195,11 +195,11 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.equal(await page.evaluate(async()=>{let r=await mcReadDbRecords(mcScopedKey('meu-chines-dicas-audio'),'audios','id');let a=r.find(x=>x[0]==='legacy-audio')[1];return !a.subiu&&await a.blob.text()==='audio-teste'}),true);
   assert.equal(await page.evaluate(async()=>{let r=await mcReadDbRecords('meuChinesVoz','gravacoes',null);return await r.find(x=>x[0]==='legacy-voice')[1].text()}),'voz-teste');
   await page.locator('button', {hasText:'Sair'}).click();
-  await page.waitForFunction(()=>mcScope==='guest');
+  await page.waitForFunction(()=>typeof mcScope!=='undefined'&&typeof S!=='undefined'&&mcScope==='guest');
   // Alice returns: cannot claim Bob's recovery source, retains her own progress.
   await page.evaluate(()=>go('config'));
   await page.locator('#fbEmail').fill('alice@example.invalid');await page.locator('#fbPass').fill('mock');await page.locator('#fbEntrar').click();
-  await page.waitForFunction(()=>mcScope==='uid:alice'&&S.done.aliceNew);
+  await page.waitForFunction(()=>typeof mcScope!=='undefined'&&typeof S!=='undefined'&&mcScope==='uid:alice'&&S.done.aliceNew);
   assert.equal(await page.evaluate(()=>S.paperChatEvaluations?.length),1);
   await page.evaluate(()=>go('config'));
   await page.evaluate(()=>window.mcRecoverPrevious('legacy'));
