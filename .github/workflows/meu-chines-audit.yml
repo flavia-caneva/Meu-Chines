@@ -7,6 +7,7 @@ on:
       - correcao-ponte-hsk-2026-12-26
       - trilha-avancada-auditoria-2026-12-26
       - boletim-recolhivel-2026-12-26
+      - melhoria-hanzi-biblioteca-2026-12-30
   workflow_dispatch:
 permissions:
   contents: read

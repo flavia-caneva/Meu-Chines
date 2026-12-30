@@ -96,7 +96,7 @@ function wordExamples(c){
 function showChar(i){
  if(!base||!base.chars[i])return;stop();choice=i;selectedRad=-1;let token=++epoch,r=base.chars[i],a=$('app');
  a.innerHTML=title()+button('← Resultados','HZ.back()',false)+'<div class="card center"><div class="hanzi" style="font-size:76px;line-height:1.25">'+E(r[0])+'</div><div class="pinyin" style="font-size:24px">'+E(r[1])+'</div><p>'+E(r[5]||'Sem definição localizada nas fontes')+'</p>'+((r[6]&&r[6]!=='manual'&&r[6]!=='curso')?'<p class="mu">Tradução automática de referência, não revisada individualmente. Fonte: '+E(({mmh:'Make Me a Hanzi',cedict:'CC-CEDICT',unihan:'Unicode Unihan','cedict-context':'CC-CEDICT (sentido em contexto)',wiktionary:'Wiktionary'})[r[6]]||r[6])+(r[7]?' · original: '+E(r[7]):'')+'</p>':'')+'<p class="mu">Grupo '+leve(i)+' · '+(r[3]?r[3]+' traços':'traços não confirmados')+(r[2]?' · radical: '+E(r[2]):' · radical não confirmado')+'</p><div class="row" style="justify-content:center">'+button('Ouvir','HZ.audio('+i+')',false)+button('Ver ordem dos traços','HZ.trace('+i+')',false)+button('Ver palavras com este caractere','HZ.words('+i+')',false)+'</div><p class="mu">O áudio do aparelho pode escolher outra leitura em caracteres polifônicos; ouça palavras em contexto.</p><div id="hanziStroke"></div></div>'+
- (r[4]?'<div class="card"><h3>Formas tradicionais relacionadas</h3><p class="hanzi" style="font-size:26px">'+E(r[4])+'</p><p class="mu">Correspondências variam pelo sentido; o próprio caractere simplificado também pode existir na escrita tradicional.</p></div>':'')+'<div id="hzDetail" class="card"><p class="mu">Carregando composição gráfica…</p></div>'+(typeof mcUsageCard==='function'?mcUsageCard(r[0]):'')+wordExamples(r[0])+'<div class="card"><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?page=worddict&amp;wdqb='+encodeURIComponent(r[0])+'">Consultar também em dicionário externo</a></div>';
+ (r[4]?'<div class="card"><h3>Formas tradicionais relacionadas</h3><p class="hanzi" style="font-size:26px">'+E(r[4])+'</p><p class="mu">Correspondências variam pelo sentido; o próprio caractere simplificado também pode existir na escrita tradicional.</p></div>':'')+'<div id="hzDetail" class="card"><p class="mu">Carregando composição gráfica…</p></div>'+(typeof mcUsageCard==='function'?mcUsageCard(r[0]):'')+wordExamples(r[0])+(window.HanziLogic?HanziLogic.related(r[0]):'')+'<div class="card"><a target="_blank" rel="noopener" href="https://www.mdbg.net/chinese/dictionary?page=worddict&amp;wdqb='+encodeURIComponent(r[0])+'">Consultar também em dicionário externo</a></div>';
  chunk(i).then(arr=>{
   if(token!==epoch||!$('hzDetail'))return;
   const d=arr[i%500]||[], ids=d[0];
@@ -131,6 +131,7 @@ window.HZ={
  leave(){stop();epoch++;if(fromSearch){choice=-1;selectedRad=-1}fromSearch=false}
 };
 function renderLoaded(a){
+ if(window.mcHanziRadStart){window.mcHanziRadStart=false;fromSearch=false;HZ.mode('rad');return}
  const pick=typeof window.mcTakeHanziPick==='function'?window.mcTakeHanziPick():null;
  if(pick){
   const map=pick.kind==='char'?byChar:pick.kind==='rad'?radMap:null;

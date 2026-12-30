@@ -47,6 +47,31 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.setViewportSize({width:393,height:873});
   await page.evaluate(()=>go('dicionario'));
   assert.equal(await page.locator('.palavra-card').count(),0);
+  // New Library and Hanzi: real taps with mobile viewport, then check exercise and link.
+  await page.evaluate(()=>go('mais'));
+  await page.getByRole('button',{name:/Hanzi — Estrutura e Lógica/}).click();
+  await page.getByRole('heading',{name:'Hanzi — Estrutura e Lógica'}).waitFor();
+  await page.getByText('Posição e transformação',{exact:true}).click();
+  await page.getByText('阜 / 邑 → 阝',{exact:true}).waitFor();
+  await page.getByText('Ordem e formação de palavras',{exact:true}).click();
+  await page.getByRole('button',{name:'牛奶',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#q')?.value==='牛奶');
+  await page.evaluate(()=>go('mais'));
+  await page.getByRole('button',{name:/Hanzi — Estrutura e Lógica/}).click();
+  await page.getByRole('button',{name:'Praticar agora',exact:true}).click();
+  await page.getByRole('heading',{name:'Desafio de lógica',exact:true}).waitFor();
+  await page.getByRole('button',{name:'忄',exact:true}).click();
+  await page.getByText('Correto!',{exact:true}).waitFor();
+  assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem(mcScopedKey('meuChinesHanziLogica'))||'{}')['left-heart']?.ok));
+  await page.evaluate(()=>go('estudos'));
+  await page.getByRole('heading',{name:'Hanzi em 1 minuto'}).waitFor();
+  await page.evaluate(()=>go('mais'));
+  await page.getByRole('button',{name:/Pronúncia e tons/}).click();
+  await page.getByRole('heading',{name:'Pronúncia e tons'}).waitFor();
+  await page.evaluate(()=>go('mais'));
+  await page.getByRole('button',{name:/Dicas e anotações/}).click();
+  await page.getByRole('heading',{name:/Dicas e anotações/}).waitFor();
+  await page.evaluate(()=>{query='';filterHsk='todos';go('dicionario')});
   // Real dictionary input, ranking and opening the supplemental card.
   const beforeSearch=await page.evaluate(()=>JSON.stringify([S.done,S.known,S.fav,S.wordStatus,S.provinhas]));
   for(const [term,zh,meaning] of [['shang','上','em cima'],['men','们','sufixo de plural'],['mén','门','porta'],['superior','上','superior']]){
