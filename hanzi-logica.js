@@ -33,16 +33,53 @@ const questions=[
  ['not-rule','Uma peça fonética sempre garante a pronúncia moderna?',['Sim','Não'],1,'É pista histórica; a inicial, a final e o tom podem variar.'],
  ['study','Em qual palavra 学 aparece no final?',['学生','学校','大学'],2,'大学 significa universidade. A posição é um padrão útil, não uma tradução automática.']
 ];
-let selected=null,index=0,answer=null,scope='';
+let selected=null,answer=null,scope='',quizDay='',completed=new Set(),saveFailed=false;
 const key=()=>typeof root.mcScopedKey==='function'?root.mcScopedKey('meuChinesHanziLogica'):'meuChinesHanziLogica:guest';
 const day=()=>typeof root.hojeStr==='function'?root.hojeStr():new Date().toLocaleDateString('sv-SE');
-function state(){try{const h=JSON.parse(root.localStorage.getItem(key())||'{}');return h&&typeof h==='object'&&!Array.isArray(h)?h:{}}catch(_){return {}}}
-function due(h,q){return !h[q[0]]||h[q[0]].next<=day()}
-function sync(){if(scope!==key()){scope=key();selected=null;answer=null;index=0}}
-function choose(){sync();const h=state();const order=questions.map((q,i)=>({i,h:h[q[0]],due:due(h,q)})).sort((a,b)=>Number(b.due)-Number(a.due)||Number(!!a.h?.ok)-Number(!!b.h?.ok)||String(a.h?.last||'').localeCompare(String(b.h?.last||''))||a.i-b.i);return order.find(x=>x.i!==selected)?.i??order[0].i}
-function next(){selected=choose();answer=null}
+function state(){try{const h=JSON.parse(root.localStorage.getItem(key())||'{}');return h&&typeof h==='object'&&!Array.isArray(h)?h:null}catch(_){return null}}
+function due(h,q){const r=h?.[q[0]];return !r||(r.last!==day()&&typeof r.next==='string'&&r.next<=day())}
+function sync(){if(scope!==key()||quizDay!==day()){scope=key();quizDay=day();selected=null;answer=null;completed=new Set();saveFailed=false}}
+// The original nine questions retain their IDs and review history.
+// New questions derive only from existing radical/stroke fields of eligible course characters.
+function logicBank(){
+ const chars=eligible(),out=questions.slice(),radicals=[...new Set(chars.map(c=>c.rad).filter(r=>typeof r==='string'&&r.length&&r!=='?'))];
+ for(const c of chars){
+  const seed=c.ch.codePointAt(0),strokes=Number(c.strokes),validStroke=Number.isInteger(strokes)&&strokes>=1&&strokes<=36;
+  const useRad=!!c.rad&&radicals.includes(c.rad)&&radicals.length>=3;
+  const useStroke=validStroke;
+  if(!useRad&&!useStroke)continue;
+  const radical=useRad&&(!useStroke||seed%2===0);
+  let correct,wrong,prompt,feedback;
+  if(radical){
+   correct=c.rad;const other=radicals.filter(r=>r!==correct);
+   wrong=[other[seed%other.length],other[(seed+1)%other.length]];
+   prompt='Qual é o radical de consulta de '+c.ch+'?';
+   feedback=c.ch+' tem '+correct+' como radical de consulta na ficha da biblioteca. Radical é classificação, não necessariamente origem ou sentido literal.';
+  }else{
+   correct=String(strokes);
+   const others=[strokes-2,strokes-1,strokes+1,strokes+2].filter(n=>n>=1&&n<=36);
+   wrong=others.slice(0,2).map(String);
+   prompt='Quantos traços tem '+c.ch+' na forma simplificada mostrada?';
+   feedback=c.ch+' tem '+strokes+' traços segundo a ficha da biblioteca.';
+  }
+  if(wrong.length!==2||new Set([correct,...wrong]).size!==3)continue;
+  const at=seed%3,opts=wrong.slice();opts.splice(at,0,correct);
+  out.push(['biblioteca-'+(radical?'radical':'tracos')+'-'+c.ch,prompt,opts,at,feedback]);
+ }
+ return out;
+}
+function availableLogic(){
+ const h=state();
+ return logicBank().filter(q=>!completed.has(q[0])&&due(h,q)).sort((a,b)=>{
+  const ra=h?.[a[0]],rb=h?.[b[0]];
+  // Errors that are due take precedence; then unseen questions; then scheduled successes.
+  const rank=r=>!r?1:r.ok?2:0;
+  return rank(ra)-rank(rb)||String(ra?.next||'').localeCompare(String(rb?.next||''));
+ });
+}
+function next(){sync();selected=availableLogic()[0]||null;answer=null}
 function start(){sync();next();root.mapaModoIr('logica-quiz')}
-function record(i){sync();if(selected===null||answer!==null||!questions[selected]||!Number.isInteger(i)||i<0||i>=questions[selected][2].length)return;const q=questions[selected];answer=i;const h=state(),ok=i===q[3],d=new Date();d.setDate(d.getDate()+(ok?3:1));h[q[0]]={ok,last:day(),next:typeof root.hojeStr==='function'?root.hojeStr(d):d.toLocaleDateString('sv-SE')};try{root.localStorage.setItem(key(),JSON.stringify(h))}catch(_){}root.render()}
+function record(i){sync();if(!selected||answer!==null||!Number.isInteger(i)||i<0||i>=selected[2].length)return;const q=selected;answer=i;completed.add(q[0]);const h=state(),ok=i===q[3],d=new Date();d.setDate(d.getDate()+(ok?3:1));if(h){h[q[0]]={ok,last:day(),next:typeof root.hojeStr==='function'?root.hojeStr(d):d.toLocaleDateString('sv-SE')};try{root.localStorage.setItem(key(),JSON.stringify(h))}catch(_){saveFailed=true}}else saveFailed=true;root.render()}
 function btn(label,call){return '<button class="ghost" type="button" onclick="'+call+'">'+E(label)+'</button>'}
 function word(w){return '<button type="button" class="ghost" data-zh="'+E(w)+'" onclick="mcSearchWords(this.dataset.zh)">'+E(w)+'</button>'}
 function item(w){return '<div style="flex:1;min-width:95px"><div class="hanzi" style="font-size:29px">'+E(w[0])+'</div><div class="pinyin">'+E(w[1])+'</div><div>'+E(w[2])+'</div>'+word(w[0])+'</div>'}
@@ -55,7 +92,12 @@ function home(){return '<div class="card mc-pagehead"><h2>Hanzi — Estrutura e 
  fold('Ordem e formação de palavras','<p>Uma palavra pode ter mais de um caractere. A ordem pode mudar o significado; inverter nem sempre cria uma palavra válida.</p>'+pairs.map(p=>'<div class="word"><div class="row" style="flex-wrap:wrap">'+item(p[0])+item(p[1])+'</div><p>'+E(p[2])+'</p></div>').join('')+'<p><b>学 — estudar/aprender:</b> observe o início e o final de palavras reais, sem transformar isso em regra universal.</p><div class="row" style="flex-wrap:wrap">'+words.map(item).join('')+'</div>')+
  fold('Desafios de lógica','<p>Pratique posição, formação, ordem e pistas sonoras. As respostas não alteram notas HSK nem atividades já concluídas.</p>'+btn('Desafio de lógica','HanziLogic.start()')+btn('Quebra-cabeça de pecinhas',"mapaModoIr(\'quebra\')"))+
  fold('Como interpretar e fontes','<p><b>Estrutura gráfica:</b> peças visíveis. <b>Pista:</b> relação possível de sentido ou som. <b>Macete:</b> associação para memorizar, não etimologia. <b>Etimologia:</b> exige evidência histórica; não é inferida automaticamente aqui.</p><a href="https://ci.ioe.ac.uk/wp-content/uploads/2021/04/GCSE.OTH_.aqa-gcse-vocabulary-and-grammar-booklet-1.AL_.Frank-Fan.EXM_.GC_.MEP10MEP11.pdf" target="_blank" rel="noopener">UCL – radicais e posições</a> · <a href="https://www.mdbg.net/chinese/dictionary" target="_blank" rel="noopener">MDBG / CC-CEDICT – palavras e leituras</a> · <a href="hanzi-fontes.txt" target="_blank" rel="noopener">Fontes da biblioteca de caracteres</a>');}
-function quiz(){sync();if(selected===null)next();const q=questions[selected];return '<div class="card"><h2>Desafio de lógica</h2><p>'+E(q[1])+'</p><div class="row" style="flex-wrap:wrap">'+q[2].map((o,i)=>'<button type="button" '+(answer!==null?'disabled ':'')+'onclick="HanziLogic.record('+i+')">'+E(o)+'</button>').join('')+'</div>'+(answer===null?'':'<p role="status"><b>'+(answer===q[3]?'Correto!':'Vamos revisar.')+'</b> '+E(q[4])+'</p>'+btn('Próximo','HanziLogic.next();render()'))+'</div>'}
+function quiz(){
+ sync();if(!selected)next();
+ const q=selected,remaining=availableLogic().length,warning=saveFailed?'<p class="mu" role="status">O histórico local não pôde ser salvo. As respostas desta sessão não serão repetidas.</p>':'';
+ if(!q)return '<div class="card"><h2>Desafio de lógica</h2><p role="status"><b>Tudo revisado por hoje!</b></p><p class="mu">Nenhuma pergunta nova ou revisão vencida. As próximas revisões ficam disponíveis na data programada.</p>'+warning+btn('Voltar à Estrutura e Lógica',"mapaModoIr(\'logica\')")+'</div>';
+ return '<div class="card"><h2>Desafio de lógica</h2><p class="mu">'+remaining+' '+(remaining===1?'pergunta disponível':'perguntas disponíveis')+' · HSK '+minuteLevel()+'</p><p>'+E(q[1])+'</p><div class="row" style="flex-wrap:wrap">'+q[2].map((o,i)=>'<button type="button" '+(answer!==null?'disabled ':'')+'onclick="HanziLogic.record('+i+')">'+E(o)+'</button>').join('')+'</div>'+(answer===null?'':'<p role="status"><b>'+(answer===q[3]?'Correto!':'Vamos revisar.')+'</b> '+E(q[4])+'</p>'+btn(remaining?'Próximo':'Concluir','HanziLogic.next();render()'))+warning+'</div>'
+}
 
 /* Hanzi diário: independente do histórico antigo de desafios de lógica. */
 const minuteKey=()=>typeof root.mcScopedKey==='function'?root.mcScopedKey('meuChinesHanziMinuto'):'meuChinesHanziMinuto:guest';
@@ -164,7 +206,7 @@ function minuteHTML(){
     '<div class="row"><button class="ghost" type="button" data-zh="'+E(example?.zh||c.ch)+'" onclick="speak(this.dataset.zh)">Ouvir em contexto</button><button class="ghost" type="button" data-zh="'+E(c.ch)+'" onclick="mcOpenExactHanzi(this.dataset.zh)">Ficha completa</button></div>'+
     (r.rated===day()?'<p role="status">Revisão agendada: '+E(r.next)+'</p>':'<p class="mu">Como foi sua lembrança?</p><div class="row"><button class="s" type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'again\',this.dataset.zh)">Preciso revisar</button><button type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'good\',this.dataset.zh)">Lembrei</button></div>')+'</details>';
   }else body+='<p>Não há novos caracteres elegíveis hoje. Você pode fazer as revisões pendentes ou praticar os desafios de lógica.</p>';
-  return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3>'+body+'<div class="row" style="margin:12px 0">'+minuteBtn('Próximo Hanzi','new',!unused)+minuteBtn('Revisar pendentes','review',!due)+(h.daily&&h.current!==h.daily?minuteBtn('Hanzi do dia','daily'):'')+'</div>'+minuteHistory(h)+'<details class="mc-nested"><summary>Desafios de estrutura e lógica</summary><p class="mu">Os nove desafios anteriores permanecem disponíveis para prática.</p>'+btn('Praticar lógica','HanziLogic.start()')+'</details><p class="mu">Histórico neste aparelho e nesta conta. Conteúdo das fichas e vocabulário do curso; macetes não são etimologias. <a href="hanzi-fontes.txt" target="_blank" rel="noopener">Fontes</a></p></div>';
+  return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3>'+body+'<div class="row" style="margin:12px 0">'+minuteBtn('Próximo Hanzi','new',!unused)+minuteBtn('Revisar pendentes','review',!due)+(h.daily&&h.current!==h.daily?minuteBtn('Hanzi do dia','daily'):'')+'</div>'+minuteHistory(h)+'<details class="mc-nested"><summary>Desafios de estrutura e lógica</summary><p class="mu">Desafios variados da biblioteca e os nove originais, com revisão programada. Sem repetição na mesma sessão ou no mesmo dia.</p>'+btn('Praticar lógica','HanziLogic.start()')+'</details><p class="mu">Histórico neste aparelho e nesta conta. Conteúdo das fichas e vocabulário do curso; macetes não são etimologias. <a href="hanzi-fontes.txt" target="_blank" rel="noopener">Fontes</a></p></div>';
  }catch(_){return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3><p role="status">Não foi possível acessar o histórico local. Seus dados não serão substituídos. Tente novamente mais tarde.</p>'+btn('Praticar lógica','HanziLogic.start()')+'</div>'}
 }
 function refreshMinute(force){
