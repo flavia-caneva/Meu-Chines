@@ -39,7 +39,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
    localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{aliceOnly:true},known:{爱:true}})}));
    localStorage.setItem('mock-cloud:users/bob/chines/data',JSON.stringify({state:JSON.stringify({done:{bobOnly:true},known:{你:true}})}));
   });
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const page=await context.newPage();page.on('pageerror',e=>{errors.push(e.message);console.error('Erro de JavaScript:',e.message)});page.on('dialog',d=>d.accept());
   await page.goto(url);await page.waitForFunction(()=>typeof window.fbIn==='function');
   assert.equal(await page.evaluate(()=>mcScope),'guest');
   assert.equal(await page.evaluate(()=>!!S.done.legacyOnly),false);
