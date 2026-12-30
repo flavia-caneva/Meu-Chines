@@ -121,12 +121,13 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>{openWord=null;go('provinha')});
   await page.getByText('Preparação HSK 7–9',{exact:true}).waitFor({state:'attached'});
   assert.equal(await page.locator('#mcPerformance').evaluate(e=>e.open),true);
+  assert.equal(await page.locator('#mcMonthResults').evaluate(e=>e.open),true);
+  await page.locator('#mcMonthResults > summary').click();
   assert.equal(await page.locator('#mcMonthResults').evaluate(e=>e.open),false);
   await page.locator('#mcMonthResults > summary').click();
   await page.locator('#mcExamMonth').waitFor();
   assert.ok(await page.locator('#mcMonthResults').evaluate(e=>e.open));
   await page.evaluate(()=>{S.provinhas=[{data:hojeStr(),tipo:'semanal',nota:8,acertos:8,total:10,tentativa:1,resultado:'aprovada'}];render()});
-  await page.locator('#mcMonthResults > summary').click();
   await page.locator('.mc-exam-row').filter({hasText:'Prova semanal'}).waitFor();
   assert.equal(await page.locator('.mc-exam-grade strong').textContent(),'8,0');
   await page.evaluate(()=>{S.provinhas=[];render()});
