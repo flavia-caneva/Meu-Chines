@@ -6536,12 +6536,13 @@ function paperReset(){var c=paperCurrent(),key=(treinoCustom?'custom':treinoAtua
 window.mcPaperMode=function(mode){if(!['copia','ditado','memoria'].includes(mode))return;paperMode=mode;paperRevealed=false;paperFresh=false;render()};
 window.mcPaperReveal=function(){paperRevealed=true;render()};
 window.mcPaperComplete=function(){
- if(tab!=='treino'||(paperMode!=='copia'&&!paperRevealed))return;
+ if(tab!=='treino'||mcStateBlocked||mcSwitching||(paperMode!=='copia'&&!paperRevealed))return;
  var c=paperCurrent()[0],prev=paperLatest()[c],today=hojeStr();
  if(paperIsPractice(prev)&&prev.date===today){paperFresh=true;render();return}
  var ts=Math.max(Date.now(),prev?prev.ts+1:0),id='paper-'+ts+'-'+Math.random().toString(36).slice(2,10);
- S.paperWritingEvents=paperEvents().concat([{id:id,char:c,kind:'practice',rating:null,mode:paperMode,ts:ts,date:today,due:paperDate(paperPracticeInterval)}]);
- markDay();save();paperFresh=true;render();
+ var next=Object.assign({},S,{paperWritingEvents:paperEvents().concat([{id:id,char:c,kind:'practice',rating:null,mode:paperMode,ts:ts,date:today,due:paperDate(paperPracticeInterval)}]),days:Array.from(new Set((Array.isArray(S.days)?S.days:[]).concat(today))).sort()});
+ try{mcWriteState(next)}catch(e){alert('Não foi possível registrar a prática. Seus dados continuam intactos. Tente novamente.');return}
+ S=next;try{if(window.fbSave)window.fbSave(S)}catch(e){}paperFresh=true;render();
 };
 // Contract shared by client and the private connector. An immutable technical
 // evaluation never asserts memory, pronunciation, course completion or exam score.
