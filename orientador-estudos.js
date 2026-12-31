@@ -53,7 +53,7 @@ function analyze(state,ctx,base){
  focus.filter(e=>e.date===today).forEach(e=>todaySkills.add(normalized(e.skill)));
  if(conv.some(e=>e.date===today))todaySkills.add('conversacao');
  if(dict.some(e=>e.data===today))todaySkills.add('escuta');
- const blocks=(cardDone>=5?1:0)+(assessments.length||actualToday.length>=5?1:0)+(conv.some(e=>e.date===today)?1:0)+(dict.filter(e=>e.data===today).length>=3?1:0)+(observed.some(e=>e.day===today&&(e.result==='practice'||e.skill==='hanzi'))||observed.filter(e=>e.day===today&&e.skill==='tons').length>=5?1:0)+(chat.some(e=>e.date===today)||focus.some(e=>e.date===today)?1:0);
+ const blocks=(cardDone>=5?1:0)+(assessments.length||actualToday.length>=5?1:0)+(conv.some(e=>e.date===today)?1:0)+(dict.filter(e=>e.data===today).length>=3?1:0)+(observed.some(e=>e.day===today&&(e.result==='practice'||e.skill==='hanzi'))||observed.filter(e=>e.day===today&&e.skill==='tons').length>=5?1:0)+(chat.some(e=>e.date===today)||focus.some(e=>e.date===today)?1:0)+(ctx.diagnosticCheck?.today?1:0);
  const put=x=>candidates.push(x);
  const how={
   vocab:'Tente recuperar o significado de memória e use a palavra em uma frase. Confira só depois.',
@@ -101,9 +101,12 @@ function analyze(state,ctx,base){
  if(tones.length>=4&&tones.filter(e=>!e.ok).length>=3&&!todaySkills.has('tons'))put({kind:'tones',skill:'tons',priority:80,title:'Treinar o ouvido dos tons',reason:'Em '+tones.length+' respostas recentes de escuta, '+tones.filter(e=>!e.ok).length+' precisaram de correção.',how:how.tons,source:'Treino de ouvido'});
  // Diagnose only actual gaps, with the associated lesson and an expiry by later evidence.
  for(const d of arr(ctx.diagnostic)){
-  if(!d||!ids.includes(d.lessonId)||!validDate(d.date,today)||d.date===today||answers.some(e=>e.lesson===d.lessonId&&e.day>=d.date))continue;
-  put({kind:'recall',lessonId:d.lessonId,skill:normalized(d.skill),priority:76,title:'Retomar '+titles[d.lessonId],reason:'O diagnóstico indicou uma dificuldade neste tema. Confirme com uma prática curta.',how:how[normalized(d.skill)]||how.vocab,source:'Diagnóstico'});
+  if(!d||!ids.includes(d.lessonId)||!validDate(d.date,today)||d.date===today)continue;
+  const later=answers.filter(e=>e.lesson===d.lessonId&&normalized(e.skill)===normalized(d.skill)&&e.ok&&(Number.isFinite(d.ts)?e.ts>d.ts:e.day>d.date));
+  if((d.sourceId&&later.some(e=>e.qid===d.sourceId))||new Set(later.map(e=>e.qid)).size>=2)continue;
+  put({kind:'recall',lessonId:d.lessonId,skill:normalized(d.skill),priority:76,title:'Retomar '+titles[d.lessonId],reason:'O diagnóstico indicou uma dificuldade neste tema. Confirme com uma prática curta.',how:how[normalized(d.skill)]||how.vocab,source:'Diagnóstico adaptativo'});
  }
+ if(ctx.diagnosticCheck?.due&&!ctx.diagnosticCheck.today&&blocks===0)put({kind:'diagnostic',skill:'mista',priority:73,title:'Verificar seu progresso',reason:ctx.diagnosticCheck.reason,how:'Responda a um conjunto curto, sem consultar. O resultado vai atualizar as prioridades de estudo.',source:'Diagnóstico adaptativo'});
  if(ctx.weeklyDue)put({kind:'weekly',skill:'mista',priority:81,title:'Desafio semanal das aulas',reason:'Você praticou em dias diferentes nesta semana e ainda não fez a revisão semanal.',how:'Tente lembrar de aulas antigas sem consultar. Confira as correções para orientar a próxima semana.',source:'Prática acumulada'});
  const h=ctx.hanzi;
  if(h&&h.due>0&&!h.ratedToday)put({kind:'hanzi',skill:'hanzi',priority:81,title:'Hanzi em 1 minuto · revisar',reason:h.due+' caractere(s) chegaram ao intervalo de revisão.',how:'Tente lembrar o som e o significado antes de revelar. Confira na ficha.',source:'Revisão de caracteres'});
