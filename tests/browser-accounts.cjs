@@ -146,7 +146,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>go('estudos'));
   await page.getByText('Prática',{exact:true}).waitFor();
   if(!await page.locator('#mcPratica').evaluate(e=>e.open))await page.getByText('Prática',{exact:true}).click();
-  await page.getByRole('button',{name:/Diagnóstico HSK 1/}).waitFor();
+  await page.getByRole('button',{name:/Diagnóstico adaptativo/}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Meu estudo de hoje',exact:true}).count(),0);
   await page.evaluate(()=>go('inicio'));
   await page.getByRole('heading',{name:'Meu estudo de hoje',exact:true}).waitFor();
@@ -236,8 +236,9 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.equal(await page.evaluate(async()=>!(await mcReadDbRecords(mcScopedKey('meuChinesVoz'),'gravacoes',null)).some(x=>x[0]==='legacy-voice')),true);
   // New learning areas through actual clicks, using Alice only.
   await page.evaluate(()=>go('diagnostico'));await page.getByRole('button',{name:'Iniciar diagnóstico'}).click();
-  for(let i=0;i<12;i++)await page.getByRole('button',{name:'Ainda não sei'}).click();
-  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Não consegui ouvir'}).click();
+  for(let i=0;i<12;i++){const skip=page.getByRole('button',{name:'Não consegui ouvir'});if(await skip.count())await skip.click();else await page.getByRole('button',{name:'Ainda não sei'}).click()}
+  assert.equal(await page.evaluate(()=>S.diagnosticEvents[0].version),2);
+  assert.equal(await page.evaluate(()=>S.diagnosticEvents[0].items.length),12);
   assert.equal(await page.evaluate(()=>S.diagnosticEvents.length),1);
   await page.getByRole('heading',{name:'Resultado do diagnóstico'}).waitFor({state:'visible',timeout:5000}).catch(e=>{throw Error('Diagnóstico não renderizado: '+errors.join('; ')+' '+e.message)});
   await page.evaluate(()=>go('conversacao'));await page.getByRole('button',{name:/Pedir um café/}).click();
