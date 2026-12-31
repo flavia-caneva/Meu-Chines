@@ -58,16 +58,16 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.waitForFunction(()=>document.querySelector('#q')?.value==='牛奶');
   await page.evaluate(()=>go('mais'));
   await page.getByRole('button',{name:/Hanzi — Estrutura e Lógica/}).click();
-  await page.getByRole('button',{name:'Praticar agora',exact:true}).click();
+  await page.getByRole('button',{name:'Desafio de lógica',exact:true}).click();
   await page.getByRole('heading',{name:'Desafio de lógica',exact:true}).waitFor();
   await page.getByRole('button',{name:'忄',exact:true}).click();
   await page.getByText('Correto!',{exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem(mcScopedKey('meuChinesHanziLogica'))||'{}')['left-heart']?.ok));
   await page.evaluate(()=>go('estudos'));
   await page.getByRole('heading',{name:'Hanzi em 1 minuto'}).waitFor();
-  await page.evaluate(()=>go('mais'));
-  await page.getByRole('button',{name:/Pronúncia e tons/}).click();
-  await page.getByRole('heading',{name:'Pronúncia e tons'}).waitFor();
+  await page.getByText('Prática',{exact:true}).click();
+  await page.getByRole('button',{name:/Treino de ouvido/}).click();
+  await page.getByRole('heading',{name:/Treino de ouvido dos tons/}).waitFor();
   await page.evaluate(()=>go('mais'));
   await page.getByRole('button',{name:/Dicas e anotações/}).click();
   await page.getByRole('heading',{name:/Dicas e anotações/}).waitFor();
@@ -147,8 +147,23 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.getByText('Prática',{exact:true}).waitFor();
   if(!await page.locator('#mcPratica').evaluate(e=>e.open))await page.getByText('Prática',{exact:true}).click();
   await page.getByRole('button',{name:/Diagnóstico HSK 1/}).waitFor();
-  await page.getByText('Meu estudo de hoje',{exact:false}).first().waitFor({state:'attached'});
+  assert.equal(await page.getByRole('heading',{name:'Meu estudo de hoje',exact:true}).count(),0);
   await page.evaluate(()=>go('inicio'));
+  await page.getByRole('heading',{name:'Meu estudo de hoje',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Aprender a aprender',exact:true}).waitFor();
+  assert.equal(await page.locator('.mc-focus-button').count(),1);
+  assert.equal(await page.locator('#app input[type=checkbox]').count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  // Synthetic progress: test the actual CTA from Início, without modifying real user data.
+  const saved=await page.evaluate(()=>JSON.stringify(S));
+  await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};S.cursoEventos=[];go('inicio')});
+  await page.getByRole('button',{name:'Continuar aula',exact:true}).click();
+  assert.equal(await page.evaluate(()=>tab),'aulas');
+  await page.evaluate(()=>{const c=window.__curso433,q=c.questions(c.lessons()[0])[0];S.cursoEventos=[{id:'coach-test',kind:'answer',qid:q.id,skill:q.skill,ok:false,ts:1,day:'2000-01-01'}];go('inicio')});
+  await page.getByRole('button',{name:'Reforçar esta habilidade',exact:true}).click();
+  await page.getByText('Revisar meus erros',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Sair',exact:true}).click();
+  await page.evaluate(raw=>{S=JSON.parse(raw);save();go('inicio')},saved);
 
 
   await page.evaluate(async()=>{

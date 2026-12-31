@@ -8,6 +8,7 @@ on:
       - trilha-avancada-auditoria-2026-12-26
       - boletim-recolhivel-2026-12-26
       - melhoria-hanzi-biblioteca-2026-12-30
+      - melhoria-estudo-inicio-2026-12-31
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +24,10 @@ jobs:
         with:
           node-version: '24'
       - name: Testes de regressao
-        run: node --test tests/*.test.cjs
+        run: |
+          node --test tests/*.test.cjs
+          node test-hanzi-minuto.cjs
+          node test-nav-unica.cjs
       - name: Instalar navegador de teste
         run: |
           npm install --no-save --ignore-scripts playwright@1.62.1
