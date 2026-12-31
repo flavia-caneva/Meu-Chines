@@ -12,6 +12,7 @@ on:
       - orientacao-adaptativa-2026-12-31
       - escrita-simplificada-2026-12-31
       - retira-escrita-papel-2026-12-31
+      - diagnostico-adaptativo-2026-12-31
   workflow_dispatch:
 permissions:
   contents: read
