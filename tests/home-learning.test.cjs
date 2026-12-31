@@ -39,5 +39,5 @@ test('orientação aparece somente no Início; plano anterior permanece disponí
  assert.doesNotMatch(studies,/daily434\(\)|Plano opcional/);assert.match(studies,/HanziLogic.daily\(\)/);
  assert.doesNotMatch(part('vInicio=function(){','window.__curso433=',html.indexOf('window.mc434WeeklyCard=')),/Palavra do dia|vPalavraDia\(/);
  assert.match(studies,/Desafio semanal das aulas/);
- assert.match(html,/app-version" content="4\.64"/);assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE='meu-chines-v103'/);
+ assert.match(html,/app-version" content="4\.65"/);assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE='meu-chines-v104'/);
 });
