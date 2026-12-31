@@ -7,7 +7,7 @@ const prior={id:'old',char:'人',rating:1,mode:'copia',date:'2026-12-29',due:'20
 function setup(){
  let day='2026-12-31',saves=0;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[day+'T12:00:00Z']))}static now(){return new Date(day+'T12:00:00Z').getTime()}}
- const c={S:{treino:{},paperWritingEvents:[JSON.parse(JSON.stringify(prior))]},Date:Clock,window:{},tab:'treino',document:{getElementById(){return null}},treinoCustom:{c:['人','rén','pessoa',''],paperReview:true},TREINO:[[['人','rén','pessoa','']]],treinoAtual:()=>0,treinoIdx:0,esc:String,hojeStr:d=>d?d.toISOString().slice(0,10):day,tonePinyin:String,back434:()=>'',head434:()=>'',vRegErros:()=>'',markDay(){},save(){saves++},render(){},go(){},vTreino:null};
+ const c={S:{treino:{},days:[],paperWritingEvents:[JSON.parse(JSON.stringify(prior))]},Date:Clock,window:{},tab:'treino',document:{getElementById(){return null}},treinoCustom:{c:['人','rén','pessoa',''],paperReview:true},TREINO:[[['人','rén','pessoa','']]],treinoAtual:()=>0,treinoIdx:0,esc:String,hojeStr:d=>d?d.toISOString().slice(0,10):day,tonePinyin:String,back434:()=>'',head434:()=>'',vRegErros:()=>'',mcStateBlocked:false,mcSwitching:false,mcWriteState(){saves++},alert(){},render(){},go(){},vTreino:null};
  vm.createContext(c);vm.runInContext(html.slice(a,b),c);return {c,day:v=>day=v,saves:()=>saves};
 }
 test('prática no papel não apresenta avaliação, notas nem opções de desempenho',()=>{
@@ -36,4 +36,16 @@ test('orientador trata conclusão sem nota como prática e sugere revisão apena
  assert.notEqual(M.analyze(c.S,ctx('2027-01-02'),base).kind,'writing');
  const m=M.analyze(c.S,ctx('2027-01-03'),base);
  assert.equal(m.kind,'writing');assert.equal(m.target,'人');assert.match(m.reason,/sem nota/);
+});
+
+test('lembretes respeitam a conclusão sem nota e a nova data de revisão',()=>{
+ const {c}=setup();c.window.mcPaperComplete();const env={window:{}};vm.createContext(env);
+ vm.runInContext(fs.readFileSync('notifications-projection.js','utf8'),env);
+ const projection=env.window.mcNotificationProjection;
+ assert.equal(projection.build(c.S,'2026-12-31',4).paper,undefined);
+ assert.match(projection.build(c.S,'2027-01-03',0).paper,/1 caracteres para revisar/);
+});
+
+test('falha local ou troca de conta não grava nem exibe conclusão falsa',()=>{
+ const {c}=setup();const before=JSON.stringify(c.S);c.mcWriteState=()=>{throw Error('full')};c.window.mcPaperComplete();assert.equal(JSON.stringify(c.S),before);assert.match(c.vTreino(),/Concluir prática/);c.mcSwitching=true;c.window.mcPaperComplete();assert.equal(JSON.stringify(c.S),before);
 });
