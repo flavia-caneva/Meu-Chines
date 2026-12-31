@@ -41,9 +41,8 @@ function analyze(state,ctx,base){
  const actualToday=answers.filter(e=>e.day===today);
  const observed=events.filter(e=>e?.kind==='coach-practice'&&validDate(e.day,today));
  const srs=state.srs?.hoje,cardDone=srs?.data===today?Object.values(srs.feitas||{}).filter(v=>v==='lembrei'||v==='ainda-nao').length:0;
- const chat=arr(state.chatgptSessoes).filter(e=>e&&ids.includes(e.lessonId)&&validDate(e.date,today)&&Array.isArray(e.skills)&&e.skills.length&&e.skills.every(s=>skills.includes(s))&&Number.isInteger(e.total)&&Number.isInteger(e.correct)&&e.total>=0&&e.total>=e.correct&&e.correct>=0&&e.total<=200);
- const focus=focusItems(state,ids,today),focusLatest=latest(focus,key,e=>e.ts);
- const paper=arr(state.paperWritingEvents).filter(e=>e&&isHan(e.char)&&e.char.length===1&&validDate(e.date,today)&&dayOK(e.due)&&((e.kind==='practice'&&e.rating===null)||(Number.isInteger(e.rating)&&e.rating>=0&&e.rating<=3))&&Number.isFinite(e.ts));
+ const chat=arr(state.chatgptSessoes).filter(e=>e&&ids.includes(e.lessonId)&&validDate(e.date,today)&&Array.isArray(e.skills)&&e.skills.length&&e.skills.every(s=>skills.includes(s))&&e.skills.some(s=>s!=='escrita')&&Number.isInteger(e.total)&&Number.isInteger(e.correct)&&e.total>=0&&e.total>=e.correct&&e.correct>=0&&e.total<=200);
+ const focus=focusItems(state,ids,today).filter(e=>e.skill!=='escrita'),focusLatest=latest(focus,key,e=>e.ts);
  const conv=arr(state.conversationEvents).filter(e=>e&&typeof e.scenario==='string'&&validDate(e.date,today)&&Array.isArray(e.ratings)&&e.ratings.length&&e.ratings.every(x=>Number.isInteger(x)&&x>=0&&x<=2)&&Number.isFinite(e.ts));
  const dict=arr(state.ditadoEvents).filter(e=>e&&isHan(String(e.zh||'').replace(/[，。！？、\s]/g,''))&&validDate(e.data,today)&&['errou','acertou'].includes(e.resultado)&&Number.isFinite(e.ts));
  const todaySkills=new Set();
@@ -52,17 +51,15 @@ function analyze(state,ctx,base){
  if(events.some(e=>e.kind==='oral'&&e.value===true&&e.day===today))todaySkills.add('conversacao');
  chat.filter(e=>e.date===today).forEach(e=>e.skills.forEach(s=>todaySkills.add(normalized(s))));
  focus.filter(e=>e.date===today).forEach(e=>todaySkills.add(normalized(e.skill)));
- if(paper.some(e=>e.date===today))todaySkills.add('escrita');
  if(conv.some(e=>e.date===today))todaySkills.add('conversacao');
  if(dict.some(e=>e.data===today))todaySkills.add('escuta');
- const blocks=(cardDone>=5?1:0)+(assessments.length||actualToday.length>=5?1:0)+(conv.some(e=>e.date===today)?1:0)+(paper.some(e=>e.date===today)?1:0)+(dict.filter(e=>e.data===today).length>=3?1:0)+(observed.some(e=>e.day===today&&(e.result==='practice'||e.skill==='hanzi'))||observed.filter(e=>e.day===today&&e.skill==='tons').length>=5?1:0)+(chat.some(e=>e.date===today)||focus.some(e=>e.date===today)?1:0);
+ const blocks=(cardDone>=5?1:0)+(assessments.length||actualToday.length>=5?1:0)+(conv.some(e=>e.date===today)?1:0)+(dict.filter(e=>e.data===today).length>=3?1:0)+(observed.some(e=>e.day===today&&(e.result==='practice'||e.skill==='hanzi'))||observed.filter(e=>e.day===today&&e.skill==='tons').length>=5?1:0)+(chat.some(e=>e.date===today)||focus.some(e=>e.date===today)?1:0);
  const put=x=>candidates.push(x);
  const how={
   vocab:'Tente recuperar o significado de memória e use a palavra em uma frase. Confira só depois.',
   leitura:'Leia sem pinyin ou tradução, explique o sentido e confira o texto. Releia apenas o trecho que faltou.',
   gramatica:'Explique a regra com suas palavras, compare o exemplo e refaça as questões sem consultar.',
   escuta:'Escute sem ler a transcrição. Diga o que entendeu; confira e ouça de novo.',
-  escrita:'Escreva de memória no papel, compare com o modelo e corrija a forma.',
   conversacao:'Ouça o modelo uma vez, fale sem ler, compare e repita em uma frase própria.',
   tons:'Compare o som e o tom com o modelo. Repita devagar, depois dentro de uma frase.'
  };
@@ -79,29 +76,20 @@ function analyze(state,ctx,base){
  // Explicit qualitative evidence from ChatGPT. Never derive a phonetic rating from transcripts.
  for(const f of focusLatest){
   const s=normalized(f.skill),target=f.target,lag=f.result==='retry'?1:f.result==='assisted'?2:f.result==='independent'?7:999;
-  if(f.result==='practice'||addDays(f.date,lag)>today)continue;
+  if(s==='escrita'||f.result==='practice'||addDays(f.date,lag)>today)continue;
   if(observed.some(e=>e.day>=f.date&&e.skill===s&&e.target===target&&addDays(e.day,3)>today))continue;
-  if((s==='escrita'&&target&&paper.some(e=>e.char===target&&e.date>f.date))||((s==='gramatica'||s==='vocab'||s==='leitura'||s==='escuta')&&!target&&answers.some(e=>e.lesson===f.lessonId&&e.skill===s&&e.ok&&e.day>f.date)))continue;
-  let kind=s==='escrita'?'writing':s==='conversacao'||s==='tons'?'sound':s==='escuta'?'listen':s==='leitura'?'read':'recall';
+  if(((s==='gramatica'||s==='vocab'||s==='leitura'||s==='escuta')&&!target&&answers.some(e=>e.lesson===f.lessonId&&e.skill===s&&e.ok&&e.day>f.date)))continue;
+  let kind=s==='conversacao'||s==='tons'?'sound':s==='escuta'?'listen':s==='leitura'?'read':'recall';
   if(target&&['vocab','leitura','escuta'].includes(s))kind='target';
   put({kind,lessonId:f.lessonId,skill:s,target,priority:f.result==='retry'?100:f.result==='assisted'?91:47,title:(f.result==='independent'?'Retomar de memória: ':'Praticar '+skillName[s]+': ')+(target||titles[f.lessonId]),reason:(f.evidence==='autorelato'?'Dificuldade relatada por você':'Observação registrada na prática com ChatGPT')+' em '+f.date.split('-').reverse().join('/')+'. '+(f.result==='independent'?'Já conseguiu uma vez; vamos conferir a lembrança após o intervalo.':f.result==='assisted'?'Você precisou de uma pista.':'Este ponto precisa de mais prática.'),how:how[s]||how.vocab,source:'ChatGPT · '+(f.evidence==='autorelato'?'relato pessoal':'observação de prática')});
  }
  // Only single-skill scores permit skill-specific attribution; multi-skill scores guide lesson recall.
  for(const c of latest(chat,e=>e.lessonId+'|'+e.skills.slice().sort().join(','),e=>Date.parse(e.date))){
-  if(c.total<3||c.correct/c.total>=0.8||c.date===today||addDays(c.date,30)<today)continue;
+  if(c.skills.every(s=>s==='escrita')||c.total<3||c.correct/c.total>=0.8||c.date===today||addDays(c.date,30)<today)continue;
   if(assessments.some(e=>e.lesson===c.lessonId)||answers.some(e=>e.lesson===c.lessonId&&e.day>c.date))continue;
   if(focusLatest.some(f=>f.lessonId===c.lessonId&&f.date>=c.date))continue;
   const s=c.skills.length===1?normalized(c.skills[0]):null;
   put({kind:'recall',lessonId:c.lessonId,skill:s||'gramatica',priority:70,title:'Retomar '+titles[c.lessonId],reason:'Na sessão complementar foram '+c.correct+' de '+c.total+' acertos. '+(s?'Treine '+skillName[s].toLowerCase()+' no contexto da aula.':'O resultado é conjunto, sem nota individual de cada habilidade.'),how:s?how[s]:'Recorde as ideias principais, confira a explicação e faça uma questão.',source:'Sessão complementar'});
- }
- for(const p of latest(paper,e=>e.char,e=>e.ts)){
-  if(p.date===today||p.due>today)continue;
-  put({kind:'writing',target:p.char,skill:'escrita',priority:p.kind==='practice'?75:p.rating<2?91:67,title:'Revisar a escrita de '+p.char,reason:'A revisão de escrita no papel chegou ao prazo. Pratique novamente, sem nota.',how:how.escrita,source:'Prática de escrita'});
- }
- for(const p of latest(arr(state.paperChatEvaluations).filter(e=>e&&isHan(e.char)&&e.char.length===1&&validDate(e.date,today)&&e.criteria),e=>e.char,e=>Date.parse(e.date))){
-  if(!Object.values(p.criteria).some(v=>v===0||v===1))continue;
-  if(p.date===today||paper.some(e=>e.char===p.char&&e.date>=p.date))continue;
-  put({kind:'writing',target:p.char,skill:'escrita',priority:89,title:'Ajustar a escrita de '+p.char,reason:'Há uma observação anterior sobre a caligrafia deste caractere. Retome a prática sem nota.',how:how.escrita,source:'Histórico de escrita'});
  }
  for(const c of latest(conv,e=>e.scenario,e=>e.ts)){
   if(c.date===today||!c.ratings.some(r=>r<2))continue;
@@ -118,8 +106,8 @@ function analyze(state,ctx,base){
  }
  if(ctx.weeklyDue)put({kind:'weekly',skill:'mista',priority:81,title:'Desafio semanal das aulas',reason:'Você praticou em dias diferentes nesta semana e ainda não fez a revisão semanal.',how:'Tente lembrar de aulas antigas sem consultar. Confira as correções para orientar a próxima semana.',source:'Prática acumulada'});
  const h=ctx.hanzi;
- if(h&&h.due>0&&!h.ratedToday)put({kind:'hanzi',skill:'hanzi',priority:81,title:'Hanzi em 1 minuto · revisar',reason:h.due+' caractere(s) chegaram ao intervalo de revisão.',how:'Tente lembrar o som e o significado antes de revelar; depois escreva no papel e confira.',source:'Revisão de caracteres'});
- if(h&&h.fresh>0&&!h.ratedToday&&!h.due&&blocks===1)put({kind:'hanzi',skill:'hanzi',priority:46,title:'Hanzi em 1 minuto · um novo caractere',reason:'Mude um pouco a forma de estudar: associe um caractere do seu nível atual ao vocabulário da aula.',how:'Observe as peças, lembre o significado e tente escrever de memória.',source:'Trilha de caracteres'});
+ if(h&&h.due>0&&!h.ratedToday)put({kind:'hanzi',skill:'hanzi',priority:81,title:'Hanzi em 1 minuto · revisar',reason:h.due+' caractere(s) chegaram ao intervalo de revisão.',how:'Tente lembrar o som e o significado antes de revelar. Confira na ficha.',source:'Revisão de caracteres'});
+ if(h&&h.fresh>0&&!h.ratedToday&&!h.due&&blocks===1)put({kind:'hanzi',skill:'hanzi',priority:46,title:'Hanzi em 1 minuto · um novo caractere',reason:'Mude um pouco a forma de estudar: associe um caractere do seu nível atual ao vocabulário da aula.',how:'Observe as peças, lembre o significado e reconheça o caractere de memória.',source:'Trilha de caracteres'});
  const sorted=candidates.filter(x=>!todaySkills.has(x.skill)).sort((a,b)=>b.priority-a.priority||String(a.lessonId||a.target||'').localeCompare(String(b.lessonId||b.target||'')));
  const recent=assessments.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
  const feedback=recent&&Number.isInteger(recent.score)&&recent.score>=0&&recent.score<=recent.total?'Última avaliação de hoje: '+recent.score+' de '+recent.total+' acertos.':actualToday.length?'Hoje, '+actualToday.filter(e=>e.ok).length+' de '+actualToday.length+' respostas de exercícios corretas.':'';

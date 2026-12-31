@@ -132,8 +132,8 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   assert.equal(await page.locator('.mc-exam-grade strong').textContent(),'8,0');
   await page.evaluate(()=>{S.provinhas=[];render()});
   await page.evaluate(()=>go('caderno'));
-  await page.getByRole('combobox').filter({has:page.getByRole('option',{name:'Ponte HSK 7–9',exact:true})}).selectOption('7');
-  assert.ok(await page.evaluate(()=>cadLista().length)>=60);
+  assert.equal(await page.evaluate(()=>tab),'estudos');
+  await page.evaluate(()=>{cadNivel=7});assert.ok(await page.evaluate(()=>cadLista().length)>=60);
   await page.evaluate(()=>{cadNivel=1;go('regrinhas')});
   await page.getByRole('button',{name:/Ponte avançada.*HSK 7–9/}).click();
   await page.getByRole('button',{name:/并非、未必/}).click();
@@ -164,16 +164,16 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.getByText('Revisar meus erros',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Sair',exact:true}).click();
   await page.evaluate(raw=>{S=JSON.parse(raw);save();go('inicio')},saved);
-  // Real browser: writing practice has no assessment, keeps prior records and schedules a revision.
-  await page.evaluate(()=>{S.paperWritingEvents=[{id:'old-paper-test',char:'人',rating:1,mode:'copia',ts:1,date:hojeStr(),due:hojeStr(),technical:{score:6}}];window.mcPaperOpen('人'.codePointAt(0))});
-  await page.getByRole('button',{name:'Conferir resposta',exact:true}).click();
-  assert.equal(await page.getByText('Como foi sua escrita?',{exact:true}).count(),0);
-  assert.equal(await page.getByRole('button',{name:'Dominei o caractere',exact:true}).count(),0);
-  await page.getByRole('button',{name:'Concluir prática',exact:true}).click();
-  await page.getByRole('button',{name:'Prática concluída',exact:true}).waitFor();
-  assert.equal(await page.evaluate(()=>{const e=S.paperWritingEvents;return e.length===2&&e[0].technical.score===6&&e[1].kind==='practice'&&e[1].rating===null&&e[1].due>hojeStr()}),true);
-  await page.getByRole('button',{name:'Voltar ao estudo de hoje',exact:true}).click();
-  assert.equal(await page.evaluate(()=>tab),'inicio');
+  // Retired writing routes redirect, and historical records do not create study tasks.
+  await page.evaluate(()=>{S.paperWritingEvents=[{id:'old-paper-test',char:'人',rating:1,mode:'copia',ts:1,date:hojeStr(),due:hojeStr(),technical:{score:6}}];go('treino')});
+  assert.equal(await page.evaluate(()=>tab),'estudos');
+  assert.equal(await page.getByRole('button',{name:/Escrita no papel|Concluir prática/}).count(),0);
+  await page.evaluate(()=>{go('provinha')});
+  assert.equal(await page.getByText('Escrita no papel',{exact:true}).count(),0);
+  await page.evaluate(()=>{const l=window.__curso433.lessons()[0];window.cursoOpen(l.id,'paper')});
+  await page.getByRole('heading',{name:'Miniavaliação',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'No papel',exact:true}).count(),0);
+  assert.equal(await page.evaluate(()=>S.paperWritingEvents[0].technical.score),6);
   await page.evaluate(raw=>{S=JSON.parse(raw);treinoCustom=null;save();go('inicio')},saved);
 
 
