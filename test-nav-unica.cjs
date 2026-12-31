@@ -5,7 +5,7 @@ const ctx={run:null,head434:(title)=>title,link434:(to,title)=>'<a data-to="'+to
 vm.createContext(ctx);vm.runInContext(between('vMais=function(){return head434','function config434'),ctx);vm.runInContext(between("vEstudos=function(){if(run&&run.src==='estudos'","vInicio=function()"),ctx);vm.runInContext(between('function vDicas(){','\nfunction '),ctx);
 const dest=s=>Array.from(s.matchAll(/data-to="([^"]+)"/g),m=>m[1]);
 assert.deepEqual(dest(ctx.vMais()),['regrinhas','mapa']);
-const study=dest(ctx.vEstudos());assert.deepEqual(study,['portugues','diagnostico','srs','fala','tons','montar','caderno','conversacao','leitura','licao']);assert.ok(!study.some(d=>dest(ctx.vMais()).includes(d)));
+const study=dest(ctx.vEstudos());assert.deepEqual(study,['portugues','diagnostico','srs','fala','tons','montar','conversacao','leitura','licao']);assert.ok(!study.some(d=>dest(ctx.vMais()).includes(d)));
 assert.ok(ctx.vEstudos().includes('Hanzi do dia'));assert.ok(!ctx.vEstudos().includes('Desempenho por habilidade'));assert.ok(html.includes("fold434('Habilidades praticadas'"));assert.ok(html.includes("fold434('Palavras que confundo'"));
 let d=ctx.vDicas();for(const title of ['Som R','Som TS','Outra dica','Nota pessoal','Dica minha'])assert.equal(d.split('>'+title+'<').length-1,1,title);
 assert.match(d,/Pronúncia, tons e pinyin/);assert.match(d,/Dicas apagadas por você/);assert.match(d,/restaurarDicaFixaApagada\(3\)/);
