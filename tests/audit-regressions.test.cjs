@@ -29,11 +29,15 @@ test('progresso: disponibilidade para consulta não equivale a nível comprovado
  const c=context('function nivelAtual(','function checarDesbloqueio(',{podeAbrir:n=>n<=passed,hskAberto:()=>true});
  assert.equal(c.nivelAtual(),1);passed=3;assert.equal(c.nivelAtual(),3);
 });
-test('caligrafia: cinco critérios dão nota inteira 0–10 sem confundir cópia e memória',()=>{
- const c=context('function paperTechnical(','window.mcPaperRate=');
- assert.equal(c.paperTechnical([2,2,2,2,2]),10);assert.equal(c.paperTechnical([0,1,2,1,2]),6);
- for(const values of [[2,2], [2,2,2,2,3],[2,2,2,2,null]])assert.equal(c.paperTechnical(values),null);
- assert.equal(c.paperAvailableRating('copia',3),1);assert.equal(c.paperAvailableRating('memoria',3),3);
+test('caligrafia: prática sem avaliação e compatibilidade com registros antigos',()=>{
+ const c=context('function paperIsPractice(','function paperLatest(');
+ const base={char:'你',ts:1,due:'2027-01-03'};
+ assert.equal(c.paperValid({...base,kind:'practice',rating:null}),true);
+ assert.equal(c.paperValid({...base,rating:2}),true);
+ assert.equal(c.paperValid({...base,rating:null}),false);
+ assert.equal(c.paperValid({...base,rating:4}),false);
+ assert.equal(c.paperIsPractice({...base,rating:2}),false);
+ assert.doesNotMatch(html.slice(html.indexOf('vTreino=function(){paperReset()'),html.indexOf('// Diagnóstico formativo HSK 1')),/mcPaperRate|Nota técnica|Como foi sua escrita/);
 });
 test('dicionário: apóstrofos são dados, não código interpolado',()=>{
  let got;

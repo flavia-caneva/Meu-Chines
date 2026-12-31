@@ -32,7 +32,7 @@ function reviewCount(s,day){
  const pd=map(s.palavraDia);for(const k of [...Object.keys(map(pd.vistas)),...Object.keys(map(pd.conhecidas)),pd.atual])if(typeof k==='string'&&k)pool.add(k);
  return Math.min(10,[...pool].filter(k=>!items[k]?.due||items[k].due<=day).length);
 }
-function paperCount(s,day){const m=new Map;for(const e of arr(s.paperWritingEvents)){if(typeof e.char!=='string'||!Number.isInteger(e.rating)||e.rating<0||e.rating>3||!Number.isFinite(e.ts)||!dateRE.test(e.due))continue;const old=m.get(e.char);if(!old||e.ts>old.ts||e.ts===old.ts&&String(e.id)>String(old.id))m.set(e.char,e)}
+function paperCount(s,day){const m=new Map;for(const e of arr(s.paperWritingEvents)){if(!e||typeof e.char!=='string'||!((e.kind==='practice'&&e.rating===null)||(Number.isInteger(e.rating)&&e.rating>=0&&e.rating<=3))||!Number.isFinite(e.ts)||!dateRE.test(e.due))continue;const old=m.get(e.char);if(!old||e.ts>old.ts||e.ts===old.ts&&String(e.id)>String(old.id))m.set(e.char,e)}
  return [...m.values()].filter(x=>x.due<=day).length+Object.entries(map(s.escrita?.porChar)).filter(([k,e])=>!m.has(k)&&e&&Number(e.ultima)<7&&/^[\u3400-\u9fff]$/.test(k)).length;
 }
 const grade=p=>p.nota!=null?Number(p.nota):Math.round(p.acertos/p.total*100)/10;

@@ -10,6 +10,7 @@ on:
       - melhoria-hanzi-biblioteca-2026-12-30
       - melhoria-estudo-inicio-2026-12-31
       - orientacao-adaptativa-2026-12-31
+      - escrita-simplificada-2026-12-31
   workflow_dispatch:
 permissions:
   contents: read
