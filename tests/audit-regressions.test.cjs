@@ -37,7 +37,7 @@ test('caligrafia: prática sem avaliação e compatibilidade com registros antig
  assert.equal(c.paperValid({...base,rating:null}),false);
  assert.equal(c.paperValid({...base,rating:4}),false);
  assert.equal(c.paperIsPractice({...base,rating:2}),false);
- assert.doesNotMatch(html.slice(html.indexOf('vTreino=function(){paperReset()'),html.indexOf('// Diagnóstico formativo HSK 1')),/mcPaperRate|Nota técnica|Como foi sua escrita/);
+ assert.match(html,/vTreino=function\(\)\{return vEstudos\(\)\}/);
 });
 test('dicionário: apóstrofos são dados, não código interpolado',()=>{
  let got;
