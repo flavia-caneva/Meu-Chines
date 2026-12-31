@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const start=html.indexOf('/* Rotina adaptativa:');
-const end=html.indexOf('function daily434(){',start);
+const end=html.indexOf('var practice434',start);
 assert.ok(start>0&&end>start);
 function setup(events=[],done=[],level=1){
  const state={done:Object.fromEntries(done.map(x=>[x,true])),srs:{hoje:{data:'2026-12-29',fila:['a'],feitas:{}}}};

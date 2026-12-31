@@ -124,7 +124,14 @@ function pool(){
  minutePool=index.filter(r=>candidates.has(r[0])&&r[1]&&r[5]&&(!r[6]||r[6]==='curso'||r[6]==='manual')).map(r=>({...candidates.get(r[0]),ch:r[0],py:r[1],rad:r[2],strokes:r[3],meaning:r[5],source:r[6]||'base preexistente'}));
  return minutePool;
 }
-function minuteLevel(){try{return Math.min(7,Math.max(1,Number(root.nivelAtual?.())||1))}catch(_){return 1}}
+function minuteFocus(){
+ try{
+  const course=root.__curso433,ls=course?.lessons?.()||[],done=root.S?.done||{};
+  const nav=(root.S?.cursoEventos||[]).filter(e=>e?.kind==='nav'&&!done[e.lesson]&&ls.some(l=>l.id===e.lesson)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  return ls.find(l=>l.id===nav?.lesson)||ls.find(l=>!done[l.id])||ls[ls.length-1]||null;
+ }catch{return null}
+}
+function minuteLevel(){try{const focus=minuteFocus(),lv=focus&&root.__curso433?.meta?.[focus.id]?.nivel;return Math.min(7,Math.max(1,Number(lv)||Number(root.nivelAtual?.())||1))}catch(_){return 1}}
 function readMinute(){
  const raw=root.localStorage.getItem(minuteKey());
  if(raw===null)return {date:'',daily:null,current:null,mode:'new',hist:{}};
@@ -133,15 +140,18 @@ function readMinute(){
  return h;
 }
 function saveMinute(h){root.localStorage.setItem(minuteKey(),JSON.stringify(h))}
-function dateAfter(n){const d=new Date();d.setDate(d.getDate()+n);return typeof root.hojeStr==='function'?root.hojeStr(d):d.toLocaleDateString('sv-SE')}
+function dateAfter(n){const d=new Date(day()+'T12:00:00');d.setDate(d.getDate()+n);return typeof root.hojeStr==='function'?root.hojeStr(d):d.toLocaleDateString('sv-SE')}
 function eligible(){const lv=minuteLevel();return pool().filter(c=>c.level<=lv)}
 function unfamiliar(c){const known=root.S?.known||{};return !c.examples.every(w=>!!known[w.zh])}
+function dueEntries(h){
+ const today=day();
+ return pool().filter(c=>h.hist[c.ch]?.next<=today&&h.hist[c.ch].rated!==today);
+}
 function chooseMinute(h,kind,exclude){
  const today=day(),lv=minuteLevel(),all=eligible().filter(c=>c.ch!==exclude);
- if(kind==='review')return all.filter(c=>h.hist[c.ch]?.next&&h.hist[c.ch].next<=today&&h.hist[c.ch].last!==today).sort((a,b)=>h.hist[a.ch].next.localeCompare(h.hist[b.ch].next)||h.hist[a.ch].last.localeCompare(h.hist[b.ch].last))[0]||null;
- const priority=['人','日','女','上','门','们'];
- const rank=c=>priority.includes(c.ch)?priority.indexOf(c.ch):99;
- return all.filter(c=>!h.hist[c.ch]).sort((a,b)=>Number(b.level===lv)-Number(a.level===lv)||Number(unfamiliar(b))-Number(unfamiliar(a))||rank(a)-rank(b)||a.strokes-b.strokes)[0]||null;
+ if(kind==='review')return dueEntries(h).filter(c=>c.ch!==exclude&&(!exclude||h.hist[c.ch].last!==today)).sort((a,b)=>Number(h.hist[b.ch].result==='again')-Number(h.hist[a.ch].result==='again')||h.hist[a.ch].next.localeCompare(h.hist[b.ch].next)||h.hist[a.ch].last.localeCompare(h.hist[b.ch].last)||a.ch.localeCompare(b.ch))[0]||null;
+ const focus=minuteFocus(),focusChars=new Set((focus?.palavras||[]).concat(focus?.frases||[]).flatMap(w=>Array.from(w[1]||'')));
+ return all.filter(c=>!h.hist[c.ch]).sort((a,b)=>Number(focusChars.has(b.ch))-Number(focusChars.has(a.ch))||Number(unfamiliar(b))-Number(unfamiliar(a))||Number(b.level===lv)-Number(a.level===lv)||a.strokes-b.strokes||a.ch.localeCompare(b.ch))[0]||null;
 }
 function displayMinute(h,c,mode){
  h.current=c?.ch||null;h.mode=mode;
@@ -150,27 +160,35 @@ function displayMinute(h,c,mode){
  if(!old)h.hist[c.ch]={first:today,last:today,next:dateAfter(1),stage:0,seen:1,rated:''};
  else if(old.last!==today){old.last=today;old.seen=(old.seen||0)+1}
 }
-function ensureMinute(h){
- const today=day(),available=eligible();
- if(h.date!==today){
-  const fresh=chooseMinute(h,'new',h.daily),c=fresh||chooseMinute(h,'review',null);
-  h.date=today;h.daily=c?.ch||null;
-  displayMinute(h,c,fresh?'new':'review');saveMinute(h);
- }else if(!h.current&&!h.daily){
-  const c=chooseMinute(h,'new',null);
-  if(c){h.daily=c.ch;displayMinute(h,c,'new');saveMinute(h)}
- }
- return available.find(c=>c.ch===h.current)||pool().find(c=>c.ch===h.current)||null;
+function recommendedMinute(h,exclude){
+ const due=chooseMinute(h,'review',exclude);if(due)return {c:due,mode:'review'};
+ const fresh=chooseMinute(h,'new',exclude);return {c:fresh,mode:'new'};
 }
+function ensureMinute(h){
+ const today=day(),data=pool();if(!data.length)return null;
+ if(h.date!==today){
+  const {c,mode}=recommendedMinute(h,null);
+  h.date=today;h.daily=c?.ch||null;
+  displayMinute(h,c,mode);saveMinute(h);
+ }else if(!h.current&&!h.daily){
+  const {c,mode}=recommendedMinute(h,null);
+  if(c){h.daily=c.ch;displayMinute(h,c,mode);saveMinute(h)}
+ }
+ return data.find(c=>c.ch===h.current)||null;
+}
+function minuteStatus(){
+ try{const h=readMinute(),today=day();return {due:dueEntries(h).length,fresh:eligible().filter(c=>!h.hist[c.ch]).length,ratedToday:Object.values(h.hist).filter(r=>r.rated===today).length,level:minuteLevel()}}catch{return null}
+}
+function openRecommended(){try{const h=readMinute();ensureMinute(h);const due=dueEntries(h);if(due.length&&!due.some(c=>c.ch===h.current)){const c=chooseMinute(h,'review',null);if(c){displayMinute(h,c,'review');saveMinute(h);refreshMinute(true)}}}catch{}}
 function minuteAction(kind){
  try{
   const h=readMinute();ensureMinute(h);
   if(kind==='daily'){
    const c=pool().find(c=>c.ch===h.daily);if(c)displayMinute(h,c,'daily');
   }else{
-   const c=chooseMinute(h,kind,h.current);
-   if(!c)return;
-   displayMinute(h,c,kind);
+   const selected=kind==='next'?recommendedMinute(h,h.current):{c:chooseMinute(h,kind,h.current),mode:kind};
+   if(!selected.c)return;
+   displayMinute(h,selected.c,selected.mode);
   }
   saveMinute(h);refreshMinute(true);
  }catch(_){refreshMinute(true)}
@@ -182,7 +200,7 @@ function rateMinute(value,ch){
   const r=h.hist[ch];if(!r||r.rated===day())return;
   if(value==='again'){r.stage=0;r.next=dateAfter(1)}
   else{const stage=Math.min(intervals.length-1,Math.max(0,Number(r.stage)||0));r.next=dateAfter(intervals[stage]);r.stage=Math.min(intervals.length-1,stage+1)}
-  r.rated=day();r.result=value;saveMinute(h);refreshMinute(true);
+  r.rated=day();r.result=value;saveMinute(h);if(typeof root.mcCoachHanzi==='function')root.mcCoachHanzi(ch,value);refreshMinute(true);
  }catch(_){refreshMinute(true)}
 }
 function minuteHistory(h){
@@ -193,20 +211,21 @@ function minuteHistory(h){
 const minuteBtn=(label,action,disabled=false)=>'<button class="ghost" type="button" '+(disabled?'disabled ':'')+'onclick="HanziLogic.minuteAction(\''+action+'\')">'+E(label)+'</button>';
 function minuteHTML(){
  try{
-  const h=readMinute(),c=ensureMinute(h),due=eligible().filter(x=>h.hist[x.ch]?.next<=day()&&h.hist[x.ch].last!==day()).length,unused=eligible().filter(x=>!h.hist[x.ch]).length;
-  let body='<p class="mu">HSK '+minuteLevel()+' · '+unused+' novos disponíveis · '+due+' revisões pendentes</p>';
+  const h=readMinute(),c=ensureMinute(h),status=minuteStatus()||{due:0,fresh:0,ratedToday:0},due=status.due,unused=status.fresh;
+  let body='<p class="mu">HSK de estudo '+minuteLevel()+' · '+due+' revisão(ões) pendente(s)</p>';
   if(c){
    const r=h.hist[c.ch],example=c.examples.find(w=>Array.from(w.zh).length>1)||c.examples[0];
-   body+='<p class="mu">'+(h.mode==='review'?'Revisão espaçada':h.current===h.daily?'Hanzi do dia':'Hanzi extra')+' · vocabulário a partir do HSK '+c.level+'</p>'+
+   body+='<p class="mu">'+(h.mode==='review'?'Revisão espaçada':'Caractere novo')+' · vocabulário a partir do HSK '+c.level+'</p>'+
     '<div class="hanzi center" lang="zh-Hans" style="font-size:64px;line-height:1.2">'+E(c.ch)+'</div>'+
     '<p class="center mu">Tente lembrar a leitura e o significado.</p><details class="mc-nested" '+(r.rated===day()?'open':'')+'><summary>Revelar resposta e estudar</summary>'+
     '<div class="pinyin">'+E(c.py)+'</div><p><b>'+E(c.meaning)+'</b></p><p class="mu">'+(c.source==='manual'?'Glosa conferida na biblioteca.':c.source==='curso'?'Glosa do curso.':'Glosa preexistente da biblioteca; sem nova validação individual.')+'</p><p class="mu">'+(c.rad?'Radical de consulta: '+E(c.rad)+' · ':'')+(c.strokes?E(c.strokes)+' traços':'Traços não confirmados')+'</p>'+
     (mnemonics[c.ch]?'<p><b>Macete visual:</b> '+E(mnemonics[c.ch])+' (associação de memória, não etimologia).</p>':'<p><b>Observe a forma:</b> localize o radical na ficha completa, compare as peças e escreva o caractere de memória.</p>')+
     (example?'<p><b>Em contexto</b></p>'+c.examples.slice(0,3).map(w=>'<div class="word"><b>'+E(w.zh)+'</b> · '+E(w.pinyin)+'<br>'+E(w.pt)+'</div>').join(''):'')+
     '<div class="row"><button class="ghost" type="button" data-zh="'+E(example?.zh||c.ch)+'" onclick="speak(this.dataset.zh)">Ouvir em contexto</button><button class="ghost" type="button" data-zh="'+E(c.ch)+'" onclick="mcOpenExactHanzi(this.dataset.zh)">Ficha completa</button></div>'+
-    (r.rated===day()?'<p role="status">Revisão agendada: '+E(r.next)+'</p>':'<p class="mu">Como foi sua lembrança?</p><div class="row"><button class="s" type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'again\',this.dataset.zh)">Preciso revisar</button><button type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'good\',this.dataset.zh)">Lembrei</button></div>')+'</details>';
-  }else body+='<p>Não há novos caracteres elegíveis hoje. Você pode fazer as revisões pendentes ou praticar os desafios de lógica.</p>';
-  return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3>'+body+'<div class="row" style="margin:12px 0">'+minuteBtn('Próximo Hanzi','new',!unused)+minuteBtn('Revisar pendentes','review',!due)+(h.daily&&h.current!==h.daily?minuteBtn('Hanzi do dia','daily'):'')+'</div>'+minuteHistory(h)+'<p class="mu">Histórico neste aparelho e nesta conta. Conteúdo das fichas e vocabulário do curso; macetes não são etimologias. <a href="hanzi-fontes.txt" target="_blank" rel="noopener">Fontes</a></p></div>';
+    (r.rated===day()?'<p role="status">Sua lembrança: '+(r.result==='good'?'lembrou':'precisa rever')+' · próxima revisão: '+E(r.next)+'</p>':'<p class="mu">Como foi sua lembrança?</p><div class="row"><button class="s" type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'again\',this.dataset.zh)">Preciso revisar</button><button type="button" data-zh="'+E(c.ch)+'" onclick="HanziLogic.rateMinute(\'good\',this.dataset.zh)">Lembrei</button></div>')+'</details>';
+  }else body+='<p>Nenhum caractere novo ou revisão vencida. Continue a sua aula ou volte amanhã.</p>';
+  return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3>'+body+'<div class="row" style="margin:12px 0">'+minuteBtn('Próximo Hanzi','next',!recommendedMinute(h,h.current).c)+'<button class="ghost" type="button" onclick="go(\'inicio\')">Voltar ao estudo de hoje</button></div>'+minuteHistory(h)+'<p class="mu">Histórico neste aparelho e nesta conta. Conteúdo das fichas e vocabulário do curso; macetes não são etimologias. <a href="hanzi-fontes.txt" target="_blank" rel="noopener">Fontes</a></p></div>';
+
  }catch(_){return '<div class="card" id="mcHanziMinute" data-day="'+E(day())+'"><h3>Hanzi em 1 minuto</h3><p role="status">Não foi possível acessar o histórico local. Seus dados não serão substituídos. Tente novamente mais tarde.</p></div>'}
 }
 function refreshMinute(force){
@@ -220,5 +239,5 @@ if(root.document&&typeof root.setInterval==='function'){
 
 function daily(){return minuteHTML()}
 function related(zh){const p=pairs.find(x=>x[0][0]===zh||x[1][0]===zh);const chars=Array.from(new Set(Array.from(zh).filter(c=>/\p{Script=Han}/u.test(c))));if(!chars.length)return '';return fold('Estrutura e lógica desta palavra',(p?'<div class="row" style="flex-wrap:wrap">'+item(p[0])+item(p[1])+'</div><p>'+E(p[2])+'</p>':'')+'<div class="row" style="flex-wrap:wrap">'+chars.map(c=>'<button type="button" class="ghost" data-zh="'+E(c)+'" onclick="mcOpenExactHanzi(this.dataset.zh)">Ficha de '+E(c)+'</button>').join('')+'</div>'+btn('Ver padrões e desafios',"mapaModoIr(\'logica\')"))}
-root.HanziLogic={home,quiz,daily,minuteAction,rateMinute,related,start,next,record,questions,pairs,positions,formations};
+root.HanziLogic={home,quiz,daily,minuteStatus,openRecommended,minuteAction,rateMinute,related,start,next,record,questions,pairs,positions,formations};
 })(typeof window==='undefined'?globalThis:window);

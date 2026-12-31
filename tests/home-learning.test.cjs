@@ -6,9 +6,9 @@ const ans=(qid,skill,ok,ts,day=yesterday)=>({kind:'answer',id:String(ts),qid,ski
 function setup(){
  let events=[],wrong=[],remaining=0,done=false,actions=[];
  const ls=[{id:'A',titulo:'Aula de exemplo'}];
- const c=vm.createContext({window:{cursoTarget:k=>actions.push(k)},esc:s=>String(s).replaceAll('<','&lt;'),button:(s,fn,cls)=>'<button class="'+cls+'" onclick="'+fn+'">'+s+'</button>',S:{done:{},srs:{hoje:{data:today,fila:[],feitas:{}}}},SRS_TETO:10,hojeStr:()=>today,planHojeStr:()=>today,evs:()=>events,missed:()=>wrong,lessons:()=>ls,nextLesson:()=>ls[0],srsDevidos:()=>Array.from({length:remaining}),go:k=>actions.push(k),begin:(k,id,skill)=>actions.push([k,id,skill]),vPalavraDia:()=>'<p>Palavra</p>'});
+ const c=vm.createContext({window:{cursoTarget:k=>actions.push(k)},esc:s=>String(s).replaceAll('<','&lt;'),button:(s,fn,cls)=>'<button class="'+cls+'" onclick="'+fn+'">'+s+'</button>',S:{done:{},srs:{hoje:{data:today,fila:[],feitas:{}}}},mcScope:'guest',SRS_TETO:10,hojeStr:()=>today,planHojeStr:()=>today,evs:()=>events,missed:()=>wrong,lessons:()=>ls,nextLesson:()=>ls[0],srsDevidos:()=>Array.from({length:remaining}),go:k=>actions.push(k),begin:(k,id,skill)=>actions.push([k,id,skill]),vPalavraDia:()=>'<p>Palavra</p>'});
  vm.runInContext(part('/* 4.61 — Orientação','var mcStudySounds='),c);
- vm.runInContext(part('vInicio=function(){','window.__curso433=',html.indexOf("function daily434()")),c);
+ vm.runInContext(part('vInicio=function(){','window.__curso433=',html.indexOf("window.mc434WeeklyCard=")),c);
  return {c,actions,set(e,w,r,d){events=e;wrong=w;remaining=r;c.S.done.A=d;c.S.srs.hoje=null;}};
 }
 test('sem dados, mostra uma aula e método, sem tarefas manuais ou dados inventados',()=>{
@@ -36,7 +36,8 @@ test('respeita avaliação concluída e não cria uma nova obrigação; revisão
 test('orientação aparece somente no Início; plano anterior permanece disponível como opcional e cache renova',()=>{
  const studies=part("vEstudos=function(){if(run&&run.src==='estudos'","vInicio=function(){");
  assert.doesNotMatch(studies,/mcCoachGuide|mcStudyFocus|Meu estudo de hoje/);
- assert.match(studies,/daily434\(\)/);assert.match(studies,/HanziLogic.daily\(\)/);
- assert.match(part('function daily434(){','var practice434'),/Plano opcional/);
- assert.match(html,/app-version" content="4\.61"/);assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE='meu-chines-v100'/);
+ assert.doesNotMatch(studies,/daily434\(\)|Plano opcional/);assert.match(studies,/HanziLogic.daily\(\)/);
+ assert.doesNotMatch(part('vInicio=function(){','window.__curso433=',html.indexOf('window.mc434WeeklyCard=')),/Palavra do dia|vPalavraDia\(/);
+ assert.match(studies,/Desafio semanal das aulas/);
+ assert.match(html,/app-version" content="4\.62"/);assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE='meu-chines-v101'/);
 });
