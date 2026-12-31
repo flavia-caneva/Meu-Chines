@@ -69,8 +69,8 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.getByRole('button',{name:/Treino de ouvido/}).click();
   await page.getByRole('heading',{name:/Treino de ouvido dos tons/}).waitFor();
   await page.evaluate(()=>go('mais'));
-  await page.getByRole('button',{name:/Dicas e anotações/}).click();
-  await page.getByRole('heading',{name:/Dicas e anotações/}).waitFor();
+  assert.equal(await page.getByRole('button',{name:/Dicas e anotações/}).count(),0);
+  await page.evaluate(()=>go('dicas'));assert.equal(await page.evaluate(()=>tab),'mais');
   await page.evaluate(()=>{query='';filterHsk='todos';go('dicionario')});
   // Real dictionary input, ranking and opening the supplemental card.
   const beforeSearch=await page.evaluate(()=>JSON.stringify([S.done,S.known,S.fav,S.wordStatus,S.provinhas]));
@@ -159,7 +159,7 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};S.cursoEventos=[];go('inicio')});
   await page.getByRole('button',{name:'Continuar aula',exact:true}).click();
   assert.equal(await page.evaluate(()=>tab),'aulas');
-  await page.evaluate(()=>{const c=window.__curso433,q=c.questions(c.lessons()[0])[0];S.cursoEventos=[{id:'coach-test',kind:'answer',qid:q.id,skill:q.skill,ok:false,ts:1,day:'2000-01-01'}];go('inicio')});
+  await page.evaluate(()=>{const c=window.__curso433,q=c.questions(c.lessons()[0])[0];S.cursoEventos=[{id:'coach-test',kind:'answer',qid:q.id,skill:q.skill,lesson:q.lesson,ok:false,ts:1,day:'2000-01-01'}];go('inicio')});
   await page.getByRole('button',{name:'Reforçar esta habilidade',exact:true}).click();
   await page.getByText('Revisar meus erros',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Sair',exact:true}).click();
