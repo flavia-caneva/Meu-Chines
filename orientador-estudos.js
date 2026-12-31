@@ -43,7 +43,7 @@ function analyze(state,ctx,base){
  const srs=state.srs?.hoje,cardDone=srs?.data===today?Object.values(srs.feitas||{}).filter(v=>v==='lembrei'||v==='ainda-nao').length:0;
  const chat=arr(state.chatgptSessoes).filter(e=>e&&ids.includes(e.lessonId)&&validDate(e.date,today)&&Array.isArray(e.skills)&&e.skills.length&&e.skills.every(s=>skills.includes(s))&&Number.isInteger(e.total)&&Number.isInteger(e.correct)&&e.total>=0&&e.total>=e.correct&&e.correct>=0&&e.total<=200);
  const focus=focusItems(state,ids,today),focusLatest=latest(focus,key,e=>e.ts);
- const paper=arr(state.paperWritingEvents).filter(e=>e&&isHan(e.char)&&e.char.length===1&&validDate(e.date,today)&&dayOK(e.due)&&Number.isInteger(e.rating)&&e.rating>=0&&e.rating<=3&&Number.isFinite(e.ts));
+ const paper=arr(state.paperWritingEvents).filter(e=>e&&isHan(e.char)&&e.char.length===1&&validDate(e.date,today)&&dayOK(e.due)&&((e.kind==='practice'&&e.rating===null)||(Number.isInteger(e.rating)&&e.rating>=0&&e.rating<=3))&&Number.isFinite(e.ts));
  const conv=arr(state.conversationEvents).filter(e=>e&&typeof e.scenario==='string'&&validDate(e.date,today)&&Array.isArray(e.ratings)&&e.ratings.length&&e.ratings.every(x=>Number.isInteger(x)&&x>=0&&x<=2)&&Number.isFinite(e.ts));
  const dict=arr(state.ditadoEvents).filter(e=>e&&isHan(String(e.zh||'').replace(/[，。！？、\s]/g,''))&&validDate(e.data,today)&&['errou','acertou'].includes(e.resultado)&&Number.isFinite(e.ts));
  const todaySkills=new Set();
@@ -96,12 +96,12 @@ function analyze(state,ctx,base){
  }
  for(const p of latest(paper,e=>e.char,e=>e.ts)){
   if(p.date===today||p.due>today)continue;
-  put({kind:'writing',target:p.char,skill:'escrita',priority:p.rating<2?91:67,title:'Revisar a escrita de '+p.char,reason:'A revisão de escrita no papel chegou ao prazo; a última autoavaliação foi '+['não consegui','com ajuda','sozinha','dominei'][p.rating]+'.',how:how.escrita,source:'Autoavaliação de escrita'});
+  put({kind:'writing',target:p.char,skill:'escrita',priority:p.kind==='practice'?75:p.rating<2?91:67,title:'Revisar a escrita de '+p.char,reason:'A revisão de escrita no papel chegou ao prazo. Pratique novamente, sem nota.',how:how.escrita,source:'Prática de escrita'});
  }
  for(const p of latest(arr(state.paperChatEvaluations).filter(e=>e&&isHan(e.char)&&e.char.length===1&&validDate(e.date,today)&&e.criteria),e=>e.char,e=>Date.parse(e.date))){
   if(!Object.values(p.criteria).some(v=>v===0||v===1))continue;
   if(p.date===today||paper.some(e=>e.char===p.char&&e.date>=p.date))continue;
-  put({kind:'writing',target:p.char,skill:'escrita',priority:89,title:'Ajustar a escrita de '+p.char,reason:'Na avaliação técnica da escrita há critérios que precisam de ajuste. A foto não mede sua memória.',how:how.escrita,source:'Avaliação de caligrafia'});
+  put({kind:'writing',target:p.char,skill:'escrita',priority:89,title:'Ajustar a escrita de '+p.char,reason:'Há uma observação anterior sobre a caligrafia deste caractere. Retome a prática sem nota.',how:how.escrita,source:'Histórico de escrita'});
  }
  for(const c of latest(conv,e=>e.scenario,e=>e.ts)){
   if(c.date===today||!c.ratings.some(r=>r<2))continue;
