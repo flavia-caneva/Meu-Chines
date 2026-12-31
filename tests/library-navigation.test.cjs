@@ -2,16 +2,16 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const root=html.indexOf('/* 4.34 — navegação do curso;');
 function slice(a,b){const i=html.indexOf(a,root),j=html.indexOf(b,i);assert.ok(i>=root&&j>i);return html.slice(i,j)}
-test('Biblioteca exibe apenas os cinco recursos mantidos',()=>{
+test('Biblioteca exibe apenas os três destinos únicos mantidos',()=>{
  const c=vm.createContext({esc:String,window:{}});
  vm.runInContext(slice('function link434(to,title,sub,icon)','function fold434('),c);
  vm.runInContext(slice('vMais=function(){','function config434('),c);
  const result=c.vMais();
  assert.equal(typeof c.window.mcLibraryLink,'function');
  assert.match(c.window.mcLibraryLink('mapa','Hanzi','Padrões','字'),/mapaModoIr/);
- for(const label of ['Gramática e construção de frases','Dicas e anotações','Hanzi — Estrutura e Lógica','Pronúncia e tons','Palavras e caracteres'])assert.ok(result.includes(label),label);
+ for(const label of ['Gramática do mandarim','Dicas e anotações','Hanzi — Estrutura e Lógica'])assert.ok(result.includes(label),label);
  for(const label of ['Vídeos salvos','Doramas','Compras e trabalho','Materiais complementares'])assert.ok(!result.includes(label),label);
- assert.equal((result.match(/class="mc-list-link"/g)||[]).length,5);
+ assert.equal((result.match(/class="mc-list-link"/g)||[]).length,3);
 });
 test('atalhos antigos retornam à biblioteca sem alterar dados salvos',()=>{
  const state={videos:[{id:'123',titulo:'Meu vídeo'}],videosApagados:[],known:{你:true},fav:{也:true},done:{aula1:true}};

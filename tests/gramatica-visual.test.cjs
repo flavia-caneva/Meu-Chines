@@ -16,7 +16,7 @@ assert.match(ctx.mcClassParts(['','我在家。',''],false),/Verbo/);
 assert.match(ctx.mcClassParts(['','我在看书呢。',''],false),/Advérbio/);
 assert.doesNotMatch(ctx.mcClassWord('<img src=x>',false),/img/);
 assert.match(html,/mcClassWord\(x.w.zh,false\)/);assert.match(html,/mcClassWord\(w.zh,true\)/);
-assert.match(html,/gramatica-visual\.js\?v=459/);assert.match(sw,/gramatica-visual\.js\?v=459/);assert.match(sw,/meu-chines-v98/);
+assert.match(html,/gramatica-visual\.js\?v=459/);assert.match(sw,/gramatica-visual\.js\?v=459/);assert.ok(Number(sw.match(/const CACHE='meu-chines-v(\d+)'/)?.[1])>=98);
 const words=JSON.parse(html.slice(html.indexOf('var DATA=')+9,html.indexOf(';\n',html.indexOf('var DATA=')))).words;
 assert.ok(words.filter(w=>w.hsk>=1&&w.hsk<=3).every(w=>ctx.mcClassList(w.zh).length));
 console.log('OK: classes HSK 1–3; múltiplas classes; contexto; exemplos; imersão; entrada desconhecida; lista e ficha; cache.');

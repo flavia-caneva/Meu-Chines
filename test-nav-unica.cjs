@@ -13,6 +13,6 @@ ctx.dicaBusca='som r';d=ctx.vDicas();assert.match(d,/Som R/);assert.doesNotMatch
 ctx.dicaBusca='';ctx.dicaAberta={tipo:'fixa',i:0};assert.match(ctx.vDicas(),/Som R/);
 const nav=between('function menu434(){','atualizarMenu=menu434;');ctx.estudo=['estudos','portugues'];ctx.biblioteca=['mais','regrinhas','dicas','mapa'];const active=[];ctx.document={querySelectorAll:()=>['dicionario','mais','estudos'].map(t=>({getAttribute:()=>t,classList:{toggle(){}},setAttribute:()=>active.push(t),removeAttribute(){}})),getElementById:()=>null};vm.runInContext(nav,ctx);ctx.tab='hanzi';ctx.menu434();assert.deepEqual(active,['dicionario']);
 assert.match(html,/if\(t==='pronuncia'\)t='dicas'/);assert.match(html,/if\(tab==='pronuncia'\)tab='dicas'/);
-assert.match(html,/hanzi-logica\.js\?v=458/);assert.match(sw,/hanzi-logica\.js\?v=458/);assert.match(sw,/meu-chines-v97/);
+assert.match(html,/hanzi-logica\.js\?v=458/);assert.match(sw,/hanzi-logica\.js\?v=458/);assert.ok(Number(sw.match(/const CACHE='meu-chines-v(\d+)'/)?.[1])>=97);
 const hctx={};vm.createContext(hctx);vm.runInContext(hz,hctx);const home=hctx.HanziLogic.home();assert.equal(home.split('HanziLogic.start()').length-1,1);assert.equal(home.split("mapaModoIr('quebra')").length-1,1);
 console.log('OK: rotas únicas; Dicas e notas preservadas e pesquisáveis; Boletim/Revisão acessíveis; navegação da biblioteca de caracteres; cache offline; desafios Hanzi sem atalhos duplicados');

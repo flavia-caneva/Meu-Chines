@@ -42,9 +42,9 @@ test('treino dos sons pessoais, áudio e gravação local reaproveitados; painel
  assert.match(h,/Gravar/);assert.match(h,/não atribui nota fonética automática/);
  c.window.mcStudySoundToggle(0,false);assert.match(c.mcStudyLab(),/<details class="curso-archive" open>/);
 });
-test('contrastes têm consulta por hanzi e estudo de hoje é primeiro no menu',()=>{
+test('contrastes têm consulta por hanzi e a orientação fica no Início',()=>{
  const {c}=setup();assert.match(c.window.mcStudyCompare(),/也 \/ 亦/);assert.match(c.window.mcStudyCompare(),/mcSearchWords\(this.dataset.zh\)/);
- assert.match(html,/vEstudos=function\(\)\{if\(run&&run.src==='estudos'&&run.kind!=='lesson'\)return quizHTML\(\);return daily434\(\)/);
+ assert.match(html,/vEstudos=function\(\)\{if\(run&&run.src==='estudos'&&run.kind!=='lesson'\)return quizHTML\(\);return '<div class="mc-pagehead"><h2>Estudos<\/h2>/);
  assert.match(html,/else if\(kind==='mixed'\)\{q=mcStudyMixedQuestions\(ls.filter/);
  assert.match(html,/else if\(tab==='leitura'\)html=back434/);
 });
