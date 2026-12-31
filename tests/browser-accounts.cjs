@@ -164,6 +164,18 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await page.getByText('Revisar meus erros',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Sair',exact:true}).click();
   await page.evaluate(raw=>{S=JSON.parse(raw);save();go('inicio')},saved);
+  // Real browser: writing practice has no assessment, keeps prior records and schedules a revision.
+  await page.evaluate(()=>{S.paperWritingEvents=[{id:'old-paper-test',char:'人',rating:1,mode:'copia',ts:1,date:hojeStr(),due:hojeStr(),technical:{score:6}}];window.mcPaperOpen('人'.codePointAt(0))});
+  await page.getByRole('button',{name:'Conferir resposta',exact:true}).click();
+  assert.equal(await page.getByText('Como foi sua escrita?',{exact:true}).count(),0);
+  assert.equal(await page.getByRole('button',{name:'Dominei o caractere',exact:true}).count(),0);
+  await page.getByRole('button',{name:'Concluir prática',exact:true}).click();
+  await page.getByRole('button',{name:'Prática concluída',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>{const e=S.paperWritingEvents;return e.length===2&&e[0].technical.score===6&&e[1].kind==='practice'&&e[1].rating===null&&e[1].due>hojeStr()}),true);
+  await page.getByRole('button',{name:'Voltar ao estudo de hoje',exact:true}).click();
+  assert.equal(await page.evaluate(()=>tab),'inicio');
+  await page.evaluate(raw=>{S=JSON.parse(raw);treinoCustom=null;save();go('inicio')},saved);
+
 
 
   await page.evaluate(async()=>{
