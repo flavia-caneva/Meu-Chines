@@ -1,10 +1,10 @@
 (function(){
 'use strict';
-const types={daily:'Resumo diário',lesson:'Aula',review:'Revisão espaçada',paper:'Caligrafia',exam:'Provas',pending:'Pendências',weekly:'Resumo semanal'};
-const defaults={days:[0,1,2,3,4,5,6],zone:'America/Sao_Paulo',quietStart:'22:00',quietEnd:'07:00',weeklyDay:0,times:{daily:'07:00',lesson:'19:30',review:'12:00',paper:'20:00',exam:'09:00',pending:'21:00',weekly:'18:00'},types:{daily:true,lesson:true,review:true,paper:true,exam:true,pending:false,weekly:true}};
+const types={daily:'Resumo diário',lesson:'Aula',review:'Revisão espaçada',exam:'Provas',pending:'Pendências',weekly:'Resumo semanal'};
+const defaults={days:[0,1,2,3,4,5,6],zone:'America/Sao_Paulo',quietStart:'22:00',quietEnd:'07:00',weeklyDay:0,times:{daily:'07:00',lesson:'19:30',review:'12:00',paper:'20:00',exam:'09:00',pending:'21:00',weekly:'18:00'},types:{daily:true,lesson:true,review:true,paper:false,exam:true,pending:false,weekly:true}};
 const key=()=>window.mcScopedKey('mcPushPreferences');
 const read=()=>{try{return JSON.parse(localStorage.getItem(key()))||null}catch(e){return null}};
-const pref=()=>read()?.prefs||structuredClone(defaults);
+const pref=()=>{const p=structuredClone(read()?.prefs||defaults);p.types.paper=false;return p};
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let busy=false,lastStatus='',statusScope='';
 function status(t){lastStatus=t;statusScope=key();for(const id of ['mcPushStatus','mcPushActionStatus']){const el=document.getElementById(id);if(el)el.textContent=t}}
