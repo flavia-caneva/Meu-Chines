@@ -1,4 +1,4 @@
-/* Meu Chinês 4.66 — offline de verdade, e leve.
+/* Meu Chinês 4.67 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v105';
-const HANZI_CACHE='meu-chines-hanzi-v2';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=466','orientador-estudos.js?v=466'];
+const CACHE='meu-chines-v106';
+const HANZI_CACHE='meu-chines-hanzi-v3';
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=467','orientador-estudos.js?v=466'];
 // Large, unchanged teaching packages are prepared after the core is usable.
 const OPTIONAL_CACHE='meu-chines-medium-v1';
 const OPTIONAL=['historinhas-hsk456.json', 'tracos-hsk123456-0.json', 'tracos-hsk123456-1.json', 'tracos-hsk123456-2.json', 'tracos-hsk123456-3.json', 'tracos-hsk123456-4.json'];
@@ -28,11 +28,13 @@ self.addEventListener('message',e=>{
  if(!preparing)preparing=prepareOptional().finally(()=>{preparing=null});
  e.waitUntil(preparing);
 });
+// A partial update must not replace a working offline core.
+const REQUIRED=new Set(['./','index.html','orientador-estudos.js?v=466','hanzi-biblioteca.js?v=467','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js']);
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
-    /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
-    ARQUIVOS.map(a=>c.add(new Request(new URL(a,self.location.href),{cache:'reload'})).catch(()=>{}))
-  )).then(()=>self.skipWaiting()));
+ e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ARQUIVOS.map(async a=>{
+   const request=new Request(new URL(a,self.location.href),{cache:'reload'});
+   try{await c.add(request)}catch(err){if(REQUIRED.has(a))throw err}
+ }))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
@@ -41,7 +43,7 @@ self.addEventListener('activate',e=>{
    for(const k of ks.filter(k=>k.startsWith('meu-chines-')&&![CACHE,HANZI_CACHE,OPTIONAL_CACHE].includes(k))){
      const old=await caches.open(k);
      try{for(const path of OPTIONAL){const u=new URL(path,self.location.href),saved=await old.match(u);if(saved&&!(await optional.match(u)))await optional.put(u,saved)}
-     if(k==='meu-chines-hanzi-v1')for(const request of await old.keys()){if(/\/hanzi-dados-\d{2}\.json$/.test(new URL(request.url).pathname)){const saved=await old.match(request);if(saved)await hanzi.put(request,saved)}}
+     if(/^meu-chines-hanzi-v[12]$/.test(k))for(const request of await old.keys()){if(/\/hanzi-dados-\d{2}\.json$/.test(new URL(request.url).pathname)){const saved=await old.match(request);if(saved)await hanzi.put(request,saved)}}
      await caches.delete(k)}catch(_){/* Keep the previous cache intact if migration fails. */}
    }await self.clients.claim();
  })());
