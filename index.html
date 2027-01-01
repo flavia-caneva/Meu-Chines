@@ -6853,6 +6853,10 @@ render=function(){var a=document.getElementById('app');if(!a)return;if(tab==='pr
 window.__mc434={studyTabs:estudo,libraryTabs:biblioteca,review:review434};
 })();
 
+// The login form can be painted before the deferred cloud module is executed.
+function mcQueueAuthAction(action){window.__mcPendingAuthAction=action;var m=document.getElementById('fbMsg');if(m)m.textContent='Preparando conexão…'}
+window.fbIn=function(){mcQueueAuthAction('login')};
+window.fbReset=function(){mcQueueAuthAction('reset')};
 render();
 function atualizarAvisoOffline(){var e=document.getElementById('avisoOffline');if(e)e.style.display=navigator.onLine?'none':'block'}
 window.addEventListener('online',function(){atualizarAvisoOffline();if(window.fbSync)window.fbSync();else if(window.fbSave)window.fbSave(S);if(navigator.serviceWorker?.controller)navigator.serviceWorker.controller.postMessage({type:'MC_OFFLINE_PREPARE'})}); /* voltou a internet: baixa, une com o offline e sobe — sem sobrescrever */
@@ -6883,6 +6887,7 @@ function mostrarEntrada(email){window.__fbUserEmail=email;var box=document.getEl
   if(box)box.innerHTML='<p>✅ Entrada feita como <b>'+String(email).replace(/[<>&"]/g,'')+'</b>. Dados separados nesta conta.</p><p id="mcSyncStatus" class="mu" role="status">Sincronização ainda não confirmada.</p><button type="button" class="s" onclick="fbOut()">Sair</button>'}
 async function carregarNuvem(){
   if(auth)return true;
+  if(!navigator.onLine)return false;
   if(carregando)return carregando;
   carregando=(async function(){
     try{
@@ -7064,8 +7069,11 @@ window.mcPushCloud=function(action,prefs){
   const sessionUid=uid;
   return window.mcPushFree(action,prefs,()=>!!sessionUid&&uid===sessionUid&&auth?.currentUser?.uid===sessionUid&&window.mcScopeMatches(sessionUid));
 };
-window.addEventListener('online',function(){window.fbSync()});
-carregarNuvem();
+// Do not fetch the SDK while offline; the existing online handler starts it on reconnection.
+var pendingAuth=window.__mcPendingAuthAction;window.__mcPendingAuthAction=null;
+if(pendingAuth==='login')window.fbIn();
+else if(pendingAuth==='reset')window.fbReset();
+else if(navigator.onLine)carregarNuvem();
 </script>
 <style id="uiux-refinement">
 :root[data-mc-palette="wine"]{--red:#873b40;--red2:#723036;--jade:#873b40;--gold:#9b7543;--bg:#faf7f0;--card:#fffdfa;--surface2:#f0e4d9;--ink:#302824;--mu:#655e59;--line:#e5d8c5;color-scheme:light}
