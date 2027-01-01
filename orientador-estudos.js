@@ -1,4 +1,4 @@
-/* Orientador pedagógico 4.66. Funções puras: nenhum dado é alterado ao recomendar. */
+/* Orientador pedagógico 4.68. Funções puras: nenhum dado é alterado ao recomendar. */
 (function(root){
 'use strict';
 const arr=x=>Array.isArray(x)?x:[];
@@ -60,7 +60,21 @@ function analyze(state,ctx,base){
  const dictationBlock=new Set(dict.filter(e=>e.data===today).map(e=>e.zh)).size>=3;
  const shortPracticeBlock=new Set(observedToday.filter(e=>e.target&&(e.result==='practice'||e.skill==='hanzi')).map(e=>e.skill+'|'+e.target)).size>=3||observedToday.filter(e=>e.skill==='tons'&&typeof e.ok==='boolean').length>=5;
  const chatBlock=chat.some(e=>e.date===today&&(e.total>=5||Number.isFinite(e.minutes)&&e.minutes>=10))||focus.filter(e=>e.date===today&&e.result!=='practice').length>=3;
- const blocks=[reviewBlock,exerciseBlock,conversationBlock,dictationBlock,shortPracticeBlock,chatBlock,!!ctx.diagnosticCheck?.today].filter(Boolean).length;
+ // Daily evidence remains intact; a resumed cycle only counts evidence acquired after its baseline.
+ const evidence={
+  review:cardDone,
+  exercise:Math.max(new Set(actualToday.map(e=>e.qid)).size,...assessments.map(e=>e.total),0),
+  conversation:conv.filter(e=>e.date===today).reduce((n,e)=>n+e.ratings.length,0),
+  dictation:new Set(dict.filter(e=>e.data===today).map(e=>e.zh)).size,
+  short:new Set(observedToday.filter(e=>e.target&&(e.result==='practice'||e.skill==='hanzi')).map(e=>e.skill+'|'+e.target)).size,
+  tones:observedToday.filter(e=>e.skill==='tons'&&typeof e.ok==='boolean').length,
+  chat:chat.filter(e=>e.date===today&&(e.total>=5||Number.isFinite(e.minutes)&&e.minutes>=10)).length,
+  focus:focus.filter(e=>e.date===today&&e.result!=='practice').length,
+  diagnostic:ctx.diagnosticCheck?.today?1:0
+ };
+ const baseline=ctx.rhythmBaseline||{},delta=k=>Math.max(0,evidence[k]-(Number.isFinite(baseline[k])?baseline[k]:0));
+ const resumed=!!ctx.rhythmBaseline,cycleCards=delta('review');
+ const blocks=resumed?[cycleCards>=5,delta('exercise')>=5,delta('conversation')>=3,delta('dictation')>=3,delta('short')>=3||delta('tones')>=5,delta('chat')>=1||delta('focus')>=3,delta('diagnostic')>=1].filter(Boolean).length:[reviewBlock,exerciseBlock,conversationBlock,dictationBlock,shortPracticeBlock,chatBlock,!!ctx.diagnosticCheck?.today].filter(Boolean).length;
  const put=x=>candidates.push(x);
  const how={
   vocab:'Tente recuperar o significado de memória e use a palavra em uma frase. Confira só depois.',
@@ -123,19 +137,37 @@ function analyze(state,ctx,base){
  const sorted=candidates.filter(x=>x.target||x.lessonId&&['errors','repair','recall','read','listen'].includes(x.kind)?true:!todaySkills.has(x.skill)).sort((a,b)=>b.priority-a.priority||String(a.lessonId||a.target||'').localeCompare(String(b.lessonId||b.target||'')));
  const recent=assessments.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
  const feedback=recent&&Number.isInteger(recent.score)&&recent.score>=0&&recent.score<=recent.total?'Última avaliação de hoje: '+recent.score+' de '+recent.total+' acertos.':actualToday.length?'Hoje, '+actualToday.filter(e=>e.ok).length+' de '+actualToday.length+' respostas de exercícios corretas.':'';
- const result=x=>({...base,...x,stats:base.stats,feedback,otherPending:candidates.length,blocks,cardDone,after:x.kind==='rest'?'O que ficou pendente continua guardado para outra sessão.':'Ao terminar, volte ao Início: vou recalcular seu próximo passo.'});
+ const result=x=>({...base,...x,stats:base.stats,feedback,otherPending:candidates.length,blocks,cardDone,evidence,accuracy:recent&&Number.isInteger(recent.score)&&recent.score>=0&&recent.score<=recent.total?recent.score/recent.total:actualToday.length?actualToday.filter(e=>e.ok).length/actualToday.length:null,after:x.kind==='rest'?'O que ficou pendente continua guardado para outra sessão.':'Ao terminar, volte ao Início: vou recalcular seu próximo passo.'});
  const rest=reason=>result({kind:'rest',title:'Faça uma pausa',reason,how:'Feche o material, tente explicar uma ideia que aprendeu e descanse. Não é necessário revisar tudo hoje.',source:'Ritmo de estudo'});
  // A short block of card retrieval first, but never demand clearing the whole queue.
  if(blocks>=2)return rest('Você já realizou blocos de prática hoje. Espaçar ajuda a retomar com menos repetição seguida.');
  if(sorted.length&&sorted[0].priority>=92)return result(sorted[0]);
- if(ctx.remaining>0&&cardDone<5&&!todaySkills.has('vocab')&&blocks===0)return result({kind:'review',title:'Revisar palavras de hoje',count:ctx.remaining,reason:ctx.remaining+' cartão(ões) pendente(s). Comece por um bloco de até 5; não precisa zerar a fila.',how:'Tente dizer o significado antes de virar. Confira e deixe o erro voltar no intervalo do app.',source:'Fila de repetição espaçada'});
+ if(ctx.remaining>0&&cycleCards<5&&(resumed||!todaySkills.has('vocab'))&&blocks===0)return result({kind:'review',title:'Revisar palavras de hoje',count:ctx.remaining,reason:ctx.remaining+' cartão(ões) pendente(s). Comece por um bloco de até 5; não precisa zerar a fila.',how:'Tente dizer o significado antes de virar. Confira e deixe o erro voltar no intervalo do app.',source:'Fila de repetição espaçada'});
  if(sorted.length)return result(sorted[0]);
- if(blocks===1&&cardDone>=5&&!ctx.completedAll)return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Você já fez um bloco de revisão. Agora mude de assunto em vez de esgotar os cartões.',how:'Estude um trecho curto, feche o material e tente recuperar a ideia de memória.',source:'Trilha do curso'});
+ if(blocks===1&&cycleCards>=5&&!ctx.completedAll)return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Você já fez um bloco de revisão. Agora mude de assunto em vez de esgotar os cartões.',how:'Estude um trecho curto, feche o material e tente recuperar a ideia de memória.',source:'Trilha do curso'});
  if(blocks>=1)return rest('Você já praticou. Não vou pedir que repita imediatamente o que acabou de estudar.');
+ if(resumed&&base.kind==='rest')return ctx.completedAll?result({kind:'finish',title:'Bom trabalho! Você pode encerrar por hoje.',reason:'Você já praticou e não há uma prioridade nova agora.',how:'Retome amanhã ou escolha uma atividade leve, se quiser.',source:'Ritmo de estudo'}):result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Sua pausa terminou. Vamos retomar com um trecho novo, sem repetir a avaliação que já fez.',how:'Estude um trecho curto, feche o material e explique de memória.',source:'Trilha do curso'});
  if(base.kind==='rest')return rest(base.reason);
- if(base.kind==='review'&&cardDone>=5)return rest('Você já fez um bloco de cartões. As palavras restantes continuam na fila.');
+ if(base.kind==='review'&&cycleCards>=5)return rest('Você já fez um bloco de cartões. As palavras restantes continuam na fila.');
  if(base.kind==='errors')return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Os erros recentes já foram praticados hoje. Mude de assunto ou deixe-os para revisar após o intervalo.',how:'Estude um trecho curto, feche o material e tente explicar sem consultar.',source:'Trilha do curso'});
  return result({...base,source:base.kind==='lesson'?'Trilha do curso':'Revisão acumulada'});
 }
-root.MCOrientador={focusRecord,focusItems,analyze,addDays};
+// A wall-clock deadline, scoped and stored separately from learning evidence by the UI.
+function rhythmState(raw,day){
+ if(!raw||raw.day!==day||!raw.baseline||typeof raw.baseline!=='object'||Array.isArray(raw.baseline))return null;
+ const keys=['review','exercise','conversation','dictation','short','tones','chat','focus','diagnostic'];
+ if(!keys.every(k=>Number.isSafeInteger(raw.baseline[k])&&raw.baseline[k]>=0)||!Number.isSafeInteger(raw.until)||raw.until<0||!Number.isSafeInteger(raw.cycles)||raw.cycles<0||![5,10].includes(raw.minutes))return null;
+ return {day,baseline:Object.fromEntries(keys.map(k=>[k,raw.baseline[k]])),until:raw.until,cycles:raw.cycles,minutes:raw.minutes};
+}
+function rhythmNext(raw,day,now,model){
+ const old=rhythmState(raw,day);
+ if(old?.until>now)return {state:old,phase:'pause',remaining:Math.ceil((old.until-now)/1000)};
+ if(old?.until){return {state:{...old,until:0,cycles:old.cycles+1},phase:'resume',remaining:0}}
+ if(model?.kind==='rest'&&model.evidence){
+  const minutes=model.blocks>=2&&(old?.cycles>0||Number.isFinite(model.accuracy)&&model.accuracy<0.6)?10:5;
+  return {state:{day,baseline:model.evidence,until:now+minutes*60000,cycles:old?.cycles||0,minutes},phase:'pause',remaining:minutes*60};
+ }
+ return {state:old,phase:'study',remaining:0};
+}
+root.MCOrientador={focusRecord,focusItems,analyze,addDays,rhythmState,rhythmNext};
 })(typeof globalThis!=='undefined'?globalThis:this);
