@@ -263,11 +263,11 @@ export async function runTransaction(db,f){if(!navigator.onLine)throw Error("off
   await signedOffline.route('**/*',async route=>{const u=route.request().url();if(u.startsWith(url))return route.continue();for(const [name,body] of [['firebase-app.js',appModule],['firebase-auth.js',authModule],['firebase-firestore.js',fireModule]])if(u.endsWith(name))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body});return route.abort()});
   await signedOffline.addInitScript(()=>{if(localStorage.getItem('offline-account-seeded'))return;localStorage.setItem('offline-account-seeded','1');localStorage.setItem('mock-auth','alice');localStorage.setItem('meuChines:conta:v1','uid:alice');localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{cloudOnly:true}})}))});
   const so=await signedOffline.newPage();await so.goto(url);await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.cloudOnly&&!!navigator.serviceWorker.controller);
-  await signedOffline.setOffline(true);
+  await signedOffline.setOffline(true);await so.waitForFunction(()=>!navigator.onLine);
   await so.evaluate(()=>{S.done.offlineAccountOnly=true;save()});
   await so.reload({waitUntil:'domcontentloaded'});await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.offlineAccountOnly);
   assert.equal(await so.evaluate(()=>mcScope),'uid:alice');
-  assert.equal(await so.evaluate(()=>document.getElementById('app').hidden),false);
+  await so.waitForFunction(()=>!navigator.onLine&&!document.getElementById('app').hidden);
   await so.evaluate(()=>{S.done.offlineAfterReload=true;save();localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{cloudOnly:true,otherDevice:true}})}))});
   await signedOffline.setOffline(false);
   await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.otherDevice&&S.done.offlineAccountOnly&&S.done.offlineAfterReload);

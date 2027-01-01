@@ -6862,6 +6862,7 @@ function atualizarAvisoOffline(){var e=document.getElementById('avisoOffline');i
 window.addEventListener('online',function(){atualizarAvisoOffline();if(window.fbSync)window.fbSync();else if(window.fbSave)window.fbSave(S);if(navigator.serviceWorker?.controller)navigator.serviceWorker.controller.postMessage({type:'MC_OFFLINE_PREPARE'})}); /* voltou a internet: baixa, une com o offline e sobe — sem sobrescrever */
 window.addEventListener('offline',function(){atualizarAvisoOffline();if(!mcSwitching)mcAuthGate(false)});
 atualizarAvisoOffline();
+if(!navigator.onLine&&!mcSwitching)mcAuthGate(false);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){if(r&&r.update)r.update();if(navigator.onLine&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){var prepare=function(){if(reg.active)reg.active.postMessage({type:'MC_OFFLINE_PREPARE'})};if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:12000});else setTimeout(prepare,5000);navigator.serviceWorker.addEventListener('controllerchange',prepare,{once:true})})}}).catch(function(){})}
 </script>
 <script src="notifications-free-config.js"></script>
@@ -6887,7 +6888,7 @@ function mostrarEntrada(email){window.__fbUserEmail=email;var box=document.getEl
   if(box)box.innerHTML='<p>✅ Entrada feita como <b>'+String(email).replace(/[<>&"]/g,'')+'</b>. Dados separados nesta conta.</p><p id="mcSyncStatus" class="mu" role="status">Sincronização ainda não confirmada.</p><button type="button" class="s" onclick="fbOut()">Sair</button>'}
 async function carregarNuvem(){
   if(auth)return true;
-  if(!navigator.onLine)return false;
+  if(!navigator.onLine){if(!window.mcSwitching)window.mcAuthGate(false);return false}
   if(carregando)return carregando;
   carregando=(async function(){
     try{
@@ -7074,6 +7075,7 @@ var pendingAuth=window.__mcPendingAuthAction;window.__mcPendingAuthAction=null;
 if(pendingAuth==='login')window.fbIn();
 else if(pendingAuth==='reset')window.fbReset();
 else if(navigator.onLine)carregarNuvem();
+else if(!window.mcSwitching)window.mcAuthGate(false);
 </script>
 <style id="uiux-refinement">
 :root[data-mc-palette="wine"]{--red:#873b40;--red2:#723036;--jade:#873b40;--gold:#9b7543;--bg:#faf7f0;--card:#fffdfa;--surface2:#f0e4d9;--ink:#302824;--mu:#655e59;--line:#e5d8c5;color-scheme:light}
