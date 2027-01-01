@@ -240,3 +240,24 @@ test('inventário linguístico reproduzível, sem declarar revisão integral',()
  assert.ok(actual.caracteres.find(r=>r[1]==='龘')?.[3].includes('contexto_pendente')||!actual.caracteres.some(r=>r[1]==='龘'));
  assert.ok(actual.summary.sem_pt>0&&actual.summary.pt_referencia>0);
 });
+test('separa correspondências exatas de semelhantes sem perder nenhuma entrada',()=>{
+ const {c,search}=setup();
+ const start=html.indexOf('function dicPartition('),end=html.indexOf('function vDicionario(',start);
+ vm.runInContext(html.slice(start,end),c);
+ for(const q of ['men','shang','mén','上','sufixo de plural']){
+  const results=search(q),groups=c.dicPartition(results,q);
+  assert.ok(groups.exact.length>0,q);assert.equal(groups.exact.length+groups.related.length,results.length);
+  assert.ok(groups.exact.some(x=>x.w.zh===({'men':'们','shang':'上','mén':'门','上':'上','sufixo de plural':'们'}[q])));
+  if(q==='men')assert.ok(groups.related.length>groups.exact.length);
+ }
+ const marked=c.dicPartition(search('mén'),'mén');assert.ok(!marked.exact.some(x=>x.w.zh==='们'));
+ assert.match(html,/Correspondências exatas/);assert.match(html,/Ver semelhantes/);
+});
+test('lote lexical de 01/01: cinco verbetes consultados, fonte e posição preservadas',()=>{
+ const {c,search}=setup();
+ for (const [zh,term] of [['尚','até o momento'],['晌','meio-dia'],['裳','veste inferior'],['闷','abafado'],['焖','panela tampada']]){
+  const r=search(zh).find(x=>x.w.zh===zh);assert.ok(r.w.pt.includes(term),zh);
+  assert.equal(c.MC_HANZI_INDEX.chars[c.dicLibraryId(zh)][6],'mmh');
+ }
+ assert.ok(search('cháng').some(x=>x.w.zh==='裳'&&x.rank===0));
+});

@@ -1,4 +1,4 @@
-/* Meu Chinês 4.65 — offline de verdade, e leve.
+/* Meu Chinês 4.66 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,9 +6,28 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v104';
-const HANZI_CACHE='meu-chines-hanzi-v1';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','historinhas-hsk456.json','tracos-hsk123456-0.json','tracos-hsk123456-1.json','tracos-hsk123456-2.json','tracos-hsk123456-3.json','tracos-hsk123456-4.json','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=458','orientador-estudos.js?v=465'];
+const CACHE='meu-chines-v105';
+const HANZI_CACHE='meu-chines-hanzi-v2';
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=466','orientador-estudos.js?v=466'];
+// Large, unchanged teaching packages are prepared after the core is usable.
+const OPTIONAL_CACHE='meu-chines-medium-v1';
+const OPTIONAL=['historinhas-hsk456.json', 'tracos-hsk123456-0.json', 'tracos-hsk123456-1.json', 'tracos-hsk123456-2.json', 'tracos-hsk123456-3.json', 'tracos-hsk123456-4.json'];
+let preparing=null;
+async function prepareOptional(){
+ const cache=await caches.open(OPTIONAL_CACHE);
+ // Reuse packages already downloaded by the previous version before deleting that cache.
+ for(const path of OPTIONAL){
+   const u=new URL(path,self.location.href);
+   if(await cache.match(u))continue;
+   const saved=await caches.match(u);if(saved){await cache.put(u,saved);continue;}
+   try{const r=await fetch(u);if(r.ok)await cache.put(u,r)}catch(_){}
+ }
+}
+self.addEventListener('message',e=>{
+ if(e.data?.type!=='MC_OFFLINE_PREPARE')return;
+ if(!preparing)preparing=prepareOptional().finally(()=>{preparing=null});
+ e.waitUntil(preparing);
+});
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(
     /* um arquivo que falhar (ex.: mp3 que não subiu) não derruba o offline inteiro */
@@ -16,9 +35,16 @@ self.addEventListener('install',e=>{
   )).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys()
-    .then(ks=>Promise.all(ks.filter(k=>k.startsWith('meu-chines-')&&k!==CACHE&&k!==HANZI_CACHE).map(k=>caches.delete(k))))
-    .then(()=>self.clients.claim()));
+  e.waitUntil((async()=>{
+   const ks=await caches.keys(),optional=await caches.open(OPTIONAL_CACHE),hanzi=await caches.open(HANZI_CACHE);
+   // Migrate downloaded details and strokes already on the device; never copy a stale index.
+   for(const k of ks.filter(k=>k.startsWith('meu-chines-')&&![CACHE,HANZI_CACHE,OPTIONAL_CACHE].includes(k))){
+     const old=await caches.open(k);
+     try{for(const path of OPTIONAL){const u=new URL(path,self.location.href),saved=await old.match(u);if(saved&&!(await optional.match(u)))await optional.put(u,saved)}
+     if(k==='meu-chines-hanzi-v1')for(const request of await old.keys()){if(/\/hanzi-dados-\d{2}\.json$/.test(new URL(request.url).pathname)){const saved=await old.match(request);if(saved)await hanzi.put(request,saved)}}
+     await caches.delete(k)}catch(_){/* Keep the previous cache intact if migration fails. */}
+   }await self.clients.claim();
+ })());
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
@@ -49,13 +75,13 @@ self.addEventListener('fetch',e=>{
       let pronto=false;
       const fim=r=>{if(!pronto&&r){pronto=true;resolve(r)}};
       rede.then(fim).catch(()=>{
-        caches.match('index.html').then(r=>fim(r||caches.match('./')));
+        caches.match('index.html').then(r=>r||caches.match('./')).then(r=>fim(r||Response.error()));
       });
       setTimeout(()=>{
         if(pronto)return;
         caches.match('index.html').then(r=>{
           if(r)fim(r);
-          else rede.then(fim).catch(()=>caches.match('./').then(fim));
+          else rede.then(fim).catch(()=>caches.match('./').then(r=>fim(r||Response.error())));
         });
       },2500);
     }));
@@ -72,9 +98,12 @@ self.addEventListener('fetch',e=>{
       try{return await online}catch(_){return await cache.match(e.request)||Response.error()}
     }));return;
   }
+  if(OPTIONAL.includes(url.pathname.split('/').pop())){
+    e.respondWith(caches.open(OPTIONAL_CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone()).catch(()=>{});return r}));return;
+  }
   /* arquivos do próprio app: guardado primeiro, sem baixar de novo
      a cada abertura (a versão nova chega pela navegação + cache novo) */
-  e.respondWith(caches.match(e.request).then(guardado=>{
+  e.respondWith(caches.open(CACHE).then(cache=>cache.match(e.request)).then(guardado=>{
     if(guardado)return guardado;
     return fetch(e.request).then(r=>{
       if(r&&r.ok){

@@ -1,7 +1,11 @@
 name: Meu Chines - auditoria (sem publicacao)
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
+      - main
+      - melhoria-integrada-2027-01-01
       - auditoria-etapa-1-2026-12-26
       - auditoria-etapa-2-2026-12-26
       - correcao-ponte-hsk-2026-12-26
