@@ -165,7 +165,7 @@ test('auditoria digital: definições revisadas, leituras múltiplas e lacunas p
   assert.ok(search(py).some(x=>x.w.zh===zh&&x.rank<=1),zh);
  }
  assert.ok(search('考量').some(x=>x.w.zh==='考量'&&x.w.pinyin==='kǎoliáng'));
- assert.equal(c.MC_HANZI_INDEX.coverage.pt,7995);assert.equal(c.MC_HANZI_INDEX.coverage.ptMissing,110);assert.equal(c.MC_HANZI_INDEX.coverage.ptReference,6446);
+ assert.equal(c.MC_HANZI_INDEX.coverage.pt,7997);assert.equal(c.MC_HANZI_INDEX.coverage.ptMissing,108);assert.equal(c.MC_HANZI_INDEX.coverage.ptReference,6442);
 });
 
 test('contexto lexical: 也 e 亦 distintos; outras notas por hanzi exato, com fontes',()=>{
@@ -260,4 +260,11 @@ test('lote lexical de 01/01: cinco verbetes consultados, fonte e posição prese
   assert.equal(c.MC_HANZI_INDEX.chars[c.dicLibraryId(zh)][6],'mmh');
  }
  assert.ok(search('cháng').some(x=>x.w.zh==='裳'&&x.rank===0));
+});
+test('lote lexical 2: nove registros consultados e origem anterior preservada no relatório',()=>{
+ const {c,search}=setup(),rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/revisao-lexical-2027-01-01-lote2.json'),'utf8'));
+ assert.equal(rows.length,9);
+ for(const r of rows){assert.ok(r.fonte.startsWith('https://zdic.net/hans/'));const a=c.MC_HANZI_INDEX.chars.find(i=>i[0]===r.hanzi);assert.equal(a[1],r.depois_pinyin);assert.equal(a[5],r.depois_pt);assert.equal(a[6],'manual');assert.equal(r.antes[0],r.hanzi);assert.ok(search(r.hanzi).some(x=>x.w.zh===r.hanzi));}
+ assert.equal(rows.filter(r=>!r.antes[5]).length,2);
+ assert.ok(c.mcUsageNote('干')?.sources.length);
 });

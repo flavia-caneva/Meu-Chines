@@ -81,3 +81,12 @@ test('estado remoto corrompido não é sobrescrito',async()=>{
 test('troca de usuário durante leitura cancela a transação e a atualização local',async()=>{
  const e=syncEnv(JSON.stringify({done:{b:true}}),true);assert.equal(await e.ctx.sincronizarNuvem(),false);assert.equal(e.writes.length,0);assert.equal(e.localWrites,0);
 });
+test('falha de nuvem distingue progresso local realmente gravado de progresso apenas em memória',async()=>{
+ const exact=syncEnv('{invalid}');assert.equal(await exact.ctx.sincronizarNuvem(),false);assert.match(exact.ctx.window.__mcSyncStatus,/local continua preservado/);assert.equal(exact.localWrites,0);
+ const pending=syncEnv('{invalid}');pending.ctx.window.S.done.pending=true;assert.equal(await pending.ctx.sincronizarNuvem(),false);assert.match(pending.ctx.window.__mcSyncStatus,/gravação local não confirmadas/);assert.equal(pending.localWrites,0);
+});
+test('reconexão reúne alterações locais e de outro aparelho sem apagar o histórico',async()=>{
+ const e=syncEnv(JSON.stringify({done:{remoteOnly:true}}));e.ctx.window.S.done.offlineOnly=true;const tx=e.ctx.runTransaction;e.ctx.runTransaction=async()=>{throw Error('offline')};
+ assert.equal(await e.ctx.sincronizarNuvem(),false);assert.equal(e.writes.length,0);assert.equal(e.ctx.window.S.done.offlineOnly,true);
+ e.ctx.runTransaction=tx;assert.equal(await e.ctx.sincronizarNuvem(),true);assert.deepEqual(JSON.parse(e.writes[0].v.state).done,{a:true,offlineOnly:true,remoteOnly:true});
+});

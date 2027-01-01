@@ -21,7 +21,7 @@ export function onSnapshot(ref,cb){window.mockSnapshots=window.mockSnapshots||{}
 export async function getDoc(ref){let s=localStorage.getItem('mock-cloud:'+ref);return {exists:()=>s!==null,data:()=>JSON.parse(s)}}
 export async function setDoc(ref,v){localStorage.setItem('mock-cloud:'+ref,JSON.stringify(v))}
 export async function deleteDoc(ref){localStorage.removeItem('mock-cloud:'+ref)}
-export async function runTransaction(db,f){let staged=[];const out=await f({get:getDoc,set:(ref,v)=>staged.push([ref,v])});for(const [r,v] of staged)await setDoc(r,v);return out}
+export async function runTransaction(db,f){if(!navigator.onLine)throw Error("offline");let staged=[];const out=await f({get:getDoc,set:(ref,v)=>staged.push([ref,v])});for(const [r,v] of staged)await setDoc(r,v);return out}
 `;
 (async()=>{
  const server=http.createServer((req,res)=>{if(req.url==='/'||req.url==='/index.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(html)}else{let target=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!target.startsWith(root+path.sep)||!fs.existsSync(target)||!fs.statSync(target).isFile()){res.writeHead(404);res.end();return}let ext=path.extname(target);res.writeHead(200,{'content-type':{'.js':'text/javascript','.json':'application/json','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json','.txt':'text/plain'}[ext]||'application/octet-stream'});fs.createReadStream(target).pipe(res)}});
@@ -257,6 +257,24 @@ export async function runTransaction(db,f){let staged=[];const out=await f({get:
   await off.evaluate(()=>{S.done.offlineNew=true;save()});
   assert.equal(await off.evaluate(()=>JSON.parse(localStorage.getItem(mcScopedKey('meuChines'))).done.offlineNew),true);
   await offline.close();
+  // A previously authenticated account must be usable offline after a reload.
+  // Server state is simulated; this never touches Firebase production or real user data.
+  const signedOffline=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await signedOffline.route('**/*',async route=>{const u=route.request().url();if(u.startsWith(url))return route.continue();for(const [name,body] of [['firebase-app.js',appModule],['firebase-auth.js',authModule],['firebase-firestore.js',fireModule]])if(u.endsWith(name))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body});return route.abort()});
+  await signedOffline.addInitScript(()=>{if(localStorage.getItem('offline-account-seeded'))return;localStorage.setItem('offline-account-seeded','1');localStorage.setItem('mock-auth','alice');localStorage.setItem('meuChines:conta:v1','uid:alice');localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{cloudOnly:true}})}))});
+  const so=await signedOffline.newPage();await so.goto(url);await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.cloudOnly&&!!navigator.serviceWorker.controller);
+  await signedOffline.setOffline(true);
+  await so.evaluate(()=>{S.done.offlineAccountOnly=true;save()});
+  await so.reload({waitUntil:'domcontentloaded'});await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.offlineAccountOnly);
+  assert.equal(await so.evaluate(()=>mcScope),'uid:alice');
+  assert.equal(await so.evaluate(()=>document.getElementById('app').hidden),false);
+  await so.evaluate(()=>{S.done.offlineAfterReload=true;save();localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{cloudOnly:true,otherDevice:true}})}))});
+  await signedOffline.setOffline(false);
+  await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.otherDevice&&S.done.offlineAccountOnly&&S.done.offlineAfterReload);
+  assert.equal(await so.evaluate(()=>{const c=JSON.parse(JSON.parse(localStorage.getItem('mock-cloud:users/alice/chines/data')).state).done;return !!(c.cloudOnly&&c.otherDevice&&c.offlineAccountOnly&&c.offlineAfterReload)}),true);
+  await signedOffline.close();
+  console.log('PASS: conta fictícia em viewport móvel: abre offline, preserva estudo após recarga e reúne alterações do outro aparelho ao reconectar.');
+
   console.log('PASS: Chromium: mídia migrada sem remover originais; diagnóstico e conversação; service worker e progresso offline.');
   console.log('PASS: Chromium: visitante / Alice / Bob / retorno / recuperação explícita / dados legados preservados / mapa isolado.');
  }finally{if(browser)await browser.close();server.close()}
