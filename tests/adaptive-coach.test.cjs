@@ -42,3 +42,17 @@ test('inclui revisão de hanzi vencida e desafio semanal no orientador sem gerar
  assert.equal(M.analyze({},context({weeklyDue:true}),base).kind,'weekly');
  assert.notEqual(M.analyze({},context({hanzi:{due:2,fresh:8,ratedToday:1}}),base).kind,'hanzi');
 });
+test('praticar outro caractere da mesma habilidade não encerra dificuldade pendente',()=>{
+ const state={chatFocusEvents:[record([item])]};
+ const event={kind:'coach-practice',skill:'tons',target:'日',result:'practice',day:today,ts:120};
+ const model=M.analyze(state,context({events:[event]}),base);
+ assert.equal(model.kind,'sound');assert.equal(model.target,'人');assert.equal(model.blocks,0);
+});
+test('registros muito curtos não são dois blocos completos nem impõem pausa',()=>{
+ const state={chatFocusEvents:[record([{...item,skill:'conversacao',result:'practice'}],today)],conversationEvents:[{scenario:'x',date:today,ratings:[2],ts:3}]};
+ const m=M.analyze(state,context(),base);assert.equal(m.blocks,0);assert.notEqual(m.kind,'rest');
+});
+test('respostas repetidas à mesma pergunta não bastam para um bloco de exercícios',()=>{
+ const events=Array.from({length:5},(_,i)=>answer(today,true,i+1,'same'));
+ const m=M.analyze({},context({events}),base);assert.equal(m.blocks,0);
+});

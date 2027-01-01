@@ -1,7 +1,7 @@
 /* Meu Chinês 4.37 — biblioteca complementar, carregada apenas quando aberta. */
 (function(){
 'use strict';
-const ROOT='hanzi-', CACHE='meu-chines-hanzi-v1', PAGE=48;
+const ROOT='hanzi-', CACHE='meu-chines-hanzi-v2', PAGE=48;
 let base=null, pending=null, parts=new Map(), byChar=new Map(), radMap=new Map(), examples=null;
 let mode='chars', query='', level=0, radical=-1, stroke='', page=0, choice=-1, selectedRad=-1, epoch=0, downloading=false, fromSearch=false;
 const $=id=>document.getElementById(id), E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

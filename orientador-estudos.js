@@ -1,4 +1,4 @@
-/* Orientador pedagógico 4.62. Funções puras: nenhum dado é alterado ao recomendar. */
+/* Orientador pedagógico 4.66. Funções puras: nenhum dado é alterado ao recomendar. */
 (function(root){
 'use strict';
 const arr=x=>Array.isArray(x)?x:[];
@@ -53,7 +53,14 @@ function analyze(state,ctx,base){
  focus.filter(e=>e.date===today).forEach(e=>todaySkills.add(normalized(e.skill)));
  if(conv.some(e=>e.date===today))todaySkills.add('conversacao');
  if(dict.some(e=>e.data===today))todaySkills.add('escuta');
- const blocks=(cardDone>=5?1:0)+(assessments.length||actualToday.length>=5?1:0)+(conv.some(e=>e.date===today)?1:0)+(dict.filter(e=>e.data===today).length>=3?1:0)+(observed.some(e=>e.day===today&&(e.result==='practice'||e.skill==='hanzi'))||observed.filter(e=>e.day===today&&e.skill==='tons').length>=5?1:0)+(chat.some(e=>e.date===today)||focus.some(e=>e.date===today)?1:0)+(ctx.diagnosticCheck?.today?1:0);
+ // Evidence, not the mere existence of a log: one card, word, or self-report is not a full block.
+ const observedToday=observed.filter(e=>e.day===today);
+ const reviewBlock=cardDone>=5,exerciseBlock=new Set(actualToday.map(e=>e.qid)).size>=5||assessments.some(e=>e.total>=5);
+ const conversationBlock=conv.filter(e=>e.date===today).some(e=>e.ratings.length>=3);
+ const dictationBlock=new Set(dict.filter(e=>e.data===today).map(e=>e.zh)).size>=3;
+ const shortPracticeBlock=new Set(observedToday.filter(e=>e.target&&(e.result==='practice'||e.skill==='hanzi')).map(e=>e.skill+'|'+e.target)).size>=3||observedToday.filter(e=>e.skill==='tons'&&typeof e.ok==='boolean').length>=5;
+ const chatBlock=chat.some(e=>e.date===today&&(e.total>=5||Number.isFinite(e.minutes)&&e.minutes>=10))||focus.filter(e=>e.date===today&&e.result!=='practice').length>=3;
+ const blocks=[reviewBlock,exerciseBlock,conversationBlock,dictationBlock,shortPracticeBlock,chatBlock,!!ctx.diagnosticCheck?.today].filter(Boolean).length;
  const put=x=>candidates.push(x);
  const how={
   vocab:'Tente recuperar o significado de memória e use a palavra em uma frase. Confira só depois.',
@@ -111,7 +118,9 @@ function analyze(state,ctx,base){
  const h=ctx.hanzi;
  if(h&&h.due>0&&!h.ratedToday)put({kind:'hanzi',skill:'hanzi',priority:81,title:'Hanzi em 1 minuto · revisar',reason:h.due+' caractere(s) chegaram ao intervalo de revisão.',how:'Tente lembrar o som e o significado antes de revelar. Confira na ficha.',source:'Revisão de caracteres'});
  if(h&&h.fresh>0&&!h.ratedToday&&!h.due&&blocks===1)put({kind:'hanzi',skill:'hanzi',priority:46,title:'Hanzi em 1 minuto · um novo caractere',reason:'Mude um pouco a forma de estudar: associe um caractere do seu nível atual ao vocabulário da aula.',how:'Observe as peças, lembre o significado e reconheça o caractere de memória.',source:'Trilha de caracteres'});
- const sorted=candidates.filter(x=>!todaySkills.has(x.skill)).sort((a,b)=>b.priority-a.priority||String(a.lessonId||a.target||'').localeCompare(String(b.lessonId||b.target||'')));
+ // Targeted gaps are independent: practicing 日 does not resolve 人. The earlier
+ // interval checks already suppress the same target; generic tasks still rotate.
+ const sorted=candidates.filter(x=>x.target||x.lessonId&&['errors','repair','recall','read','listen'].includes(x.kind)?true:!todaySkills.has(x.skill)).sort((a,b)=>b.priority-a.priority||String(a.lessonId||a.target||'').localeCompare(String(b.lessonId||b.target||'')));
  const recent=assessments.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
  const feedback=recent&&Number.isInteger(recent.score)&&recent.score>=0&&recent.score<=recent.total?'Última avaliação de hoje: '+recent.score+' de '+recent.total+' acertos.':actualToday.length?'Hoje, '+actualToday.filter(e=>e.ok).length+' de '+actualToday.length+' respostas de exercícios corretas.':'';
  const result=x=>({...base,...x,stats:base.stats,feedback,otherPending:candidates.length,blocks,cardDone,after:x.kind==='rest'?'O que ficou pendente continua guardado para outra sessão.':'Ao terminar, volte ao Início: vou recalcular seu próximo passo.'});
@@ -122,7 +131,7 @@ function analyze(state,ctx,base){
  if(ctx.remaining>0&&cardDone<5&&!todaySkills.has('vocab')&&blocks===0)return result({kind:'review',title:'Revisar palavras de hoje',count:ctx.remaining,reason:ctx.remaining+' cartão(ões) pendente(s). Comece por um bloco de até 5; não precisa zerar a fila.',how:'Tente dizer o significado antes de virar. Confira e deixe o erro voltar no intervalo do app.',source:'Fila de repetição espaçada'});
  if(sorted.length)return result(sorted[0]);
  if(blocks===1&&cardDone>=5&&!ctx.completedAll)return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Você já fez um bloco de revisão. Agora mude de assunto em vez de esgotar os cartões.',how:'Estude um trecho curto, feche o material e tente recuperar a ideia de memória.',source:'Trilha do curso'});
- if(blocks>=1||todaySkills.size>0&&actualToday.length>=3)return rest('Você já praticou. Não vou pedir que repita imediatamente o que acabou de estudar.');
+ if(blocks>=1)return rest('Você já praticou. Não vou pedir que repita imediatamente o que acabou de estudar.');
  if(base.kind==='rest')return rest(base.reason);
  if(base.kind==='review'&&cardDone>=5)return rest('Você já fez um bloco de cartões. As palavras restantes continuam na fila.');
  if(base.kind==='errors')return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Os erros recentes já foram praticados hoje. Mude de assunto ou deixe-os para revisar após o intervalo.',how:'Estude um trecho curto, feche o material e tente explicar sem consultar.',source:'Trilha do curso'});
