@@ -267,7 +267,11 @@ export async function runTransaction(db,f){if(!navigator.onLine)throw Error("off
   await so.evaluate(()=>{S.done.offlineAccountOnly=true;save()});
   await so.reload({waitUntil:'domcontentloaded'});await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.offlineAccountOnly);
   assert.equal(await so.evaluate(()=>mcScope),'uid:alice');
-  await so.waitForFunction(()=>!navigator.onLine&&!document.getElementById('app').hidden);
+  // A fresh document can temporarily report a different network flag in headless Chromium.
+  // Check the actual local app availability and that a never-cached request fails independently.
+  console.log('Offline after reload:',await so.evaluate(()=>({online:navigator.onLine,hidden:document.getElementById('app').hidden,gate:document.querySelector('#mcAccountGate p')?.textContent})));
+  assert.equal(await so.evaluate(async()=>{try{await fetch('/uncached-offline-probe-467',{cache:'no-store'});return false}catch(_){return true}}),true);
+  await so.waitForFunction(()=>!document.getElementById('app').hidden);
   await so.evaluate(()=>{S.done.offlineAfterReload=true;save();localStorage.setItem('mock-cloud:users/alice/chines/data',JSON.stringify({state:JSON.stringify({done:{cloudOnly:true,otherDevice:true}})}))});
   await signedOffline.setOffline(false);
   await so.waitForFunction(()=>typeof window.S!=='undefined'&&S.done.otherDevice&&S.done.offlineAccountOnly&&S.done.offlineAfterReload);
