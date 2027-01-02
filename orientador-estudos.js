@@ -1,4 +1,4 @@
-/* Orientador pedagógico 4.68. Funções puras: nenhum dado é alterado ao recomendar. */
+/* Orientador pedagógico 4.70. Funções puras: nenhum dado é alterado ao recomendar. */
 (function(root){
 'use strict';
 const arr=x=>Array.isArray(x)?x:[];
@@ -40,7 +40,8 @@ function analyze(state,ctx,base){
  const assessments=events.filter(e=>e?.kind==='assessment'&&e.day===today&&e.total>0&&['lesson','errors','mixed','weekly'].includes(e.scope));
  const actualToday=answers.filter(e=>e.day===today);
  const observed=events.filter(e=>e?.kind==='coach-practice'&&validDate(e.day,today));
- const srs=state.srs?.hoje,cardDone=srs?.data===today?Object.values(srs.feitas||{}).filter(v=>v==='lembrei'||v==='ainda-nao').length:0;
+ const coreFilled=new Set(events.filter(e=>e?.kind==='core-recall'&&e.day===today&&e.mode==='initial'&&e.queueFilled===true&&isHan(e.target)).map(e=>e.target));
+ const srs=state.srs?.hoje,cardDone=srs?.data===today?Object.entries(srs.feitas||{}).filter(([k,v])=>!coreFilled.has(k)&&(v==='lembrei'||v==='ainda-nao')).length:0;
  const chat=arr(state.chatgptSessoes).filter(e=>e&&ids.includes(e.lessonId)&&validDate(e.date,today)&&Array.isArray(e.skills)&&e.skills.length&&e.skills.every(s=>skills.includes(s))&&e.skills.some(s=>s!=='escrita')&&Number.isInteger(e.total)&&Number.isInteger(e.correct)&&e.total>=0&&e.total>=e.correct&&e.correct>=0&&e.total<=200);
  const focus=focusItems(state,ids,today).filter(e=>e.skill!=='escrita'),focusLatest=latest(focus,key,e=>e.ts);
  const conv=arr(state.conversationEvents).filter(e=>e&&typeof e.scenario==='string'&&validDate(e.date,today)&&Array.isArray(e.ratings)&&e.ratings.length&&e.ratings.every(x=>Number.isInteger(x)&&x>=0&&x<=2)&&Number.isFinite(e.ts));
@@ -59,6 +60,8 @@ function analyze(state,ctx,base){
  const conversationBlock=conv.filter(e=>e.date===today).some(e=>e.ratings.length>=3);
  const dictationBlock=new Set(dict.filter(e=>e.data===today).map(e=>e.zh)).size>=3;
  const shortPracticeBlock=new Set(observedToday.filter(e=>e.target&&(e.result==='practice'||e.skill==='hanzi')).map(e=>e.skill+'|'+e.target)).size>=3||observedToday.filter(e=>e.skill==='tons'&&typeof e.ok==='boolean').length>=5;
+ const coreInitial=new Set(events.filter(e=>e?.kind==='core-recall'&&e.mode==='initial'&&e.day===today&&isHan(e.target)&&typeof e.ok==='boolean').map(e=>e.target)).size;
+ const coreBlock=!!ctx.core?.done&&coreInitial>0;
  const chatBlock=chat.some(e=>e.date===today&&(e.total>=5||Number.isFinite(e.minutes)&&e.minutes>=10))||focus.filter(e=>e.date===today&&e.result!=='practice').length>=3;
  // Daily evidence remains intact; a resumed cycle only counts evidence acquired after its baseline.
  const evidence={
@@ -70,11 +73,12 @@ function analyze(state,ctx,base){
   tones:observedToday.filter(e=>e.skill==='tons'&&typeof e.ok==='boolean').length,
   chat:chat.filter(e=>e.date===today&&(e.total>=5||Number.isFinite(e.minutes)&&e.minutes>=10)).length,
   focus:focus.filter(e=>e.date===today&&e.result!=='practice').length,
-  diagnostic:ctx.diagnosticCheck?.today?1:0
+  diagnostic:ctx.diagnosticCheck?.today?1:0,
+  core:coreBlock?coreInitial:0
  };
  const baseline=ctx.rhythmBaseline||{},delta=k=>Math.max(0,evidence[k]-(Number.isFinite(baseline[k])?baseline[k]:0));
  const resumed=!!ctx.rhythmBaseline,cycleCards=delta('review');
- const blocks=resumed?[cycleCards>=5,delta('exercise')>=5,delta('conversation')>=3,delta('dictation')>=3,delta('short')>=3||delta('tones')>=5,delta('chat')>=1||delta('focus')>=3,delta('diagnostic')>=1].filter(Boolean).length:[reviewBlock,exerciseBlock,conversationBlock,dictationBlock,shortPracticeBlock,chatBlock,!!ctx.diagnosticCheck?.today].filter(Boolean).length;
+ const blocks=resumed?[cycleCards>=5,delta('exercise')>=5,delta('conversation')>=3,delta('dictation')>=3,delta('short')>=3||delta('tones')>=5,delta('chat')>=1||delta('focus')>=3,delta('diagnostic')>=1,delta('core')>=1].filter(Boolean).length:[reviewBlock,exerciseBlock,conversationBlock,dictationBlock,shortPracticeBlock,chatBlock,!!ctx.diagnosticCheck?.today,coreBlock].filter(Boolean).length;
  const put=x=>candidates.push(x);
  const how={
   vocab:'Tente recuperar o significado de memória e use a palavra em uma frase. Confira só depois.',
@@ -143,7 +147,16 @@ function analyze(state,ctx,base){
  if(blocks>=2)return rest('Você já realizou blocos de prática hoje. Espaçar ajuda a retomar com menos repetição seguida.');
  if(sorted.length&&sorted[0].priority>=92)return result(sorted[0]);
  if(ctx.remaining>0&&cycleCards<5&&(resumed||!todaySkills.has('vocab'))&&blocks===0)return result({kind:'review',title:'Revisar palavras de hoje',count:ctx.remaining,reason:ctx.remaining+' cartão(ões) pendente(s). Comece por um bloco de até 5; não precisa zerar a fila.',how:'Tente dizer o significado antes de virar. Confira e deixe o erro voltar no intervalo do app.',source:'Fila de repetição espaçada'});
- if(sorted.length)return result(sorted[0]);
+ if(sorted.length&&sorted[0].priority>=88)return result(sorted[0]);
+ if(ctx.core?.remaining?.length&&blocks<2)return result({kind:'core',skill:'vocab',title:ctx.core.persisted?'Continuar vocabulário essencial':'Vocabulário essencial em contexto',reason:ctx.core.remaining.length+' palavra(s) para aprender ou verificar hoje, escolhidas pela frequência e pelo seu ritmo.',how:'Veja o hanzi, o sentido e o pinyin no aprendizado; depois recupere sem consultar e pratique uma frase. As palavras entram na mesma revisão espaçada.',source:'Vocabulário essencial'});
+ // Após vocabulário, prefira a aplicação a um hanzi novo aleatório; revisões vencidas mantêm prioridade.
+ if(sorted.length&&!(blocks===1&&delta('core')>=1&&!ctx.completedAll&&sorted[0].kind==='hanzi'&&!ctx.hanzi?.due))return result(sorted[0]);
+ if(ctx.core?.hold){
+  if(ctx.remaining>0&&blocks<2)return result({kind:'review',title:'Consolidar palavras de hoje',count:ctx.remaining,reason:'Hoje não vamos acrescentar vocabulário essencial; priorize as revisões.',how:'Leia o hanzi, tente recuperar o sentido e o som. Confira até cinco cartões, sem obrigação de zerar tudo.',source:'Ritmo adaptativo'});
+  if(blocks>0)return rest('Hoje, consolidar ajuda mais que acrescentar palavras. O restante permanece guardado.');
+  return result({kind:'finish',title:'Hoje é dia de consolidar',reason:ctx.core.hold==='sunday'?'Domingo sem meta de palavras novas.':'Sem meta de palavras novas enquanto a retenção ou a fila precisarem de atenção.',how:'Se quiser, use uma frase já aprendida em voz alta e retome amanhã.',source:'Ritmo adaptativo'});
+ }
+ if(blocks===1&&delta('core')>=1&&!ctx.completedAll)return result({kind:'lesson',title:'Aplicar na próxima aula: '+(ctx.nextTitle||'próxima aula'),reason:'Você já praticou vocabulário. Agora aplique a mesma técnica à aula.',how:'Estude um trecho curto, leia o hanzi antes do pinyin e explique de memória. Faça uma prática curta de gramática ou fala.',source:'Trilha do curso'});
  if(blocks===1&&cycleCards>=5&&!ctx.completedAll)return result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Você já fez um bloco de revisão. Agora mude de assunto em vez de esgotar os cartões.',how:'Estude um trecho curto, feche o material e tente recuperar a ideia de memória.',source:'Trilha do curso'});
  if(blocks>=1)return rest('Você já praticou. Não vou pedir que repita imediatamente o que acabou de estudar.');
  if(resumed&&base.kind==='rest')return ctx.completedAll?result({kind:'finish',title:'Bom trabalho! Você pode encerrar por hoje.',reason:'Você já praticou e não há uma prioridade nova agora.',how:'Retome amanhã ou escolha uma atividade leve, se quiser.',source:'Ritmo de estudo'}):result({kind:'lesson',title:'Continuar: '+(ctx.nextTitle||'próxima aula'),reason:'Sua pausa terminou. Vamos retomar com um trecho novo, sem repetir a avaliação que já fez.',how:'Estude um trecho curto, feche o material e explique de memória.',source:'Trilha do curso'});
@@ -157,7 +170,7 @@ function rhythmState(raw,day){
  if(!raw||raw.day!==day||!raw.baseline||typeof raw.baseline!=='object'||Array.isArray(raw.baseline))return null;
  const keys=['review','exercise','conversation','dictation','short','tones','chat','focus','diagnostic'];
  if(!keys.every(k=>Number.isSafeInteger(raw.baseline[k])&&raw.baseline[k]>=0)||!Number.isSafeInteger(raw.until)||raw.until<0||!Number.isSafeInteger(raw.cycles)||raw.cycles<0||![5,10].includes(raw.minutes))return null;
- return {day,baseline:Object.fromEntries(keys.map(k=>[k,raw.baseline[k]])),until:raw.until,cycles:raw.cycles,minutes:raw.minutes};
+ return {day,baseline:{...Object.fromEntries(keys.map(k=>[k,raw.baseline[k]])),core:Number.isSafeInteger(raw.baseline.core)&&raw.baseline.core>=0?raw.baseline.core:0},until:raw.until,cycles:raw.cycles,minutes:raw.minutes};
 }
 function rhythmNext(raw,day,now,model){
  const old=rhythmState(raw,day);

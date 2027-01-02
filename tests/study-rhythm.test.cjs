@@ -37,5 +37,5 @@ test('UI usa prazo absoluto, chave por conta, cronômetro acessível e atualiza�
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(html,/meuChinesRitmo:v1:/);assert.match(html,/Math\.ceil\(\(r\.until-now\)\/1000\)/);
  assert.match(html,/role="timer"/);assert.match(html,/Ativar som do aviso/);
- assert.match(html,/orientador-estudos\.js\?v=468/);assert.match(sw,/orientador-estudos\.js\?v=468/);
+ assert.match(html,/orientador-estudos\.js\?v=470/);assert.match(sw,/orientador-estudos\.js\?v=470/);
 });

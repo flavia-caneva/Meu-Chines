@@ -156,7 +156,33 @@ export async function runTransaction(db,f){if(!navigator.onLine)throw Error("off
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   // Synthetic progress: test the actual CTA from Início, without modifying real user data.
   const saved=await page.evaluate(()=>JSON.stringify(S));
-  await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};S.cursoEventos=[];go('inicio')});
+  await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};S.srs.itens={};delete S.known['的'];delete S.known['我'];delete S.wordStatus['的'];delete S.wordStatus['我'];S.cursoEventos=[{kind:'core-plan',id:'test-core-plan',day:hojeStr(),ts:1,targets:['的','我']}];go('inicio')});
+  await page.getByRole('button',{name:'Começar vocabulário',exact:true}).click();
+  await page.getByRole('heading',{name:'Aprender em contexto'}).waitFor();
+  assert.equal(await page.locator('.flash .hanzi').first().textContent(),'的');
+  await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await page.getByRole('heading',{name:'Lembrar sem olhar'}).waitFor();
+  assert.equal(await page.locator('.flash .pinyin').count(),0);
+  await page.getByRole('button',{name:'Conferir',exact:true}).click();
+  assert.ok(await page.locator('.flash .pinyin').count());
+  await page.getByRole('button',{name:'Lembrei sem ajuda',exact:true}).click();
+  await page.getByRole('button',{name:'Conferir',exact:true}).click();
+  await page.getByRole('button',{name:'Preciso reforçar',exact:true}).click();
+  await page.getByRole('heading',{name:'Meu estudo de hoje',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>S.cursoEventos.filter(e=>e.kind==='core-recall').length),2);
+  assert.ok(await page.evaluate(()=>S.srs.itens['的'].due>hojeStr()&&S.srs.itens['我'].due>hojeStr()&&S.srs.itens['我'].etapa===0));
+  // Test a real SRS card: hanzi appears before pinyin and meaning.
+  await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:['的'],feitas:{}};go('srs')});
+  assert.equal(await page.locator('.flash .hanzi').first().textContent(),'的');
+  assert.equal(await page.locator('.flash .pinyin').count(),0);
+  await page.getByRole('button',{name:'Virar cartão',exact:true}).click();
+  assert.ok(await page.locator('.flash .pinyin').count());
+  await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};go('inicio')});
+  // Depending on older real evidence, the next priority can be targeted instead of the next lesson.
+  assert.ok(await page.locator('.mc-focus-button').count()===1);
+  // Now exercise the original lesson CTA with the core task already satisfied by reviews (no new block).
+  await page.evaluate(()=>{S.cursoEventos=S.cursoEventos.map(e=>e.kind==='core-recall'?{...e,mode:'review'}:e);go('inicio')});
   await page.getByRole('button',{name:'Continuar aula',exact:true}).click();
   assert.equal(await page.evaluate(()=>tab),'aulas');
   await page.evaluate(()=>{const c=window.__curso433,q=c.questions(c.lessons()[0])[0];S.cursoEventos=[{id:'coach-test',kind:'answer',qid:q.id,skill:q.skill,lesson:q.lesson,ok:false,ts:1,day:'2000-01-01'}];go('inicio')});
