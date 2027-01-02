@@ -1,4 +1,4 @@
-/* Meu Chinês 4.68 — offline de verdade, e leve.
+/* Meu Chinês 4.69 — offline de verdade, e leve.
    Guarda o app inteiro no aparelho na primeira visita com internet.
    Depois disso, aulas, dicionário, dicas, treininho, mapa das pecinhas
    e progresso abrem sem internet. Busca online, vídeos e nuvem esperam
@@ -6,9 +6,9 @@
    Leveza (2.9): só mexemos nos arquivos do próprio app. Pedidos pra
    outros sites (vídeos, nuvem, busca online) passam direto, sem baixar
    nem guardar cópia a cada vez — era peso à toa no aparelho. */
-const CACHE='meu-chines-v107';
+const CACHE='meu-chines-v108';
 const HANZI_CACHE='meu-chines-hanzi-v3';
-const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=467','orientador-estudos.js?v=468'];
+const ARQUIVOS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','som-do-e.mp3','ARPHICPL.TXT','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=469','portugues-mandarim.js','notifications.js','notifications-free-config.js','notifications-projection.js','notifications-free-client.js','hanzi-biblioteca.js?v=467','orientador-estudos.js?v=468'];
 // Large, unchanged teaching packages are prepared after the core is usable.
 const OPTIONAL_CACHE='meu-chines-medium-v1';
 const OPTIONAL=['historinhas-hsk456.json', 'tracos-hsk123456-0.json', 'tracos-hsk123456-1.json', 'tracos-hsk123456-2.json', 'tracos-hsk123456-3.json', 'tracos-hsk123456-4.json'];
@@ -29,7 +29,7 @@ self.addEventListener('message',e=>{
  e.waitUntil(preparing);
 });
 // A partial update must not replace a working offline core.
-const REQUIRED=new Set(['./','index.html','orientador-estudos.js?v=468','hanzi-biblioteca.js?v=467','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=459','portugues-mandarim.js']);
+const REQUIRED=new Set(['./','index.html','orientador-estudos.js?v=468','hanzi-biblioteca.js?v=467','familias-foneticas.js','hanzi-logica.js?v=462','gramatica-visual.js?v=469','portugues-mandarim.js']);
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ARQUIVOS.map(async a=>{
    const request=new Request(new URL(a,self.location.href),{cache:'reload'});

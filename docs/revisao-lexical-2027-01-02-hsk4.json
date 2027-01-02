@@ -1,0 +1,203 @@
+[
+  {
+    "hanzi": "爱情",
+    "pinyin": "ài qíng",
+    "hsk": 4,
+    "classes": [
+      "noun"
+    ],
+    "antes_pt": "romance; amor",
+    "depois_pt": "amor romântico; relação amorosa",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/愛情",
+      "https://dictionary.cambridge.org/dictionary/chinese-simplified-english/爱情"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "安排",
+    "pinyin": "ān pái",
+    "hsk": 4,
+    "classes": [
+      "verb"
+    ],
+    "antes_pt": "organizar; planejar; configurar",
+    "depois_pt": "organizar; planejar; providenciar",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/安排"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "按时",
+    "pinyin": "àn shí",
+    "hsk": 4,
+    "classes": [
+      "adv"
+    ],
+    "antes_pt": "no horário previsto; pontualmente; no prazo",
+    "depois_pt": "pontualmente; no horário previsto; dentro do prazo",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/按時"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "按照",
+    "pinyin": "àn zhào",
+    "hsk": 4,
+    "classes": [
+      "prep"
+    ],
+    "antes_pt": "de acordo com; conforme; seguindo",
+    "depois_pt": "de acordo com; conforme; segundo",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/按照"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "包括",
+    "pinyin": "bāo kuò",
+    "hsk": 4,
+    "classes": [
+      "verb"
+    ],
+    "antes_pt": "incluir; envolver",
+    "depois_pt": "incluir; abranger",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/包括"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "保护",
+    "pinyin": "bǎo hù",
+    "hsk": 4,
+    "classes": [
+      "verb",
+      "noun"
+    ],
+    "antes_pt": "proteger; defender; à salvaguarda",
+    "depois_pt": "proteger; preservar; proteção",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/保護",
+      "https://dictionary.cambridge.org/dictionary/english-chinese-simplified/protection"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "保证",
+    "pinyin": "bǎo zhèng",
+    "hsk": 4,
+    "classes": [
+      "verb",
+      "noun"
+    ],
+    "antes_pt": "garantia; garantir; assegurar",
+    "depois_pt": "garantir; assegurar; garantia; compromisso",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/保證"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "报名",
+    "pinyin": "bào míng",
+    "hsk": 4,
+    "classes": [
+      "verb"
+    ],
+    "antes_pt": "inscrever-se; fazer inscrição",
+    "depois_pt": "inscrever-se; registrar-se",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/報名"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "抱歉",
+    "pinyin": "bào qiàn",
+    "hsk": 4,
+    "classes": [
+      "verb"
+    ],
+    "antes_pt": "sentir muito / pedir desculpas",
+    "depois_pt": "sentir muito; lamentar (expressar pesar)",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/抱歉"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "表格",
+    "pinyin": "biǎo gé",
+    "hsk": 4,
+    "classes": [
+      "noun"
+    ],
+    "antes_pt": "forma; tabela",
+    "depois_pt": "formulário; tabela",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/表格"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "饼干",
+    "pinyin": "bǐng gān",
+    "hsk": 4,
+    "classes": [
+      "noun"
+    ],
+    "antes_pt": "biscoito / bolacha",
+    "depois_pt": "biscoito; bolacha",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/餅乾"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "并且",
+    "pinyin": "bìng qiě",
+    "hsk": 4,
+    "classes": [
+      "conj"
+    ],
+    "antes_pt": "e; além de; além disso",
+    "depois_pt": "e; além disso; ademais",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/並且"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "博士",
+    "pinyin": "bó shì",
+    "hsk": 4,
+    "classes": [
+      "noun"
+    ],
+    "antes_pt": "médico; academico da corte; ph.D",
+    "depois_pt": "doutorado; doutor(a) com título acadêmico (não significa médico)",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/博士",
+      "https://dictionary.cambridge.org/dictionary/chinese-simplified-english/博士"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  },
+  {
+    "hanzi": "超过",
+    "pinyin": "chāo guò",
+    "hsk": 4,
+    "classes": [
+      "verb"
+    ],
+    "antes_pt": "superar; exceder; para outstrip",
+    "depois_pt": "ultrapassar; exceder; superar",
+    "fontes": [
+      "https://en.wiktionary.org/wiki/超過"
+    ],
+    "escopo": "usos comuns da entrada; não revisão exaustiva de acepções"
+  }
+]
