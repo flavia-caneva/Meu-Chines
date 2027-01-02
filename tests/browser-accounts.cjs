@@ -179,6 +179,10 @@ export async function runTransaction(db,f){if(!navigator.onLine)throw Error("off
   await page.getByRole('button',{name:'Virar cartão',exact:true}).click();
   assert.ok(await page.locator('.flash .pinyin').count());
   await page.evaluate(()=>{S.srs.hoje={data:hojeStr(),fila:[],feitas:{}};go('inicio')});
+  // Depending on older real evidence, the next priority can be targeted instead of the next lesson.
+  assert.ok(await page.locator('.mc-focus-button').count()===1);
+  // Now exercise the original lesson CTA with the core task already satisfied by reviews (no new block).
+  await page.evaluate(()=>{S.cursoEventos=S.cursoEventos.map(e=>e.kind==='core-recall'?{...e,mode:'review'}:e);go('inicio')});
   await page.getByRole('button',{name:'Continuar aula',exact:true}).click();
   assert.equal(await page.evaluate(()=>tab),'aulas');
   await page.evaluate(()=>{const c=window.__curso433,q=c.questions(c.lessons()[0])[0];S.cursoEventos=[{id:'coach-test',kind:'answer',qid:q.id,skill:q.skill,lesson:q.lesson,ok:false,ts:1,day:'2000-01-01'}];go('inicio')});

@@ -149,7 +149,8 @@ function analyze(state,ctx,base){
  if(ctx.remaining>0&&cycleCards<5&&(resumed||!todaySkills.has('vocab'))&&blocks===0)return result({kind:'review',title:'Revisar palavras de hoje',count:ctx.remaining,reason:ctx.remaining+' cartão(ões) pendente(s). Comece por um bloco de até 5; não precisa zerar a fila.',how:'Tente dizer o significado antes de virar. Confira e deixe o erro voltar no intervalo do app.',source:'Fila de repetição espaçada'});
  if(sorted.length&&sorted[0].priority>=88)return result(sorted[0]);
  if(ctx.core?.remaining?.length&&blocks<2)return result({kind:'core',skill:'vocab',title:ctx.core.persisted?'Continuar vocabulário essencial':'Vocabulário essencial em contexto',reason:ctx.core.remaining.length+' palavra(s) para aprender ou verificar hoje, escolhidas pela frequência e pelo seu ritmo.',how:'Veja o hanzi, o sentido e o pinyin no aprendizado; depois recupere sem consultar e pratique uma frase. As palavras entram na mesma revisão espaçada.',source:'Vocabulário essencial'});
- if(sorted.length)return result(sorted[0]);
+ // Após vocabulário, prefira a aplicação a um hanzi novo aleatório; revisões vencidas mantêm prioridade.
+ if(sorted.length&&!(blocks===1&&delta('core')>=1&&!ctx.completedAll&&sorted[0].kind==='hanzi'&&!ctx.hanzi?.due))return result(sorted[0]);
  if(ctx.core?.hold){
   if(ctx.remaining>0&&blocks<2)return result({kind:'review',title:'Consolidar palavras de hoje',count:ctx.remaining,reason:'Hoje não vamos acrescentar vocabulário essencial; priorize as revisões.',how:'Leia o hanzi, tente recuperar o sentido e o som. Confira até cinco cartões, sem obrigação de zerar tudo.',source:'Ritmo adaptativo'});
   if(blocks>0)return rest('Hoje, consolidar ajuda mais que acrescentar palavras. O restante permanece guardado.');

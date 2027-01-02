@@ -42,6 +42,8 @@ test('oriente palavras no mesmo fluxo sem substituir revisão, erro grave, pausa
  state={cursoEventos:[plan(['我','你']),event('我',day,true,'initial',10),event('你',day,false,'initial',15)]};
  let c={...context,core:M.plan(state,day),events:state.cursoEventos};
  assert.equal(O.analyze(state,c,base).kind,'lesson');
+ assert.equal(O.analyze(state,{...c,hanzi:{fresh:10,due:0,ratedToday:0}},base).kind,'lesson');
+ assert.equal(O.analyze(state,{...c,hanzi:{fresh:10,due:2,ratedToday:0}},base).kind,'hanzi');
  state.srs={hoje:{data:day,feitas:Object.fromEntries(['a','b','c','d','e'].map(k=>[k,'lembrei']))}};
  const m=O.analyze(state,c,base);assert.equal(m.blocks,2);assert.equal(m.kind,'rest');
  assert.equal(O.rhythmNext(null,day,Date.parse(day),m).phase,'pause');
